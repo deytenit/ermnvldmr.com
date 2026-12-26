@@ -37,7 +37,6 @@ def main():
             'ssh', '-T', '-i', str(key),
             '-o', 'BatchMode=yes',
             '-o', 'ConnectTimeout=15',
-            '-o', 'HostName=45.150.33.239',
             '-o', 'IdentitiesOnly=yes',
             '-o', 'StrictHostKeyChecking=yes',
             '-o', 'HostKeyAlgorithms=ssh-ed25519',
