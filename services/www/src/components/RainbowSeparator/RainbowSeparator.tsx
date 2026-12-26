@@ -1,3 +1,4 @@
+import { Snow } from '@ermnvldmr/kits';
 import React from 'react';
 
 /**
@@ -20,6 +21,7 @@ export const RainbowSeparator = () => {
       />
       {/* Primary rainbow line */}
       <div className="relative h-[4px] w-full bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500 opacity-80" />
+      {FLAGS.WINTER_THEME_ENABLED && <Snow />}
     </div>
   );
 };
