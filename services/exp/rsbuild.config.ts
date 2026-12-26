@@ -1,6 +1,11 @@
-import { defineServiceConfig, localDevServer } from '@ermnvldmr/rsbuild-config/dev';
+import { localDevServer } from '@ermnvldmr/rsbuild-config/dev';
+import { defineSSGServiceConfig } from '@ermnvldmr/ssg/dev';
 
-export default defineServiceConfig({
+import { flags } from './.config/rsbuild/flags.config';
+
+export default defineSSGServiceConfig({
+  platforms: ['mobile', 'desktop'],
+  flags,
   server: localDevServer({ port: 3002 }),
   source: {
     entry: { anchorer: './src/app/anchorer.tsx', qriosity: './src/app/qriosity.tsx' },

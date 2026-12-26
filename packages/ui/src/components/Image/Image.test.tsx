@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderToString } from 'react-dom/server';
 
 import { Image } from './Image';
 import { render, screen, fireEvent } from '../../lib/testing';
@@ -10,6 +11,18 @@ describe('components/Image', () => {
     width: '300px',
     height: '200px',
   };
+
+  it('keeps the prerendered image and placeholder inside a Markdown paragraph', () => {
+    const markup = renderToString(
+      <p>
+        <Image {...defaultProps} />
+      </p>
+    );
+    const doc = new DOMParser().parseFromString(markup, 'text/html');
+    expect(doc.querySelectorAll('p')).toHaveLength(1);
+    expect(doc.querySelector('p img')).not.toBeNull();
+    expect(doc.querySelector('p [data-testid="stub"]')).not.toBeNull();
+  });
 
   it('renders with correct dimensions for CLS safety', () => {
     render(<Image {...defaultProps} />);

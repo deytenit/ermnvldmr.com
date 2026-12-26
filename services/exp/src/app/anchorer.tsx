@@ -1,14 +1,19 @@
-import { createRoot } from 'react-dom/client';
+import { createPage } from '@ermnvldmr/ssg';
 
 import { Anchorer } from '../components/Anchorer';
 import { ExpLayout } from '../components/ExpLayout';
 
-const root = document.getElementById('root');
-
-if (root) {
-  createRoot(root).render(
+/** Renders the link generator inside the experiments layout. */
+function AnchorerPage() {
+  return (
     <ExpLayout>
       <Anchorer />
     </ExpLayout>
   );
 }
+
+createPage(AnchorerPage, {
+  title: 'Anchorer · Experiments',
+  description: 'Generate a clickable link from HTML anchor attributes.',
+});
+export default AnchorerPage;

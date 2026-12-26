@@ -8,6 +8,7 @@ COPY packages/eslint-config/package.json ./packages/eslint-config/
 COPY packages/i18n/package.json ./packages/i18n/
 COPY packages/kits/package.json ./packages/kits/
 COPY packages/rsbuild-config/package.json ./packages/rsbuild-config/
+COPY packages/ssg/package.json ./packages/ssg/
 COPY packages/stl/package.json ./packages/stl/
 COPY packages/storybook-config/package.json ./packages/storybook-config/
 COPY packages/ui/package.json ./packages/ui/

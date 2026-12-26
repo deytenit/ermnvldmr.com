@@ -76,8 +76,13 @@ class CodeHighlighter {
     }
 
     this.initializingPromise = (async () => {
-      const { createHighlighter } = await import('shiki');
+      // The production script policy disallows WebAssembly compilation.
+      const [{ createHighlighter }, { createJavaScriptRegexEngine }] = await Promise.all([
+        import('shiki'),
+        import('shiki/engine/javascript'),
+      ]);
       const highlighter = await createHighlighter({
+        engine: createJavaScriptRegexEngine(),
         themes: ['github-dark', 'github-light'],
         langs: SUPPORTED_LANGUAGES,
       });

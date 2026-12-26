@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { serialize } from 'node:v8';
 
 import React from 'react';
 
@@ -29,12 +30,16 @@ function escapeHtml(str: string): string {
 }
 
 const SSR_RUNNER_SCRIPT = `
+import { buffer } from 'node:stream/consumers';
+import { deserialize } from 'node:v8';
 import { createRsbuild } from '@rsbuild/core';
 
 async function main() {
   const entries = JSON.parse(process.argv[1]);
   const ssrDistPath = process.argv[2];
-  const locale = process.argv[3] || process.env.LOCALE || 'en';
+  const locale = process.argv[3];
+  // On Node 20, readFileSync(0) can break subsequent MDX imports through pnpm symlinks.
+  const definitions = deserialize(await buffer(process.stdin));
 
   const plugins = [];
   try {
@@ -76,9 +81,14 @@ async function main() {
   const ssrBuild = await createRsbuild({
     rsbuildConfig: {
       plugins,
+      // Match the web compiler's JSX runtime for components without a React import.
+      tools: {
+        swc: { jsc: { transform: { react: { runtime: 'automatic' } } } },
+      },
       source: {
         entry: entries,
         define: {
+          ...definitions,
           'process.env.LOCALE': JSON.stringify(locale),
         },
       },
@@ -110,21 +120,43 @@ main().catch((err) => {
  * Rsbuild plugin for build-time Static Site Generation.
  *
  * After the web build completes:
- * 1. Builds each entry as a Node.js CJS bundle (dist-ssr/) via isolated process
+ * 1. Builds each entry as a Node.js CJS bundle in a private directory via isolated process
  * 2. Renders each entry with react-dom/server renderToString
  * 3. Injects the rendered HTML into the web build's HTML files
  * 4. Runs critters to inline critical CSS and make the main stylesheet async
- * 5. Cleans up dist-ssr/
+ * 5. Removes the private directory even if compilation or rendering fails
+ *
+ * @param target - Locale and literal definitions shared with the web compiler.
  *
  * @example
  * ```typescript
  * ssgPlugin()
  * ```
  */
-export function ssgPlugin(): RsbuildPlugin {
+export function ssgPlugin(target?: {
+  locale: string;
+  definitions: Readonly<Record<string, unknown>>;
+}): RsbuildPlugin {
+  let definitions: Buffer;
+  try {
+    definitions = serialize(target?.definitions ?? {});
+  } catch (cause) {
+    throw new TypeError('Split SSG requires serializable source.define values', { cause });
+  }
+
   return {
     name: 'ermnvldmr:ssg-plugin',
     setup(api) {
+      if (target && api.context.action === 'preview') {
+        api.modifyRsbuildConfig(({ server, output }) => {
+          // Rsbuild strips the server base before matching preview asset paths.
+          const base = server?.base?.replace(/\/+$/, '');
+          if (base && output?.assetPrefix?.startsWith(`${base}/`)) {
+            output.assetPrefix = output.assetPrefix.slice(base.length);
+          }
+        });
+      }
+
       api.onAfterBuild(async ({ stats }) => {
         if (!stats) {
           console.warn('[ssg-plugin] No stats available, skipping SSG.');
@@ -156,125 +188,128 @@ export function ssgPlugin(): RsbuildPlugin {
           return;
         }
 
-        const webDistPath: string =
+        const webDistPath = api.context.distPath;
+        const locale = target?.locale ?? process.env.LOCALE ?? 'en';
+        const ssrDistPath = await fs.mkdtemp(path.join(api.context.rootPath, '.dist-ssr-'));
+        try {
+          console.log('[ssg-plugin] Building SSR bundles...');
+          execFileSync(
+            process.execPath,
+            [
+              '--input-type=module',
+              '-e',
+              SSR_RUNNER_SCRIPT,
+              JSON.stringify(entries),
+              ssrDistPath,
+              locale,
+            ],
+            {
+              cwd: api.context.rootPath,
+              input: definitions,
+              stdio: ['pipe', 'inherit', 'inherit'],
+              // Rsbuild would start a second, persistent analyzer in the SSR subprocess.
+              env: { ...process.env, LOCALE: locale, RSDOCTOR: 'false' },
+            }
+          );
+          console.log('[ssg-plugin] SSR bundles ready.');
+
+          const { renderToString } = await import('react-dom/server');
+          const _require = createRequire(import.meta.url);
+
           // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-          (api.context as { distPath?: string }).distPath ??
-          path.join(
-            api.context.rootPath,
+          const Critters = _require('critters') as new (opts?: {
+            path?: string;
+            publicPath?: string;
+            preload?: 'body' | 'media' | 'swap' | 'js' | 'js-lazy' | boolean;
+            inlineFonts?: boolean;
+            pruneSource?: boolean;
+            reduceInlineStyles?: boolean;
+            allowRules?: (string | RegExp)[];
+          }) => { process(html: string): Promise<string> };
+
+          const configuredAssetPrefix =
             // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-            (config.output?.distPath as { root?: string } | undefined)?.root ?? 'dist'
-          );
-        const ssrDistPath = path.join(path.dirname(webDistPath), 'dist-ssr');
+            (config.output as { assetPrefix?: string } | undefined)?.assetPrefix ?? '/';
 
-        const locale = process.env.LOCALE ?? 'en';
+          const critters = new Critters({
+            path: webDistPath,
+            publicPath: configuredAssetPrefix,
+            preload: false,
+            inlineFonts: false,
+            pruneSource: false,
+            reduceInlineStyles: false,
+            allowRules: [/\.dark/],
+          });
 
-        console.log('[ssg-plugin] Building SSR bundles...');
-        execFileSync(
-          process.execPath,
-          ['--input-type=module', '-e', SSR_RUNNER_SCRIPT, JSON.stringify(entries), ssrDistPath, locale],
-          {
-            stdio: 'inherit',
-            env: { ...process.env, LOCALE: locale },
-          }
-        );
-        console.log('[ssg-plugin] SSR bundles ready.');
+          for (const entryName of entryNames) {
+            const ssrBundlePath = path.join(ssrDistPath, `${entryName}.cjs`);
+            const webHtmlPath = path.join(webDistPath, `${entryName}.html`);
 
-        const { renderToString } = await import('react-dom/server');
-        const _require = createRequire(import.meta.url);
+            const resolved = _require.resolve(ssrBundlePath);
+            delete _require.cache[resolved];
 
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        const Critters = _require('critters') as new (opts?: {
-          path?: string;
-          publicPath?: string;
-          preload?: 'body' | 'media' | 'swap' | 'js' | 'js-lazy' | boolean;
-          inlineFonts?: boolean;
-          pruneSource?: boolean;
-          reduceInlineStyles?: boolean;
-          allowRules?: (string | RegExp)[];
-        }) => { process(html: string): Promise<string> };
+            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+            const mod = _require(ssrBundlePath) as { default?: React.ComponentType };
+            const Component = mod.default;
 
-        const configuredAssetPrefix =
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-          (config.output as { assetPrefix?: string } | undefined)?.assetPrefix ?? '/';
+            if (!Component) {
+              console.warn(`[ssg-plugin] Entry "${entryName}" has no default export — skipping.`);
+              continue;
+            }
 
-        const critters = new Critters({
-          path: webDistPath,
-          publicPath: configuredAssetPrefix,
-          preload: false,
-          inlineFonts: false,
-          pruneSource: false,
-          reduceInlineStyles: false,
-          allowRules: [/\.dark/],
-        });
-
-        for (const entryName of entryNames) {
-          const ssrBundlePath = path.join(ssrDistPath, `${entryName}.cjs`);
-          const webHtmlPath = path.join(webDistPath, `${entryName}.html`);
-
-          const resolved = _require.resolve(ssrBundlePath);
-          delete _require.cache[resolved];
-
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-          const mod = _require(ssrBundlePath) as { default?: React.ComponentType };
-          const Component = mod.default;
-
-          if (!Component) {
-            console.warn(`[ssg-plugin] Entry "${entryName}" has no default export — skipping.`);
-            continue;
-          }
-
-          const renderedHtml = renderToString(
-            React.createElement(React.StrictMode, null, React.createElement(Component))
-          );
-
-          const pageOptions = getPageOptions(Component);
-
-          const source = await fs.readFile(webHtmlPath, 'utf8');
-          let injected = source.replace(
-            /<div id="root"[^>]*>\s*<\/div>/,
-            `<div id="root">${renderedHtml}</div>`
-          );
-
-          if (injected === source) {
-            console.warn(
-              `[ssg-plugin] Could not find <div id="root"> in ${webHtmlPath} — injection skipped.`
+            const renderedHtml = renderToString(
+              React.createElement(React.StrictMode, null, React.createElement(Component))
             );
-          }
 
-          if (pageOptions?.title) {
-            injected = injected.replace(
-              /<title>[^<]*<\/title>/i,
-              `<title>${escapeHtml(pageOptions.title)}</title>`
+            const pageOptions = getPageOptions(Component);
+
+            const source = await fs.readFile(webHtmlPath, 'utf8');
+            let injected = source.replace(
+              /<div id="root"[^>]*>\s*<\/div>/,
+              `<div id="root">${renderedHtml}</div>`
             );
-          }
 
-          if (pageOptions?.description) {
-            if (/<meta\s+[^>]*name=["']description["'][^>]*>/i.test(injected)) {
-              injected = injected.replace(
-                /<meta\s+[^>]*name=["']description["'][^>]*>/i,
-                `<meta name="description" content="${escapeHtml(pageOptions.description)}">`
-              );
-            } else {
-              injected = injected.replace(
-                /<\/head>/i,
-                `  <meta name="description" content="${escapeHtml(pageOptions.description)}">\n</head>`
+            if (injected === source) {
+              console.warn(
+                `[ssg-plugin] Could not find <div id="root"> in ${webHtmlPath} — injection skipped.`
               );
             }
+
+            if (pageOptions?.title) {
+              injected = injected.replace(
+                /<title>[^<]*<\/title>/i,
+                `<title>${escapeHtml(pageOptions.title)}</title>`
+              );
+            }
+
+            if (pageOptions?.description) {
+              if (/<meta\s+[^>]*name=["']description["'][^>]*>/i.test(injected)) {
+                injected = injected.replace(
+                  /<meta\s+[^>]*name=["']description["'][^>]*>/i,
+                  `<meta name="description" content="${escapeHtml(pageOptions.description)}">`
+                );
+              } else {
+                injected = injected.replace(
+                  /<\/head>/i,
+                  `  <meta name="description" content="${escapeHtml(pageOptions.description)}">\n</head>`
+                );
+              }
+            }
+
+            const processed = await critters.process(injected);
+
+            const localized = processed.replace(
+              /<html([^>]*)\slang="[^"]*"/,
+              `<html$1 lang="${locale}"`
+            );
+
+            await fs.writeFile(webHtmlPath, localized, 'utf8');
+            console.log(`[ssg-plugin] ✓ ${entryName}`);
           }
-
-          const processed = await critters.process(injected);
-
-          const localized = processed.replace(
-            /<html([^>]*)\slang="[^"]*"/,
-            `<html$1 lang="${locale}"`
-          );
-
-          await fs.writeFile(webHtmlPath, localized, 'utf8');
-          console.log(`[ssg-plugin] ✓ ${entryName}`);
+        } finally {
+          await fs.rm(ssrDistPath, { recursive: true, force: true });
         }
-
-        await fs.rm(ssrDistPath, { recursive: true, force: true });
-        console.log('[ssg-plugin] SSG complete. dist-ssr cleaned up.');
+        console.log('[ssg-plugin] SSG complete.');
       });
     },
   };

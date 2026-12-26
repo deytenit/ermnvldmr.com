@@ -6,6 +6,7 @@ import { jsdocConfig } from './jsdoc.js';
 import { testingConfig } from './testing.js';
 import { toolingConfig } from './tooling.js';
 import { defineMonorepoRestrictedImports } from './monorepo.js';
+import { flagBoundaries } from './flagBoundaries.js';
 import { i18nConfig } from './i18n.js';
 
 /**
@@ -41,6 +42,7 @@ export function defineBaseConfig(rootDir) {
     ...toolingConfig,
     ...i18nConfig,
     ...defineMonorepoRestrictedImports(rootDir),
+    flagBoundaries,
   ];
 }
 

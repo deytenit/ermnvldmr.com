@@ -4,9 +4,11 @@
   "description": "exp.ermnvldmr.com playground",
   "type": "module",
   "scripts": {
-    "dev": "rsbuild dev",
-    "build": "rsbuild build",
-    "preview": "rsbuild preview",
+    "dev": "PLATFORM=${PLATFORM-desktop} rsbuild dev",
+    "dev:mobile": "PLATFORM=mobile rsbuild dev",
+    "dev:desktop": "PLATFORM=desktop rsbuild dev",
+    "build": "PLATFORM=mobile rsbuild build && PLATFORM=desktop rsbuild build",
+    "preview": "PLATFORM=${PLATFORM-desktop} rsbuild preview",
     "lint": "eslint src --max-warnings 0",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
@@ -14,6 +16,7 @@
   },
   "dependencies": {
     "@ermnvldmr/kits": "workspace:*",
+    "@ermnvldmr/ssg": "workspace:*",
     "@ermnvldmr/stl": "workspace:^",
     "@ermnvldmr/ui": "workspace:*",
     "lucide-react": "^0.503.0",

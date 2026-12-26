@@ -1,6 +1,12 @@
 import path from 'path';
+import { previewDefinitions } from '@ermnvldmr/rsbuild-config/dev';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import type { StorybookConfig } from 'storybook-react-rsbuild';
+
+import { flags } from '../rsbuild/flags.config';
+
+// Storybook loads the service's Rsbuild config before calling rsbuildFinal.
+process.env.PLATFORM ??= 'desktop';
 
 const config: StorybookConfig = {
   stories: ['../../src/**/*.stories.@(js|jsx|ts|tsx|mdx)'],
@@ -16,6 +22,9 @@ const config: StorybookConfig = {
     options: {},
   },
   rsbuildFinal: (config) => {
+    config.source ??= {};
+    config.source.define = { ...config.source.define, ...previewDefinitions(flags) };
+
     config.resolve ||= {};
     config.resolve.alias = {
       ...config.resolve.alias,

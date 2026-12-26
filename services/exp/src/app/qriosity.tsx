@@ -1,14 +1,19 @@
-import { createRoot } from 'react-dom/client';
+import { createPage } from '@ermnvldmr/ssg';
 
 import { ExpLayout } from '../components/ExpLayout';
 import { QRiosity } from '../components/QRiosity';
 
-const root = document.getElementById('root');
-
-if (root) {
-  createRoot(root).render(
+/** Renders the QR generator inside the experiments layout. */
+function QRiosityPage() {
+  return (
     <ExpLayout>
       <QRiosity />
     </ExpLayout>
   );
 }
+
+createPage(QRiosityPage, {
+  title: 'QRiosity · Experiments',
+  description: 'Generate and download a QR code for a URL.',
+});
+export default QRiosityPage;

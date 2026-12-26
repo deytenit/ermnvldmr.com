@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -45,18 +46,21 @@ describe('server dev configuration', () => {
     }
   });
 
-  it('loads dev root CA key from .env.dev when available', () => {
+  it('loads a multiline dev root CA key from .env.dev without local credentials', () => {
+    // Resolve dotenvx from the CLI's dependencies without loading the real workspace secrets.
+    const root = mkdtempSync(join(findWorkspaceRoot(), 'packages/cli/.env-test-'));
     const prevKey = process.env.COM_ERMNVLDMR_DEV_ROOT_CA_KEY;
     delete process.env.COM_ERMNVLDMR_DEV_ROOT_CA_KEY;
     try {
-      const key = loadDevRootCaKey();
-      expect(key).toBeDefined();
-      if (key) {
-        expect(key).toContain('BEGIN PRIVATE KEY');
-      }
+      writeFileSync(join(root, 'package.json'), '{}');
+      writeFileSync(join(root, '.env.dev'), 'COM_ERMNVLDMR_DEV_ROOT_CA_KEY="test\\nvalue"\n');
+      expect(loadDevRootCaKey(root)).toBe('test\nvalue');
     } finally {
+      rmSync(root, { recursive: true, force: true });
       if (prevKey !== undefined) {
         process.env.COM_ERMNVLDMR_DEV_ROOT_CA_KEY = prevKey;
+      } else {
+        delete process.env.COM_ERMNVLDMR_DEV_ROOT_CA_KEY;
       }
     }
   });

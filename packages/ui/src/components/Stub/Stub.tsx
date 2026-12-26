@@ -60,8 +60,8 @@ export const Stub: React.FC<StubProps> = ({
   animate = true,
 }) => {
   return (
-    <div
-      className={cn(stubVariants({ rounded, animate }), className)}
+    <span
+      className={cn('block', stubVariants({ rounded, animate }), className)}
       data-testid="stub"
       style={{ width, height }}
     />

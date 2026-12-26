@@ -1,15 +1,9 @@
-import { createPage } from '@ermnvldmr/ssg';
+import { mountPage } from '@ermnvldmr/csr';
 import { VStack, HStack, Header, Paragraph, Link } from '@ermnvldmr/ui';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { IndexLayout } from '../components/layouts/IndexLayout/IndexLayout';
-import {
-  AUTHOR_EMAIL,
-  AUTHOR_NAME,
-  SITE_URL,
-  ERROR_TITLE,
-  ERROR_DESCRIPTION,
-} from '../lib/shared/constants';
+import { AUTHOR_EMAIL, AUTHOR_NAME, SITE_URL } from '../lib/shared/constants';
 import { getCurrentYear, getHttpStatusUrl } from '../lib/shared/utils';
 
 /**
@@ -17,7 +11,7 @@ import { getCurrentYear, getHttpStatusUrl } from '../lib/shared/utils';
  *
  * @example
  * ```tsx
- * createPage(ErrorPage, { title: ERROR_TITLE, description: ERROR_DESCRIPTION });
+ * mountPage(ErrorPage);
  * ```
  */
 function ErrorPage() {
@@ -78,5 +72,5 @@ function ErrorPage() {
   );
 }
 
-createPage(ErrorPage, { title: ERROR_TITLE, description: ERROR_DESCRIPTION });
+mountPage(ErrorPage);
 export default ErrorPage;

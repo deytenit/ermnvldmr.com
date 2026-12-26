@@ -1,3 +1,4 @@
+import { previewDefinitions } from '@ermnvldmr/rsbuild-config/dev';
 import { pluginBabel } from '@rsbuild/plugin-babel';
 import { resolve } from 'path';
 import type { StorybookConfig } from 'storybook-react-rsbuild';
@@ -23,6 +24,9 @@ const config: StorybookConfig = {
     },
   },
   rsbuildFinal: (config) => {
+    config.source ??= {};
+    config.source.define = { ...config.source.define, ...previewDefinitions() };
+
     config.resolve = config.resolve || {};
     config.resolve.alias = {
       ...config.resolve.alias,

@@ -4,6 +4,7 @@ name: 'push(services/exp): CI & Deploy'
   push:
     branches: [next]
     paths:
+      - packages/ssg/**
       - services/exp/**
       - packages/eslint-config/**
       - packages/i18n/**

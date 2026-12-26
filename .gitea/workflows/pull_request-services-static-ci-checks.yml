@@ -4,6 +4,14 @@ name: 'pull_request(services/static): CI Checks'
     branches:
     - next
     paths:
+    - packages/rsbuild-config/**
+    - packages/ssg/**
+    - packages/kits/**
+    - packages/eslint-config/**
+    - package.json
+    - tsconfig.json
+    - pnpm-workspace.yaml
+    - packages/csr/**
     - services/static/**
     - packages/ui/**
     - packages/stl/**
@@ -100,6 +108,8 @@ jobs:
       with:
         name: i18n-dist-${{ github.run_id }}
         path: packages/i18n/dist
+    - name: Build static workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/static^...' --if-present build
     - name: Lint static service
       run: pnpm --filter @ermnvldmr/static lint
   typecheck-static:
@@ -128,6 +138,8 @@ jobs:
       with:
         name: i18n-dist-${{ github.run_id }}
         path: packages/i18n/dist
+    - name: Build static workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/static^...' --if-present build
     - name: Typecheck static service
       run: pnpm --filter @ermnvldmr/static typecheck
   build-static:
@@ -156,6 +168,10 @@ jobs:
       with:
         name: i18n-dist-${{ github.run_id }}
         path: packages/i18n/dist
+    - name: Build static workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/static^...' --if-present build
+    - name: Check static HTML, theme tracking and upload order
+      run: pnpm --filter @ermnvldmr/static test
     - name: Build static service
       run: pnpm --filter @ermnvldmr/static build
     - name: Upload build artifacts

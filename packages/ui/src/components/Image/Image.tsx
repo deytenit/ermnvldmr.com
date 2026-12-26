@@ -39,7 +39,7 @@ interface ImageBaseProps {
  */
 export type ImageProps = ImageBaseProps & ImageDimensions;
 
-const imageWrapperVariants = cva('relative overflow-hidden', {
+const imageWrapperVariants = cva('relative block overflow-hidden', {
   variants: {
     rounded: {
       none: 'rounded-none',
@@ -95,7 +95,7 @@ export const Image: React.FC<ImageProps> = (props) => {
   };
 
   return (
-    <div
+    <span
       className={cn(imageWrapperVariants({ rounded, shadow }), className)}
       data-testid="image-wrapper"
       style={wrapperStyle}
@@ -113,6 +113,6 @@ export const Image: React.FC<ImageProps> = (props) => {
         onError={() => setHasError(true)}
         onLoad={() => setIsLoaded(true)}
       />
-    </div>
+    </span>
   );
 };

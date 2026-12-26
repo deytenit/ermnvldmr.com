@@ -1,5 +1,5 @@
 import { useStorage } from '@ermnvldmr/stl';
-import { useEffect, useCallback } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import { themeStorage } from './storage';
 
@@ -17,6 +17,19 @@ export interface UseThemeResult {
   resolvedTheme: 'light' | 'dark';
 }
 
+const darkModeQuery = '(prefers-color-scheme: dark)';
+
+/**
+ * Keeps the switch and document theme in sync with OS changes.
+ * @example
+ * const unsubscribe = subscribeToSystemTheme(refresh);
+ */
+function subscribeToSystemTheme(notify: () => void) {
+  const media = window.matchMedia(darkModeQuery);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+}
+
 /**
  * A hook for managing and synchronizing the application theme.
  *
@@ -32,46 +45,17 @@ export interface UseThemeResult {
 export function useTheme(): UseThemeResult {
   const [preference, setPreference] = useStorage(themeStorage);
 
-  const resolveTheme = useCallback((pref: ThemePreference): 'light' | 'dark' => {
-    if (pref !== 'system') return pref;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }, []);
-
-  // During hydration, we want to match what's already on the document
-  const initialTheme =
-    typeof window !== 'undefined'
-      ? window.document.documentElement.classList.contains('dark')
-        ? 'dark'
-        : 'light'
-      : 'light';
+  const systemDark = useSyncExternalStore(
+    subscribeToSystemTheme,
+    () => window.matchMedia(darkModeQuery).matches,
+    () => null
+  );
+  const isDark = preference === 'dark' || (preference === 'system' && systemDark);
 
   useEffect(() => {
-    const root = window.document.documentElement;
-    const isDark = resolveTheme(preference) === 'dark';
+    // Leave the theme applied by the head script intact until hydration finishes.
+    if (isDark !== null) document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
 
-    // Only toggle if it doesn't match to avoid redundant layout shifts
-    if (root.classList.contains('dark') !== isDark) {
-      root.classList.toggle('dark', isDark);
-    }
-
-    if (preference === 'system') {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      const listener = (): void => {
-        root.classList.toggle('dark', mediaQuery.matches);
-      };
-
-      mediaQuery.addEventListener('change', listener);
-      return () => {
-        mediaQuery.removeEventListener('change', listener);
-      };
-    }
-
-    return undefined;
-  }, [preference, resolveTheme]);
-
-  return {
-    preference,
-    setPreference,
-    resolvedTheme: typeof window !== 'undefined' ? resolveTheme(preference) : initialTheme,
-  };
+  return { preference, setPreference, resolvedTheme: isDark ? 'dark' : 'light' };
 }

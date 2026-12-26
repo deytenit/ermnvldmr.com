@@ -4,6 +4,18 @@ name: 'pull_request(services/www): CI Checks'
     branches:
     - next
     paths:
+    - packages/rsbuild-config/**
+    - packages/ssg/**
+    - packages/kits/**
+    - packages/eslint-config/**
+    - package.json
+    - tsconfig.json
+    - pnpm-workspace.yaml
+    - ci/config/nginx/**
+    - ci/docker/www/**
+    - .dockerignore
+    - packages/csr/**
+    - packages/cli/**
     - services/www/**
     - packages/ui/**
     - packages/stl/**
@@ -112,6 +124,8 @@ jobs:
       with:
         name: storybook-config-dist-${{ github.run_id }}
         path: packages/storybook-config/dist
+    - name: Build WWW workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/www^...' --if-present build
     - name: Lint WWW service
       run: pnpm --filter @ermnvldmr/www lint
   typecheck-www:
@@ -145,6 +159,8 @@ jobs:
       with:
         name: storybook-config-dist-${{ github.run_id }}
         path: packages/storybook-config/dist
+    - name: Build WWW workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/www^...' --if-present build
     - name: Typecheck WWW service
       run: pnpm --filter @ermnvldmr/www typecheck
   build-storybook:
@@ -178,6 +194,8 @@ jobs:
       with:
         name: storybook-config-dist-${{ github.run_id }}
         path: packages/storybook-config/dist
+    - name: Build WWW workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/www^...' --if-present build
     - name: Build WWW Storybook
       run: pnpm --filter @ermnvldmr/www build-storybook
     - name: Upload Storybook build
@@ -217,6 +235,8 @@ jobs:
       with:
         name: storybook-config-dist-${{ github.run_id }}
         path: packages/storybook-config/dist
+    - name: Build WWW workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/www^...' --if-present build
     - name: Test WWW service
       run: pnpm --filter @ermnvldmr/www test:coverage
   test-storybook:
@@ -297,6 +317,8 @@ jobs:
       with:
         name: storybook-config-dist-${{ github.run_id }}
         path: packages/storybook-config/dist
+    - name: Build WWW workspace dependencies
+      run: pnpm -r --filter '@ermnvldmr/www^...' --if-present build
     - name: Build WWW service (all locales)
       run: pnpm --filter @ermnvldmr/www build:all
       env:

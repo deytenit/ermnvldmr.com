@@ -1,0 +1,52 @@
+name: Platform checks
+'on':
+  pull_request:
+    branches: [next]
+    paths:
+      - packages/**
+      - services/www/**
+      - services/exp/**
+      - services/static/**
+      - ci/config/nginx/**
+      - ci/docker/exp/**
+      - ci/scripts/check-routing.*
+      - .gitea/workflows/pull_request-platform-checks.yml
+      - eslint.config.mjs
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.json
+
+concurrency:
+  group: ci-platform-${{ github.head_ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: apex-debian13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash ci/scripts/setup-env.sh 9.12.3 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:deps
+      - name: Check platform definitions and service flag boundaries
+        run: |
+          pnpm --filter @ermnvldmr/rsbuild-config exec vitest run src/lib/config/definitions.test.ts
+          pnpm --filter @ermnvldmr/eslint-config test
+      - name: Check CSR and SSG
+        run: |
+          pnpm --filter @ermnvldmr/csr lint
+          pnpm --filter @ermnvldmr/csr typecheck
+          pnpm --filter @ermnvldmr/csr --filter @ermnvldmr/ssg test
+      - name: Check Exp routing
+        run: |
+          pnpm exp:build
+          bash ci/scripts/check-routing.sh exp
+      - name: Check WWW routing
+        run: |
+          pnpm www:build
+          bash ci/scripts/check-routing.sh www

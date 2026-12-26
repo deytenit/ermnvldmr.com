@@ -99,7 +99,9 @@ export function PageHead({
       )}
       <PageContainer className={cn(hasTopBar ? 'pt-2.5 pb-8 sm:pt-3.5 sm:pb-12' : 'pt-5 pb-8 sm:pt-9 sm:pb-12')}>
         <VStack gap={4}>
-          <Header level={1}>{heading}</Header>
+          <Header className="[overflow-wrap:anywhere] max-sm:text-display-m" level={1}>
+            {heading}
+          </Header>
           {typeof caption === 'string' ? (
             <Text color="muted" size="l" type="body">
               {caption}

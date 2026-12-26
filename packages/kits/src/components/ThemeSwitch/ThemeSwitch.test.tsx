@@ -1,12 +1,39 @@
-import { LogProvider } from '@ermnvldmr/ui';
+import { LogProvider, themeStorage } from '@ermnvldmr/ui';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ThemeSwitch } from './ThemeSwitch';
 
 describe('ThemeSwitch', () => {
+  it('hydrates a light server snapshot with the dark system theme', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    vi.stubGlobal('matchMedia', () => media);
+    themeStorage.remove();
+    container.innerHTML = renderToString(<ThemeSwitch />);
+    Object.defineProperty(media, 'matches', { value: true });
+    const view = render(<ThemeSwitch />, { container, hydrate: true });
+    try {
+      const toggle = view.getByRole('switch');
+
+      expect(document.documentElement).toHaveClass('dark');
+      expect(toggle).toBeChecked();
+      await userEvent.setup().click(toggle);
+      expect(document.documentElement).not.toHaveClass('dark');
+      expect(toggle).not.toBeChecked();
+      expect(themeStorage.get()).toBe('light');
+    } finally {
+      view.unmount();
+      vi.unstubAllGlobals();
+      themeStorage.remove();
+      document.documentElement.classList.remove('dark');
+    }
+  });
+
   it('renders theme switch controls correctly', () => {
     render(
       <ThemeSwitch

@@ -15,6 +15,8 @@ import { pluginMdx } from '@rsbuild/plugin-mdx';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 
+import { flags } from './.config/rsbuild/flags.config';
+
 const MIME: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -37,6 +39,8 @@ const UMAMI_WWW_WEBSITE_ID = '41c7699a-0675-4f49-bcd0-3df47a66b6b1';
 
 export default defineSSGServiceConfig(
   mergeConfig(localeRsbuildConfig(), {
+    platforms: ['mobile', 'desktop'],
+    flags,
     server: localDevServer({ port: 3000 }),
     analytics: [
       umamiAnalytics({
