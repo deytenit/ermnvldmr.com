@@ -5,6 +5,6 @@ resources:
 - deployment.yaml
 - service.yaml
 images:
-- name: git.ermnvldmr.com/deytenit/ermnvldmr.com/www
+- digest: sha256:7b539c3871feef9f328dcdf96fa8c29c6b56499e9e8833b04a1756cc96a20f84
+  name: git.ermnvldmr.com/deytenit/ermnvldmr.com/www
   newName: git.ermnvldmr.com/deytenit/ermnvldmr.com/www
-  newTag: sha-4e0bb72
