@@ -21,6 +21,7 @@ name: 'pull_request(services/www): CI Checks'
     - packages/stl/**
     - packages/i18n/**
     - .gitea/workflows/pull_request-services-www-ci-checks.yml
+    - .gitea/workflows/workflow_dispatch-services-www-*.yml
     - pnpm-lock.yaml
     - ci/scripts/**
 concurrency:
@@ -37,6 +38,8 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+    - name: Test release and deploy approvals
+      run: python3 ci/scripts/test_www_promotion.py
     - name: Setup environment
       run: bash ci/scripts/setup-env.sh 9.12.3 20
     - name: Restore repository dependency cache

@@ -18,7 +18,7 @@ ARG COMMIT_SHA="unknown"
 ARG VERSION="latest"
 
 COPY --from=builder /src/services/docs/public /usr/share/nginx/html
-COPY ci/config/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY ci/docker/docs/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Generate version metadata for automated rollout verification
 RUN printf '{\n  "service": "docs",\n  "version": "%s",\n  "commit": "%s",\n  "builtAt": "%s"\n}\n' \

@@ -65,7 +65,8 @@ if [ "$MODE" = "tag" ]; then
         if [ "$EXISTING_COMMIT" = "$(git rev-parse "$COMMIT")" ]; then
             echo "Tag $TAG_NAME already points to $COMMIT"
         else
-            echo "Tag $TAG_NAME exists but points to $EXISTING_COMMIT, skipping create"
+            echo "Tag $TAG_NAME already points to a different commit ($EXISTING_COMMIT)" >&2
+            exit 1
         fi
     else
         echo "Creating tag $TAG_NAME on $COMMIT..."

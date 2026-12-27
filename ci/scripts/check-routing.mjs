@@ -2,6 +2,21 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const [, , service, origin] = process.argv;
+if (service === 'docs') {
+  for (const path of ['/en/', '/ru/', '/en/apex/', '/en.search-data.json']) {
+    const response = await fetch(new URL(path, origin), {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10000),
+    });
+    assert.equal(response.status, 200, path);
+    const file = path.endsWith('/') ? path + 'index.html' : path;
+    const bytes = await readFile('services/docs/public' + file);
+    assert.ok(bytes.equals(Buffer.from(await response.arrayBuffer())), path);
+  }
+  console.log('docs passed locale, nested page and search index checks');
+  process.exit(0);
+}
+
 assert.ok(service === 'www' || service === 'exp');
 const dist = `services/${service}/dist`;
 const cases = [

@@ -1,5 +1,4 @@
 import json
-import base64
 import io
 import zipfile
 import os
@@ -74,6 +73,27 @@ def artifact_manifest(run_id, name='www-provenance', filename='www-provenance.js
         return json.loads(archive.read(members[0]))
 
 
+def latest_success(workflow):
+    runs = api(f'/actions/workflows/{workflow}/runs?branch=next&limit=10')
+    for run in runs.get('workflow_runs', []):
+        if run.get('status') == 'completed' and run.get('conclusion') == 'success':
+            return str(run['id'])
+    raise ValueError(f'No successful completed run found for {workflow} on next')
+
+
+def select_build(run_id, sha, digest):
+    if not run_id:
+        run_id = latest_success('push-services-www-ci-build.yml')
+    if not re.fullmatch(r'[1-9][0-9]*', run_id):
+        raise ValueError('Numeric build run ID required')
+    manifest = artifact_manifest(run_id)
+    sha = sha or manifest['sha']
+    digest = digest or manifest['digest']
+    validate_input(sha, digest, run_id)
+    validate_manifest(manifest, sha, digest, run_id)
+    return run_id, sha, digest
+
+
 def main():
     sha = os.environ.get('TESTED_SHA', '').strip()
     digest = os.environ.get('TESTED_DIGEST', '').strip()
@@ -93,14 +113,9 @@ def main():
 
     if is_deploy:
         if not release_id:
-            runs_data = api('/actions/workflows/workflow_dispatch-services-www-release.yml/runs?branch=next&limit=10')
-            candidates = [
-                r for r in runs_data.get('workflow_runs', [])
-                if r.get('status') == 'completed' and r.get('conclusion') == 'success'
-            ]
-            if not candidates:
-                raise ValueError('No successful completed run found for workflow_dispatch-services-www-release.yml on next')
-            release_id = str(candidates[0]['id'])
+            release_id = latest_success('workflow_dispatch-services-www-release.yml')
+        if not re.fullmatch(r'[1-9][0-9]*', release_id):
+            raise ValueError('Numeric release run ID required')
 
         release = api('/actions/runs/' + release_id)
         release_actor = release.get('trigger_actor') or release.get('actor') or {}
@@ -120,27 +135,9 @@ def main():
         expected_rel = {'sha': sha, 'digest': digest, 'run_id': str(run_id), 'repository': REPO, 'release_tag': release_tag}
         if any(str(rel_manifest.get(k)) != str(v) for k, v in expected_rel.items()):
             raise ValueError(f'Release approval does not match requested artifact: got {rel_manifest}, expected {expected_rel}')
-    else:
-        if not sha or not digest or not run_id:
-            runs_data = api('/actions/workflows/push-services-www-ci-build.yml/runs?branch=next&limit=10')
-            candidates = [
-                r for r in runs_data.get('workflow_runs', [])
-                if r.get('status') == 'completed' and r.get('conclusion') == 'success'
-            ]
-            if not candidates:
-                raise ValueError('No successful completed run found for push-services-www-ci-build.yml on next')
-            build_run = candidates[0]
-            run_id = str(build_run['id'])
-            sha = build_run['head_sha']
-            build_manifest = artifact_manifest(run_id, 'www-provenance', 'www-provenance.json')
-            digest = build_manifest['digest']
 
-    validate_input(sha, digest, run_id)
+    run_id, sha, digest = select_build(run_id, sha, digest)
     validate_run(api('/actions/runs/' + run_id), sha)
-    validate_manifest(artifact_manifest(run_id), sha, digest, run_id)
-
-    auth = base64.b64encode(('deytenit:' + os.environ['PROVENANCE_TOKEN']).encode()).decode()
-    subprocess.run(['git', '-c', 'http.https://git.ermnvldmr.com/.extraheader=AUTHORIZATION: basic ' + auth, 'fetch', 'origin', 'next'], check=True)
     subprocess.run(['git', 'merge-base', '--is-ancestor', sha, 'origin/next'], check=True)
     subprocess.run(['docker', 'pull', IMAGE + '@' + digest], check=True)
     data = json.loads(subprocess.check_output(['docker', 'image', 'inspect', IMAGE + '@' + digest], text=True))

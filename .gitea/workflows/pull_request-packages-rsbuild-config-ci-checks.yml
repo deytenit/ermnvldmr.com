@@ -1,0 +1,29 @@
+name: 'pull_request(packages/rsbuild-config): CI Checks'
+'on':
+  pull_request:
+    branches: [next]
+    paths:
+      - packages/rsbuild-config/**
+      - .gitea/workflows/pull_request-packages-rsbuild-config-ci-checks.yml
+      - ci/scripts/setup-env.sh
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.json
+
+concurrency:
+  group: ci-pr-rsbuild-config-${{ github.head_ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: apex-debian13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash ci/scripts/setup-env.sh 9.12.3 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ermnvldmr/rsbuild-config exec vitest run src/lib/config/definitions.test.ts

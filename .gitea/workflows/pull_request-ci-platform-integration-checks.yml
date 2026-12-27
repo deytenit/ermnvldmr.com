@@ -1,17 +1,23 @@
-name: Platform checks
+name: 'pull_request(ci): Platform integration checks'
 'on':
   pull_request:
     branches: [next]
     paths:
-      - packages/**
+      - packages/cli/**
+      - packages/i18n/**
+      - packages/kits/**
+      - packages/rsbuild-config/**
+      - packages/ssg/**
+      - packages/stl/**
+      - packages/storybook-config/**
+      - packages/ui/**
       - services/www/**
       - services/exp/**
-      - services/static/**
       - ci/config/nginx/**
-      - ci/docker/exp/**
+      - ci/docker/exp/nginx.conf
+      - ci/scripts/setup-env.sh
       - ci/scripts/check-routing.*
-      - .gitea/workflows/pull_request-platform-checks.yml
-      - eslint.config.mjs
+      - .gitea/workflows/pull_request-ci-platform-integration-checks.yml
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -32,16 +38,8 @@ jobs:
           persist-credentials: false
       - run: bash ci/scripts/setup-env.sh 9.12.3 22
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:deps
-      - name: Check platform definitions and service flag boundaries
-        run: |
-          pnpm --filter @ermnvldmr/rsbuild-config exec vitest run src/lib/config/definitions.test.ts
-          pnpm --filter @ermnvldmr/eslint-config test
-      - name: Check CSR and SSG
-        run: |
-          pnpm --filter @ermnvldmr/csr lint
-          pnpm --filter @ermnvldmr/csr typecheck
-          pnpm --filter @ermnvldmr/csr --filter @ermnvldmr/ssg test
+      - name: Build Exp and WWW dependencies
+        run: pnpm -r --filter '@ermnvldmr/exp^...' --filter '@ermnvldmr/www^...' --if-present build
       - name: Check Exp routing
         run: |
           pnpm exp:build

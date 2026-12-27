@@ -1,8 +1,11 @@
+import base64
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 
@@ -42,10 +45,57 @@ def source_url():
     return ''
 
 
+def promote(image, digest, version, user, password):
+    registry, repository = image.split('/', 1)
+    if registry != 'git.ermnvldmr.com' or not re.fullmatch(r'[a-z0-9._/-]+', repository):
+        raise ValueError('Unexpected registry image')
+    if not re.fullmatch(r'sha256:[a-f0-9]{64}', digest) or not re.fullmatch(r'\d{4}\.\d{2}\.\d+', version):
+        raise ValueError('Expected an image digest and calendar version')
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            raise ValueError('Unexpected registry redirect')
+
+    base = f'https://{registry}/v2/'
+    opener = urllib.request.build_opener(NoRedirect)
+    auth = base64.b64encode(f'{user}:{password}'.encode()).decode()
+    request = urllib.request.Request(
+        base + f'token?service=container_registry&scope=repository:{repository}:pull,push',
+        headers={'Authorization': 'Basic ' + auth},
+    )
+    with opener.open(request, timeout=30) as response:
+        token = json.load(response)['token']
+
+    # Older Buildx versions wrap a single manifest in an index, changing its digest.
+    url = base + repository + '/manifests/'
+    headers = {'Authorization': 'Bearer ' + token}
+
+    def read_manifest(ref):
+        request = urllib.request.Request(url + ref, headers=headers, method='GET')
+        with opener.open(request, timeout=30) as response:
+            data = response.read()
+        if 'sha256:' + hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f'Unexpected image digest for {ref}')
+        return data
+
+    manifest = read_manifest(digest)
+    media_type = json.loads(manifest)['mediaType']
+    for tag in (version, 'latest'):
+        request = urllib.request.Request(url + tag, data=manifest, method='PUT', headers=headers)
+        request.add_header('Content-Type', media_type)
+        with opener.open(request, timeout=30):
+            pass
+        read_manifest(tag)
+        print(f'Verified {image}:{tag} at {digest}')
+
+
 def main():
     mode = sys.argv[1]
     if mode == 'login':
         subprocess.run(['docker', 'login', os.environ['REGISTRY'], '--username', os.environ['REGISTRY_USER'], '--password-stdin'], input=os.environ['REGISTRY_TOKEN'], text=True, check=True)
+    elif mode == 'promote':
+        promote(os.environ['IMAGE'], os.environ['TESTED_DIGEST'], os.environ['VERSION'],
+                os.environ['REGISTRY_USER'], os.environ['REGISTRY_TOKEN'])
     elif mode == 'metadata':
         output('tags', '\n'.join(metadata(os.environ['IMAGES'], os.environ['TAG_RULES'], os.environ['SOURCE_SHA'])))
         labels = ['org.opencontainers.image.revision=' + os.environ['SOURCE_SHA']]

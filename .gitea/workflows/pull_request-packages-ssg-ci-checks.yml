@@ -5,6 +5,12 @@ name: 'pull_request(packages/ssg): CI Checks'
     - next
     paths:
     - packages/ssg/**
+    - packages/rsbuild-config/**
+    - packages/eslint-config/**
+    - eslint.config.mjs
+    - package.json
+    - pnpm-workspace.yaml
+    - tsconfig.json
     - .gitea/workflows/pull_request-packages-ssg-ci-checks.yml
     - pnpm-lock.yaml
     - ci/scripts/**
@@ -129,5 +135,7 @@ jobs:
       with:
         name: rsbuild-config-dist-${{ github.run_id }}
         path: packages/rsbuild-config/dist
+    - name: Test SSG package
+      run: pnpm --filter @ermnvldmr/ssg test
     - name: Build SSG package
       run: pnpm --filter @ermnvldmr/ssg build

@@ -2,28 +2,31 @@ name: 'workflow_dispatch(services/www): Release'
 'on':
   workflow_dispatch:
     inputs:
-      tested_sha:
-        description: Full tested source commit (leave blank for latest)
-        required: false
-        type: string
-        default: ''
-      tested_digest:
-        description: OCI sha256 digest (leave blank for latest)
-        required: false
-        type: string
-        default: ''
       build_run_id:
         description: Successful WWW build run ID (leave blank for latest)
         required: false
         type: string
         default: ''
+      tested_sha:
+        description: Optional check against the selected commit SHA
+        required: false
+        type: string
+        default: ''
+      tested_digest:
+        description: Optional check against the selected image digest
+        required: false
+        type: string
+        default: ''
+concurrency:
+  group: release-www
+  cancel-in-progress: false
 permissions:
   contents: write
   packages: write
   actions: read
 jobs:
   release:
-    name: Release - Tag and Promote
+    name: Release - Promote and Tag
     runs-on: apex-debian13
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/next' && github.actor == 'deytenit'
     steps:
@@ -45,31 +48,29 @@ jobs:
         TESTED_DIGEST: ${{ inputs.tested_digest }}
         BUILD_RUN_ID: ${{ inputs.build_run_id }}
         PROVENANCE_TOKEN: ${{ github.token }}
-    - name: Promote tested digest and create release tag
+    - name: Promote and verify the tested image
+      id: promote
       env:
+        IMAGE: git.ermnvldmr.com/${{ github.repository }}/www
+        TESTED_DIGEST: ${{ steps.provenance.outputs.tested_digest }}
+        REGISTRY_USER: ${{ github.repository_owner }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: |
+        set -euo pipefail
+        VERSION=$(bash ci/scripts/calver-release.sh www)
+        VERSION="$VERSION" python3 ci/scripts/docker.py promote
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+    - name: Tag the tested commit and record approval
+      env:
+        VERSION: ${{ steps.promote.outputs.version }}
         TESTED_SHA: ${{ steps.provenance.outputs.tested_sha }}
         TESTED_DIGEST: ${{ steps.provenance.outputs.tested_digest }}
         BUILD_RUN_ID: ${{ steps.provenance.outputs.build_run_id }}
-        PROVENANCE_TOKEN: ${{ github.token }}
         GIT_WRITE_KEY: ${{ secrets.UNIVERSAL_DEPLOY_KEY }}
       run: |
         set -euo pipefail
-
-        VERSION=$(bash ci/scripts/calver-release.sh www)
-        TAG_NAME="services/www/$VERSION"
-
-        echo "Tagging Git commit $TESTED_SHA with $TAG_NAME..."
         bash ci/scripts/calver-release.sh tag www "$TESTED_SHA" "$VERSION"
-
-        echo "Promoting Docker image to $VERSION and latest..."
-        docker buildx imagetools create --prefer-index=false \
-          "git.ermnvldmr.com/${{ github.repository }}/www@$TESTED_DIGEST" \
-          --tag "git.ermnvldmr.com/${{ github.repository }}/www:$VERSION" \
-          --tag "git.ermnvldmr.com/${{ github.repository }}/www:latest"
-
-        test "$(docker buildx imagetools inspect "git.ermnvldmr.com/${{ github.repository }}/www:$VERSION" --format '{{.Manifest.Digest}}')" = "$TESTED_DIGEST"
-
-        export VERSION TAG_NAME
+        export TAG_NAME="services/www/$VERSION"
         mkdir -p .ci
         python3 - <<'RELEASE_PROVENANCE'
         import json, os

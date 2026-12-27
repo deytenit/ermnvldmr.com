@@ -2,28 +2,28 @@ name: 'workflow_dispatch(services/www): Deploy'
 'on':
   workflow_dispatch:
     inputs:
+      release_run_id:
+        description: Approved release run ID (leave blank for latest)
+        required: false
+        type: string
+        default: ''
       tested_sha:
-        description: Full tested source commit (leave blank for latest)
+        description: Optional check against the selected commit SHA
         required: false
         type: string
         default: ''
       tested_digest:
-        description: OCI sha256 digest from the successful build (leave blank for latest)
+        description: Optional check against the approved image digest
         required: false
         type: string
         default: ''
       build_run_id:
-        description: Successful WWW build run ID (leave blank for latest)
+        description: Optional check against the approved build ID
         required: false
         type: string
         default: ''
       release_tag:
-        description: Previously approved release tag (leave blank for latest)
-        required: false
-        type: string
-        default: ''
-      release_run_id:
-        description: Approved release run ID (leave blank for latest)
+        description: Optional check against the approved release tag
         required: false
         type: string
         default: ''
@@ -44,6 +44,7 @@ jobs:
       uses: actions/checkout@v4
       with:
         ref: next
+        fetch-depth: 0
     - name: Authenticate local registry
       run: python3 ci/scripts/docker.py login
       env:
@@ -64,14 +65,10 @@ jobs:
     - name: Setup Kustomize
       run: test "$(kustomize version)" = v5.3.0
     - name: Deploy via GitOps
-      run: |
-        RELEASE_TAG="${{ steps.provenance.outputs.release_tag }}"
-        TESTED_DIGEST="${{ steps.provenance.outputs.tested_digest }}"
-        TESTED_SHA="${{ steps.provenance.outputs.tested_sha }}"
-
-        echo "Deploying www digest $TESTED_DIGEST ($RELEASE_TAG)..."
-        bash ci/scripts/deploy-gitops.sh www "$TESTED_DIGEST" "$RELEASE_TAG"
+      run: bash ci/scripts/deploy-gitops.sh www "$TESTED_DIGEST" "$RELEASE_TAG"
       env:
+        RELEASE_TAG: ${{ steps.provenance.outputs.release_tag }}
+        TESTED_DIGEST: ${{ steps.provenance.outputs.tested_digest }}
         GIT_WRITE_KEY: ${{ secrets.UNIVERSAL_DEPLOY_KEY }}
 
   verify-rollout:
