@@ -3,7 +3,7 @@ import React from 'react';
 import { Button } from './Button';
 import { render, screen, fireEvent } from '../../lib/testing';
 
-describe('components/Button', () => {
+describe('components/Button/Button', () => {
   it('renders correctly as a button by default', () => {
     render(<Button>Click me</Button>);
     const button = screen.getByRole('button', { name: 'Click me' });
@@ -16,6 +16,20 @@ describe('components/Button', () => {
     const link = screen.getByRole('link', { name: 'Link Button' });
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute('href', 'https://example.com');
+  });
+
+  it('forwards callback refs when switching between button and link', () => {
+    const ref = vi.fn<(element: HTMLElement | null) => void>();
+    const { rerender, unmount } = render(<Button ref={ref}>Run</Button>);
+    expect(ref).toHaveBeenLastCalledWith(screen.getByRole('button'));
+    rerender(
+      <Button ref={ref} href="/help">
+        Help
+      </Button>
+    );
+    expect(ref).toHaveBeenLastCalledWith(screen.getByRole('link'));
+    unmount();
+    expect(ref).toHaveBeenLastCalledWith(null);
   });
 
   it('calls onPress when clicked in button mode', () => {
@@ -81,14 +95,21 @@ describe('components/Button', () => {
   });
 
   it('applies correct variant and color classes', () => {
-    const { rerender } = render(<Button color="primary" variant="solid">Primary Solid</Button>);
+    const { rerender } = render(
+      <Button color="primary" variant="solid">
+        Primary Solid
+      </Button>
+    );
     expect(screen.getByRole('button')).toHaveClass('bg-primary');
     expect(screen.getByRole('button')).toHaveClass('text-primary-text');
-    
-    rerender(<Button color="secondary" variant="outline">Secondary Outline</Button>);
+
+    rerender(
+      <Button color="secondary" variant="outline">
+        Secondary Outline
+      </Button>
+    );
     expect(screen.getByRole('button')).toHaveClass('bg-transparent');
     expect(screen.getByRole('button')).toHaveClass('border-secondary-accent');
     expect(screen.getByRole('button')).toHaveClass('text-secondary-accent');
   });
 });
-

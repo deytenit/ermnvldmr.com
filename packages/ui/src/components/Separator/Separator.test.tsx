@@ -3,7 +3,7 @@ import React from 'react';
 import { Separator } from './Separator';
 import { render, screen } from '../../lib/testing';
 
-describe('Separator', () => {
+describe('components/Separator/Separator', () => {
   it('renders a single horizontal separator by default', () => {
     render(<Separator />);
     const separator = screen.getByRole('separator');

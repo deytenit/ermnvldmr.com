@@ -23,6 +23,17 @@ export const baseStorybookConfig: Partial<StorybookConfig> = {
     },
   },
   rsbuildFinal: (config) => {
+    config.source = {
+      ...config.source,
+      include: [...(config.source?.include ?? []), { not: /[\\/]node_modules[\\/]/ }],
+    };
+    config.tools = {
+      ...config.tools,
+      rspack: (rspackConfig) => {
+        rspackConfig.resolve.conditionNames = ['@ermnvldmr/source', '...'];
+        return rspackConfig;
+      },
+    };
     // Add Babel plugin with istanbul for coverage
     config.plugins = config.plugins ?? [];
     config.plugins.push(

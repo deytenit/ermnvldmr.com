@@ -7,9 +7,9 @@
     "sync:static": "pnpm cli sync:static",
     "predev": "node ../../ci/scripts/ensure-dev-certs.mjs",
     "dev": "hugo server --buildDrafts --buildExpired --baseURL https://localhost.ermnvldmr.com:1313/ --tlsCertFile ../../.certs/localhost.ermnvldmr.com.pem --tlsKeyFile ../../.certs/localhost.ermnvldmr.com-key.pem",
-    "build": "hugo --gc --minify",
+    "build": "sh ./build.sh",
     "clean": "rm -rf public resources",
-    "lint": "eslint content --max-warnings 0",
+    "lint": "eslint content .config --max-warnings 0",
     "typecheck": "echo 'No typecheck for Hugo site'"
   },
   "devDependencies": {

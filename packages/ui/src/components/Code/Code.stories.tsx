@@ -34,7 +34,7 @@ const LongHighlightedCode = () => (
     {Array.from({ length: 50 }).map((_, i) => (
       <span key={`line-${String(i)}`} className="block">
         <span className="text-[var(--rb-tertiary-text)]">line_{i + 1}</span>:{' '}
-        <span className="text-[var(--rb-text)]">const x = {Math.random()};</span>
+        <span className="text-[var(--rb-text)]">const x = {i + 1};</span>
       </span>
     ))}
   </Code>

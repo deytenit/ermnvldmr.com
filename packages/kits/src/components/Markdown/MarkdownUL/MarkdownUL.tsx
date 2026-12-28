@@ -1,7 +1,6 @@
 import { List } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 import type { ListProps } from '@ermnvldmr/ui';
 
 /**

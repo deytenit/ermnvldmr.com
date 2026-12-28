@@ -298,7 +298,7 @@ jobs:
         name: kits-storybook-static-${{ github.run_id }}
         path: packages/kits/storybook-static/
     - name: Test Storybook
-      run: pnpm --filter @ermnvldmr/kits test:storybook:ci
+      run: flock -w 600 /var/lib/gitea-runner/.playwright.lock pnpm --filter @ermnvldmr/kits test:storybook:ci
   build-kits:
     name: Build - Kits
     needs: build-configs

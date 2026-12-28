@@ -36,6 +36,13 @@ languages:
 # Theme configuration
 theme: hextra
 
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: ../../packages/error/umami.js
+      target: assets/js/umami-errors.js
+
 enableGitInfo: true
 
 # Hextra theme parameters
@@ -54,6 +61,7 @@ params:
       websiteID: '6e65136b-48c2-4519-816f-023932ceb775'
       domains: 'docs.ermnvldmr.com'
       doNotTrack: 'true'
+      errors: 'true'
 
   # Search configuration
   search:

@@ -32,7 +32,12 @@ of UTF-8 JSON per key, subject to the browser's total storage quota. An oversize
 changing the saved value or notifying subscribers. Oversized fragment payloads
 fall back to the default on read, and `buildUrl()` returns `undefined` for them.
 
-Both adapters accept JSON-compatible values. The fragment adapter owns one
+Both adapters accept JSON-compatible values. With two arguments, they trust
+the stored JSON to match the type of the default. To validate untrusted data,
+pass a decoder as the third argument to `createLocalStorage` or as `{ decode }`
+to `createFragmentStorage`. Return `undefined` from the decoder to use the default.
+
+The fragment adapter owns one
 leading namespace such as `#filter?~ImhlbGxvIg` and handles serialization
 internally. It also reads earlier percent-encoded JSON payloads.
 It preserves the page path, query, and any ordinary fragment, which follows

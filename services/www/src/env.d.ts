@@ -7,6 +7,16 @@ declare const FLAGS: Readonly<
 
 declare module '*.mdx' {
   import type { ComponentType } from 'react';
-  const Component: ComponentType<{ components?: Record<string, React.ComponentType> }>;
+  export const frontmatter: {
+    title: string;
+    description?: string;
+    createdDate: string;
+    updatedDate?: string;
+    tags?: string[];
+    image?: string;
+  };
+  const Component: ComponentType<{
+    components?: typeof import('@ermnvldmr/kits').MARKDOWN_COMPONENTS;
+  }>;
   export default Component;
 }

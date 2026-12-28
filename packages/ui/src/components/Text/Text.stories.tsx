@@ -41,9 +41,6 @@ const meta: Meta<typeof Text> = {
 };
 
 export default meta;
-/**
- *
- */
 type Story = StoryObj<typeof Text>;
 
 export const Default: Story = {

@@ -3,7 +3,7 @@ import React from 'react';
 
 import { Blockquote } from './Blockquote';
 
-describe('Blockquote', () => {
+describe('components/Blockquote/Blockquote', () => {
   it('renders children correctly', () => {
     render(<Blockquote>Quote content</Blockquote>);
     expect(screen.getByText('Quote content')).toBeInTheDocument();

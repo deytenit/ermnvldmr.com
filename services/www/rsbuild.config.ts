@@ -1,21 +1,24 @@
 import { createReadStream, existsSync } from 'node:fs';
 import { extname, join, sep } from 'node:path';
+
+import { localeRsbuildConfig } from '@ermnvldmr/i18n/dev';
 import {
   defineSSGServiceConfig,
   discoverEntries,
   mergeConfig,
   umamiAnalytics,
-} from '@ermnvldmr/ssg/dev';
+} from '@ermnvldmr/render/ssg/dev';
 import { localDevServer } from '@ermnvldmr/rsbuild-config/dev';
 import { THEME_INIT_SCRIPT, THEME_INIT_STYLES } from '@ermnvldmr/ui/dev';
-import { TRUSTED_TYPES_INIT_SCRIPT } from '@ermnvldmr/stl';
-import { localeRsbuildConfig } from '@ermnvldmr/i18n/dev';
-import { RsdoctorRspackPlugin } from '@rsdoctor/rspack-plugin';
 import { pluginMdx } from '@rsbuild/plugin-mdx';
+import { RsdoctorRspackPlugin } from '@rsdoctor/rspack-plugin';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 
 import { flags } from './.config/rsbuild/flags.config';
+import { TRUSTED_TYPES_INIT_SCRIPT } from './src/lib/security';
+
+import type { SetupMiddlewaresFn } from '@rsbuild/core';
 
 const MIME: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -37,6 +40,32 @@ const MIME: Record<string, string> = {
 
 const UMAMI_WWW_WEBSITE_ID = '41c7699a-0675-4f49-bcd0-3df47a66b6b1';
 
+const serveStatic: SetupMiddlewaresFn = (middlewares) => {
+  middlewares.unshift((req, res, next) => {
+    const url = req.url ?? '';
+    if (!url.startsWith('/static/')) {
+      next();
+      return;
+    }
+
+    // Strip the leading slash so the '/static/...' segment is treated as
+    // relative to public/ (an absolute segment would otherwise let a
+    // resolved path escape it), then confine the result to public/ to
+    // block '..' path traversal.
+    const publicDir = join(import.meta.dirname, 'public');
+    const requestedPath = (url.split('?')[0] ?? url).replace(/^\/+/, '');
+    const filePath = join(publicDir, requestedPath);
+    if (!filePath.startsWith(publicDir + sep) || !existsSync(filePath)) {
+      next();
+      return;
+    }
+
+    const mime = MIME[extname(filePath)] ?? 'application/octet-stream';
+    res.setHeader('Content-Type', mime);
+    createReadStream(filePath).pipe(res);
+  });
+};
+
 export default defineSSGServiceConfig(
   mergeConfig(localeRsbuildConfig(), {
     platforms: ['mobile', 'desktop'],
@@ -50,34 +79,14 @@ export default defineSSGServiceConfig(
         websiteId: UMAMI_WWW_WEBSITE_ID,
         domains: 'www.ermnvldmr.com',
         doNotTrack: true,
+        errors: true,
       }),
     ],
     dev: {
       // Serve public/static/* at /static/* directly, bypassing server.base.
       // Without this, server.base (e.g. /en) would push the public dir to
       // /en/static/*, making /static/* unreachable in dev.
-      setupMiddlewares: [
-        (middlewares) => {
-          middlewares.unshift((req, res, next) => {
-            const url = (req as { url?: string }).url ?? '';
-            if (!url.startsWith('/static/')) return next();
-
-            // Strip the leading slash so the '/static/...' segment is treated as
-            // relative to public/ (an absolute segment would otherwise let a
-            // resolved path escape it), then confine the result to public/ to
-            // block '..' path traversal.
-            const publicDir = join(import.meta.dirname, 'public');
-            const requestedPath = (url.split('?')[0] ?? url).replace(/^\/+/, '');
-            const filePath = join(publicDir, requestedPath);
-            if (!filePath.startsWith(publicDir + sep) || !existsSync(filePath)) return next();
-
-            const mime = MIME[extname(filePath)] ?? 'application/octet-stream';
-            res.setHeader('Content-Type', mime);
-            createReadStream(filePath).pipe(res as import('node:stream').Writable);
-          });
-          return middlewares;
-        },
-      ],
+      setupMiddlewares: [serveStatic],
     },
     tools: {
       rspack: {

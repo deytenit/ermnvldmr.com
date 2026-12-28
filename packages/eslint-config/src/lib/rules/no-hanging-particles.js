@@ -2,15 +2,68 @@
 
 const RU_PARTICLES = [
   '[а-яё]',
-  'во', 'со', 'ко', 'до', 'по', 'на', 'из', 'за', 'от', 'об', 'не', 'ни', 'но', 'да', 'то', 'уж',
-  'обо', 'под', 'над', 'при', 'про', 'для', 'без', 'или', 'как', 'что', 'еще', 'ещё', 'уже',
-  'через', 'сквозь', 'перед', 'из-за', 'из-под',
+  'во',
+  'со',
+  'ко',
+  'до',
+  'по',
+  'на',
+  'из',
+  'за',
+  'от',
+  'об',
+  'не',
+  'ни',
+  'но',
+  'да',
+  'то',
+  'уж',
+  'обо',
+  'под',
+  'над',
+  'при',
+  'про',
+  'для',
+  'без',
+  'или',
+  'как',
+  'что',
+  'еще',
+  'ещё',
+  'уже',
+  'через',
+  'сквозь',
+  'перед',
+  'из-за',
+  'из-под',
 ].join('|');
 
 const EN_PARTICLES = [
-  'a', 'an', 'the',
-  'in', 'on', 'at', 'to', 'of', 'by', 'for', 'up', 'as', 'if', 'is', 'it', 'no',
-  'and', 'or', 'nor', 'but', 'yet', 'so', 'with', 'into', 'from',
+  'a',
+  'an',
+  'the',
+  'in',
+  'on',
+  'at',
+  'to',
+  'of',
+  'by',
+  'for',
+  'up',
+  'as',
+  'if',
+  'is',
+  'it',
+  'no',
+  'and',
+  'or',
+  'nor',
+  'but',
+  'yet',
+  'so',
+  'with',
+  'into',
+  'from',
 ].join('|');
 
 const RU_TRAILING = ['ли', 'ль', 'же', 'ж', 'бы', 'б'].join('|');
@@ -45,13 +98,24 @@ export function applyTypography(input, locale) {
 
   // Trailing particles (Russian)
   if (!locale || locale === 'ru') {
-    const trailingRegex = new RegExp(`(?<=[а-яА-ЯёЁ\\w])\\s+(${RU_TRAILING})(?=[\\s\\u00A0.,!?:;»"')\\]]|$)`, 'gi');
+    const trailingRegex = new RegExp(
+      `(?<=[а-яА-ЯёЁ\\w])\\s+(${RU_TRAILING})(?=[\\s\\u00A0.,!?:;»"')\\]]|$)`,
+      'gi'
+    );
     text = text.replace(trailingRegex, '\u00A0$1');
   }
 
   // Leading particles (RU / EN)
-  const particles = locale === 'en' ? EN_PARTICLES : locale === 'ru' ? RU_PARTICLES : `${RU_PARTICLES}|${EN_PARTICLES}`;
-  const leadingRegex = new RegExp(`(?<=^|[\\s\\u00A0.,!?:;«"'(])(${particles})[ \\t]+(?=\\S)`, 'gi');
+  const particles =
+    locale === 'en'
+      ? EN_PARTICLES
+      : locale === 'ru'
+        ? RU_PARTICLES
+        : `${RU_PARTICLES}|${EN_PARTICLES}`;
+  const leadingRegex = new RegExp(
+    `(?<=^|[\\s\\u00A0.,!?:;«"'(])(${particles})[ \\t]+(?=\\S)`,
+    'gi'
+  );
   text = text.replace(leadingRegex, '$1\u00A0');
 
   // Restore protected tokens
@@ -68,15 +132,21 @@ export function applyTypography(input, locale) {
  * @returns {string} Text with frontmatter metadata masked.
  */
 function maskFrontmatter(text, mask) {
-  if (!text.startsWith('---')) return text;
+  if (!text.startsWith('---')) {
+    return text;
+  }
   const endIdx = text.indexOf('\n---', 3);
-  if (endIdx === -1) return text;
+  if (endIdx === -1) {
+    return text;
+  }
   const fm = text.slice(0, endIdx + 4);
   const rest = text.slice(endIdx + 4);
 
   const lines = fm.split('\n');
   const processedLines = lines.map((line, idx) => {
-    if (idx === 0 || idx === lines.length - 1) return mask(line);
+    if (idx === 0 || idx === lines.length - 1) {
+      return mask(line);
+    }
     const trimmed = line.trim();
     if (trimmed.startsWith('title:') || trimmed.startsWith('description:')) {
       return line;
@@ -153,9 +223,15 @@ function serializeStringLiteral(str, quote) {
  * @returns {string | null} Property name or null.
  */
 function getPropertyName(prop) {
-  if (!prop || !prop.key) return null;
-  if (prop.key.type === 'Identifier') return prop.key.name;
-  if (prop.key.type === 'Literal') return String(prop.key.value);
+  if (!prop || !prop.key) {
+    return null;
+  }
+  if (prop.key.type === 'Identifier') {
+    return prop.key.name;
+  }
+  if (prop.key.type === 'Literal') {
+    return String(prop.key.value);
+  }
   return null;
 }
 
@@ -169,13 +245,15 @@ export const noHangingParticlesRule = {
   meta: {
     type: 'layout',
     docs: {
-      description: 'Enforce non-breaking spaces for hanging particles and numbers in i18n translation values and markdown documentation.',
+      description:
+        'Enforce non-breaking spaces for hanging particles and numbers in i18n translation values and markdown documentation.',
       recommended: true,
     },
     fixable: 'whitespace',
     schema: [],
     messages: {
-      hangingParticle: 'Translation value contains hanging particles or numbers that should be bound with a non-breaking space (\\u00A0).',
+      hangingParticle:
+        'Translation value contains hanging particles or numbers that should be bound with a non-breaking space (\\u00A0).',
     },
   },
   create(context) {
@@ -186,7 +264,9 @@ export const noHangingParticlesRule = {
      * @param {string} [locale] - The locale code if known.
      */
     function checkStringLiteral(node, locale) {
-      if (!node || typeof node.value !== 'string') return;
+      if (!node || typeof node.value !== 'string') {
+        return;
+      }
       const original = node.value;
       const formatted = applyTypography(original, locale);
 
@@ -210,10 +290,14 @@ export const noHangingParticlesRule = {
      */
     function processLocaleEntry(prop) {
       const locale = getPropertyName(prop);
-      if (!locale || !KNOWN_LOCALES.has(locale)) return;
+      if (!locale || !KNOWN_LOCALES.has(locale)) {
+        return;
+      }
 
       const valueNode = prop.value;
-      if (!valueNode) return;
+      if (!valueNode) {
+        return;
+      }
 
       if (valueNode.type === 'Literal') {
         checkStringLiteral(valueNode, locale);
@@ -235,7 +319,9 @@ export const noHangingParticlesRule = {
      * @param {any} objectNode - Keyset ObjectExpression AST node.
      */
     function processKeysetObject(objectNode) {
-      if (!objectNode || !Array.isArray(objectNode.properties)) return;
+      if (!objectNode || !Array.isArray(objectNode.properties)) {
+        return;
+      }
 
       for (const dictEntry of objectNode.properties) {
         if (
@@ -267,11 +353,15 @@ export const noHangingParticlesRule = {
       },
 
       MarkdownDocument(node) {
-        if (!node || typeof node.value !== 'string') return;
+        if (!node || typeof node.value !== 'string') {
+          return;
+        }
         const original = node.value;
         const formatted = applyMarkdownTypography(original, node.locale);
 
-        if (original === formatted) return;
+        if (original === formatted) {
+          return;
+        }
 
         const origLines = original.split('\n');
         const formLines = formatted.split('\n');

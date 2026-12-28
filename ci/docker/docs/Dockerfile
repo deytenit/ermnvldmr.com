@@ -4,12 +4,13 @@ FROM ghcr.io/gohugoio/hugo:v0.154.5 AS builder
 WORKDIR /src
 # Copy git directory for git info metadata
 COPY --chown=hugo:hugo .git /src/.git
+COPY --chown=hugo:hugo packages/error/umami.js /src/packages/error/umami.js
 COPY --chown=hugo:hugo services/docs /src/services/docs
 
 USER hugo
 
 WORKDIR /src/services/docs
-RUN hugo --gc --minify
+RUN sh ./build.sh
 
 # Stage 2: Runtime
 FROM nginx:alpine

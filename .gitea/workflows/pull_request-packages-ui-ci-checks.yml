@@ -264,7 +264,7 @@ jobs:
         name: ui-storybook-static-${{ github.run_id }}
         path: packages/ui/storybook-static/
     - name: Test Storybook
-      run: pnpm --filter @ermnvldmr/ui test:storybook:ci
+      run: flock -w 600 /var/lib/gitea-runner/.playwright.lock pnpm --filter @ermnvldmr/ui test:storybook:ci
   build-ui:
     name: Build - UI
     needs: build-configs

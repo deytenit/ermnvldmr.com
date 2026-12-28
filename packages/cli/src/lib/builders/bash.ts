@@ -14,9 +14,7 @@ import type { BashCommandConfig } from '../types.js';
  * });
  * ```
  */
-export function bashCommand(
-  config: Omit<BashCommandConfig, 'type'>
-): BashCommandConfig {
+export function bashCommand(config: Omit<BashCommandConfig, 'type'>): BashCommandConfig {
   return {
     ...config,
     type: 'bash',

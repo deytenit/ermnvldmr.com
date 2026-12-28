@@ -1,6 +1,8 @@
 // @ts-check
 import { describe, it } from 'node:test';
+
 import { RuleTester } from 'eslint';
+
 import { noHangingParticlesRule } from './no-hanging-particles.js';
 import { markdownParser } from '../parsers/markdown.js';
 
@@ -10,10 +12,11 @@ RuleTester.it = it;
 
 const ruleTester = new RuleTester();
 
-ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
-  valid: [
-    {
-      code: `
+describe('lib/rules/no-hanging-particles', () => {
+  ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
+    valid: [
+      {
+        code: `
         createKeyset({
           'Yet capturing context': {
             en: 'Yet\\u00A0capturing context and\\u00A0architectural decisions',
@@ -21,10 +24,10 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-    },
-    {
-      // Keys should not trigger errors even if they contain particles
-      code: `
+      },
+      {
+        // Keys should not trigger errors even if they contain particles
+        code: `
         createKeyset({
           'и иные проблемы': {
             en: 'and\\u00A0other issues',
@@ -32,10 +35,10 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-    },
-    {
-      // Manual {nbsp} token is allowed
-      code: `
+      },
+      {
+        // Manual {nbsp} token is allowed
+        code: `
         createKeyset({
           manual: {
             en: 'Yet{nbsp}capturing',
@@ -43,20 +46,20 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-    },
-    {
-      // Not a createKeyset call
-      code: `
+      },
+      {
+        // Not a createKeyset call
+        code: `
         const regularObj = {
           en: 'Yet capturing without keyset',
         };
       `,
-    },
-  ],
-  invalid: [
-    {
-      // English leading particle
-      code: `
+      },
+    ],
+    invalid: [
+      {
+        // English leading particle
+        code: `
         createKeyset({
           key: {
             en: 'Yet capturing context',
@@ -64,7 +67,7 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      output: `
+        output: `
         createKeyset({
           key: {
             en: 'Yet\u00A0capturing context',
@@ -72,15 +75,15 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      errors: [
-        {
-          messageId: 'hangingParticle',
-        },
-      ],
-    },
-    {
-      // Russian leading particle
-      code: `
+        errors: [
+          {
+            messageId: 'hangingParticle',
+          },
+        ],
+      },
+      {
+        // Russian leading particle
+        code: `
         createKeyset({
           'и иные проблемы': {
             en: 'and other issues',
@@ -88,7 +91,7 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      output: `
+        output: `
         createKeyset({
           'и иные проблемы': {
             en: 'and\u00A0other issues',
@@ -96,14 +99,11 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      errors: [
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-      ],
-    },
-    {
-      // Interpolation placeholder & trailing particles & dashes & numbers
-      code: `
+        errors: [{ messageId: 'hangingParticle' }, { messageId: 'hangingParticle' }],
+      },
+      {
+        // Interpolation placeholder & trailing particles & dashes & numbers
+        code: `
         createKeyset({
           welcome: {
             en: 'Inspect the {repositoryLink} for 10 items — all good',
@@ -111,7 +111,7 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      output: `
+        output: `
         createKeyset({
           welcome: {
             en: 'Inspect the\u00A0{repositoryLink} for\u00A010\u00A0items\u00A0— all good',
@@ -119,14 +119,11 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      errors: [
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-      ],
-    },
-    {
-      // HTML entity replacement
-      code: `
+        errors: [{ messageId: 'hangingParticle' }, { messageId: 'hangingParticle' }],
+      },
+      {
+        // HTML entity replacement
+        code: `
         createKeyset({
           test: {
             en: 'Text&nbsp;with entity',
@@ -134,7 +131,7 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      output: `
+        output: `
         createKeyset({
           test: {
             en: 'Text\u00A0with\u00A0entity',
@@ -142,14 +139,11 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      errors: [
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-      ],
-    },
-    {
-      // Plural forms
-      code: `
+        errors: [{ messageId: 'hangingParticle' }, { messageId: 'hangingParticle' }],
+      },
+      {
+        // Plural forms
+        code: `
         createKeyset({
           counter: {
             en: {
@@ -165,7 +159,7 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      output: `
+        output: `
         createKeyset({
           counter: {
             en: {
@@ -181,71 +175,69 @@ ruleTester.run('no-hanging-particles', noHangingParticlesRule, {
           },
         });
       `,
-      errors: [
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-      ],
-    },
-  ],
-});
+        errors: [
+          { messageId: 'hangingParticle' },
+          { messageId: 'hangingParticle' },
+          { messageId: 'hangingParticle' },
+          { messageId: 'hangingParticle' },
+          { messageId: 'hangingParticle' },
+        ],
+      },
+    ],
+  });
 
-const markdownRuleTester = new RuleTester({
-  languageOptions: {
-    parser: markdownParser,
-  },
-});
+  const markdownRuleTester = new RuleTester({
+    languageOptions: {
+      parser: markdownParser,
+    },
+  });
 
-markdownRuleTester.run('no-hanging-particles (markdown)', noHangingParticlesRule, {
-  valid: [
-    {
-      code: '# Title\n\nYet\\u00A0capturing context\\u00A0— for\\u00A010\\u00A0items',
-      filename: 'content/en/overview.md',
-    },
-    {
-      // Code blocks should be protected
-      code: '```ts\nconst in = 10;\n```',
-      filename: 'content/en/guide.md',
-    },
-    {
-      // Inline code and link targets should be protected
-      code: 'Use `in` keyword here [link](https://example.com/in/path).',
-      filename: 'content/en/guide.md',
-    },
-    {
-      // Hugo shortcodes should be protected
-      code: '{{< card link="apex" title="apex" >}}',
-      filename: 'content/en/guide.md',
-    },
-    {
-      // Frontmatter tags/date should be protected
-      code: '---\ntitle: "Title"\ntags: [a, in, on]\n---\nBody text',
-      filename: 'content/en/guide.md',
-    },
-  ],
-  invalid: [
-    {
-      code: '# Title\n\nYet capturing context — for 10 items',
-      output: '# Title\n\nYet\u00A0capturing context\u00A0— for\u00A010\u00A0items',
-      filename: 'content/en/overview.md',
-      errors: [{ messageId: 'hangingParticle' }],
-    },
-    {
-      code: 'Это руководство для заметок с нуля',
-      output: 'Это руководство для\u00A0заметок с\u00A0нуля',
-      filename: 'content/ru/overview.md',
-      errors: [{ messageId: 'hangingParticle' }],
-    },
-    {
-      code: '---\ntitle: "Руководство по развертыванию"\ntags: [a, in]\n---\nС нуля',
-      output: '---\ntitle: "Руководство по\u00A0развертыванию"\ntags: [a, in]\n---\nС\u00A0нуля',
-      filename: 'content/ru/guide.md',
-      errors: [
-        { messageId: 'hangingParticle' },
-        { messageId: 'hangingParticle' },
-      ],
-    },
-  ],
+  markdownRuleTester.run('no-hanging-particles (markdown)', noHangingParticlesRule, {
+    valid: [
+      {
+        code: '# Title\n\nYet\\u00A0capturing context\\u00A0— for\\u00A010\\u00A0items',
+        filename: 'content/en/overview.md',
+      },
+      {
+        // Code blocks should be protected
+        code: '```ts\nconst in = 10;\n```',
+        filename: 'content/en/guide.md',
+      },
+      {
+        // Inline code and link targets should be protected
+        code: 'Use `in` keyword here [link](https://example.com/in/path).',
+        filename: 'content/en/guide.md',
+      },
+      {
+        // Hugo shortcodes should be protected
+        code: '{{< card link="apex" title="apex" >}}',
+        filename: 'content/en/guide.md',
+      },
+      {
+        // Frontmatter tags/date should be protected
+        code: '---\ntitle: "Title"\ntags: [a, in, on]\n---\nBody text',
+        filename: 'content/en/guide.md',
+      },
+    ],
+    invalid: [
+      {
+        code: '# Title\n\nYet capturing context — for 10 items',
+        output: '# Title\n\nYet\u00A0capturing context\u00A0— for\u00A010\u00A0items',
+        filename: 'content/en/overview.md',
+        errors: [{ messageId: 'hangingParticle' }],
+      },
+      {
+        code: 'Это руководство для заметок с нуля',
+        output: 'Это руководство для\u00A0заметок с\u00A0нуля',
+        filename: 'content/ru/overview.md',
+        errors: [{ messageId: 'hangingParticle' }],
+      },
+      {
+        code: '---\ntitle: "Руководство по развертыванию"\ntags: [a, in]\n---\nС нуля',
+        output: '---\ntitle: "Руководство по\u00A0развертыванию"\ntags: [a, in]\n---\nС\u00A0нуля',
+        filename: 'content/ru/guide.md',
+        errors: [{ messageId: 'hangingParticle' }, { messageId: 'hangingParticle' }],
+      },
+    ],
+  });
 });

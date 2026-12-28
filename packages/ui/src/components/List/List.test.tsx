@@ -3,7 +3,7 @@ import React from 'react';
 
 import { List } from './List';
 
-describe('List', () => {
+describe('components/List/List', () => {
   it('renders children correctly', () => {
     render(
       <List>
@@ -11,6 +11,20 @@ describe('List', () => {
       </List>
     );
     expect(screen.getByText('Item 1')).toBeInTheDocument();
+  });
+
+  it('forwards a general element ref to list items with or without a marker', () => {
+    const ref = React.createRef<HTMLElement>();
+    const { rerender, unmount } = render(<List.Item ref={ref}>Plain</List.Item>);
+    expect(ref.current).toBe(screen.getByRole('listitem'));
+    rerender(
+      <List.Item ref={ref} marker="*">
+        Marked
+      </List.Item>
+    );
+    expect(ref.current).toBe(screen.getByRole('listitem'));
+    unmount();
+    expect(ref.current).toBeNull();
   });
 
   it('renders as ul by default', () => {

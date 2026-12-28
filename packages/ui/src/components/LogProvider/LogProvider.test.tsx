@@ -14,7 +14,7 @@ function ConsumerComponent(): React.JSX.Element {
   );
 }
 
-describe('LogProvider', () => {
+describe('components/LogProvider/LogProvider', () => {
   it('defaults to no-op when outside LogProvider', () => {
     render(<ConsumerComponent />);
     const button = screen.getByRole('button', { name: 'Trigger Log' });

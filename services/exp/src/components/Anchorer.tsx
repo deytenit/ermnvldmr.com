@@ -6,14 +6,27 @@ import {
   useSearchParams,
   useStorage,
 } from '@ermnvldmr/stl';
-import { Button, Code, Container, HStack, Header, Switch, Text, VStack } from '@ermnvldmr/ui';
+import {
+  Button,
+  Code,
+  Container,
+  HStack,
+  Header,
+  Input,
+  Paragraph,
+  Select,
+  Switch,
+  Text,
+  TextArea,
+  VStack,
+} from '@ermnvldmr/ui';
 import { Braces, Percent } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { GeneratedAnchor } from './GeneratedAnchor';
+
+import type { GeneratedLink } from './GeneratedAnchor';
 import type { AnchorHTMLAttributes } from 'react';
-
-const fieldClass =
-  'w-full rounded-md border border-outline bg-[color-mix(in_srgb,var(--rb-container-base),var(--rb-ring)_10%)] px-3 py-2 text-text focus-visible:outline-2 focus-visible:outline-[var(--rb-ring)]';
 
 const optionalFields = [
   { name: 'target', placeholder: '_self, _blank, or a frame name', defaultValue: '_self' },
@@ -53,13 +66,6 @@ interface AnchorerSettings {
   interpolation: ReadonlyMap<string, string>;
 }
 
-/** The submitted text and attributes of the generated anchor. */
-interface GeneratedLink {
-  text: string;
-  destination: string;
-  attributes: AnchorHTMLAttributes<HTMLAnchorElement> & { attributionsrc?: string };
-}
-
 const defaultSettings: AnchorerSettings = {
   href: '',
   text: '',
@@ -84,7 +90,9 @@ function encodeDestination(destination: string): string {
 
 /** Resolves a placeholder name from either spelling in the destination. */
 function getPlaceholderName(rawName: string | undefined, encodedName: string): string {
-  if (rawName !== undefined) return rawName;
+  if (rawName !== undefined) {
+    return rawName;
+  }
 
   try {
     return decodeURIComponent(encodedName);
@@ -98,7 +106,7 @@ function getPlaceholderNames(href: string): string[] {
   return [
     ...new Set(
       Array.from(href.matchAll(placeholderPattern), ([, rawName, encodedName]) =>
-        getPlaceholderName(rawName, encodedName)
+        getPlaceholderName(rawName, encodedName ?? '')
       )
     ),
   ];
@@ -106,7 +114,9 @@ function getPlaceholderNames(href: string): string[] {
 
 /** Restores known settings from untrusted share data. */
 function restoreSettings(value: unknown): AnchorerSettings {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return defaultSettings;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return defaultSettings;
+  }
 
   const entries: Record<string, unknown> = Object.fromEntries(Object.entries(value));
   const readText = (key: Exclude<keyof AnchorerSettings, 'download' | 'interpolation'>) => {
@@ -116,7 +126,9 @@ function restoreSettings(value: unknown): AnchorerSettings {
   const interpolation = new Map<string, string>();
   if (entries.interpolation && typeof entries.interpolation === 'object') {
     for (const [name, field] of Object.entries(entries.interpolation)) {
-      if (typeof field === 'string' && field) interpolation.set(name, field);
+      if (typeof field === 'string' && field) {
+        interpolation.set(name, field);
+      }
     }
   }
 
@@ -143,12 +155,16 @@ function getStoredSettings(settings: AnchorerSettings): Record<string, unknown> 
   const stored: Record<string, unknown> = Object.fromEntries(
     Object.entries(fields).filter(([key, value]) => value !== defaults[key])
   );
-  if (settings.download && filename) stored.filename = filename;
+  if (settings.download && filename) {
+    stored.filename = filename;
+  }
 
   const values = getPlaceholderNames(settings.href)
     .map((name) => [name, interpolation.get(name)] as const)
     .filter(([, value]) => value);
-  if (values.length) stored.interpolation = Object.fromEntries(values);
+  if (values.length) {
+    stored.interpolation = Object.fromEntries(values);
+  }
 
   return Object.keys(stored).length ? stored : undefined;
 }
@@ -174,7 +190,9 @@ function resolveGeneratedLink(settings: AnchorerSettings): {
       (placeholder, rawName: string | undefined, encodedName: string) => {
         const name = getPlaceholderName(rawName, encodedName);
         const value = settings.interpolation.get(name);
-        if (value === undefined) return placeholder;
+        if (value === undefined) {
+          return placeholder;
+        }
 
         return encodeURIComponent(value.replace(/[\uD800-\uDFFF]/gu, '\uFFFD'));
       }
@@ -190,7 +208,9 @@ function resolveGeneratedLink(settings: AnchorerSettings): {
   try {
     url = new URL(href, baseUrl);
   } catch (error) {
-    if (!(error instanceof TypeError)) throw error;
+    if (!(error instanceof TypeError)) {
+      throw error;
+    }
   }
 
   if (!url || ['javascript:', 'vbscript:'].includes(url.protocol)) {
@@ -222,68 +242,56 @@ function resolveGeneratedLink(settings: AnchorerSettings): {
  */
 export function Anchorer() {
   const [persistedSettings, saveSettings] = useStorage(settingsStorage);
-  const [draft, setDraft] = useState<SettingsDraft | null>(null);
-  const settings =
-    draft && draft.snapshot === persistedSettings
-      ? draft.settings
-      : restoreSettings(persistedSettings);
+  const [draft, setDraft] = useState<SettingsDraft>(() => ({
+    settings: restoreSettings(persistedSettings),
+    snapshot: persistedSettings,
+  }));
+  const { settings } = draft;
   const [destinationError, setDestinationError] = useState('');
   const [ignoreBaseUrl, setIgnoreBaseUrl] = useState(false);
   const [shareTooLarge, setShareTooLarge] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [justUpdated, setJustUpdated] = useState(false);
-  const prevSignatureRef = useRef<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-  useEffect(() => {
-    if (draft && draft.snapshot === persistedSettings) return;
-
-    setDraft(null);
+  if (draft.snapshot !== persistedSettings) {
+    setDraft({ settings: restoreSettings(persistedSettings), snapshot: persistedSettings });
     setDestinationError('');
     setShareTooLarge(false);
-    setCopied(false);
-  }, [draft, persistedSettings]);
+    setCopyStatus('idle');
+  }
 
   const { link, error } = resolveGeneratedLink(settings);
   const placeholderNames = getPlaceholderNames(settings.href);
   const linkSignature = link ? JSON.stringify(link) : error;
+  const [preview, setPreview] = useState({ signature: linkSignature, justUpdated: false });
+  if (preview.signature !== linkSignature) {
+    setPreview({ signature: linkSignature, justUpdated: Boolean(linkSignature) });
+  }
 
+  const { justUpdated } = preview;
   useEffect(() => {
-    if (prevSignatureRef.current === null) {
-      prevSignatureRef.current = linkSignature;
-      return;
+    if (!preview.justUpdated) {
+      return undefined;
     }
-
-    if (prevSignatureRef.current === linkSignature) {
-      return;
-    }
-
-    prevSignatureRef.current = linkSignature;
-    if (!linkSignature) {
-      setJustUpdated(false);
-      return;
-    }
-
-    setJustUpdated(true);
     const timer = window.setTimeout(() => {
-      setJustUpdated(false);
+      setPreview({ ...preview, justUpdated: false });
     }, 1200);
 
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [linkSignature]);
+    return () => window.clearTimeout(timer);
+  }, [preview]);
 
   /** Updates settings state and mirrors changes into the browser URL. */
   function updateSettings(updater: (prev: AnchorerSettings) => AnchorerSettings): void {
     const next = updater(settings);
-    setCopied(false);
+    setCopyStatus('idle');
     const stored = getStoredSettings(next);
     let accepted = false;
     try {
       accepted = stored ? saveSettings(stored) : settingsStorage.remove();
       setShareTooLarge(false);
     } catch (error) {
-      if (!(error instanceof StorageCapacityError)) throw error;
+      if (!(error instanceof StorageCapacityError)) {
+        throw error;
+      }
       setShareTooLarge(true);
     }
     setDraft({ settings: next, snapshot: accepted ? settingsStorage.get() : persistedSettings });
@@ -294,7 +302,9 @@ export function Anchorer() {
     key: Exclude<keyof AnchorerSettings, 'download' | 'interpolation'>,
     value: string
   ): void {
-    if (key === 'href') setDestinationError('');
+    if (key === 'href') {
+      setDestinationError('');
+    }
     updateSettings((prev) => ({ ...prev, [key]: value }));
   }
 
@@ -306,7 +316,9 @@ export function Anchorer() {
     try {
       destination = transform(settings.href);
     } catch (error) {
-      if (!(error instanceof URIError)) throw error;
+      if (!(error instanceof URIError)) {
+        throw error;
+      }
       setDestinationError('The destination contains invalid URL encoding or characters.');
       return;
     }
@@ -325,12 +337,13 @@ export function Anchorer() {
   }
 
   /** Copies the current settings URL to the clipboard. */
-  function copySettingsUrl(): void {
+  async function copySettingsUrl(): Promise<void> {
     const shareUrl = settingsStorage.buildUrl(getStoredSettings(settings));
-    if (shareUrl === undefined) return;
-    void navigator.clipboard.writeText(shareUrl).then(() => {
-      setCopied(true);
-    });
+    if (shareUrl === undefined) {
+      return;
+    }
+    await navigator.clipboard.writeText(shareUrl);
+    setCopyStatus('copied');
   }
 
   return (
@@ -340,26 +353,25 @@ export function Anchorer() {
           <Header level={1} size="m" type="headline">
             Anchorer
           </Header>
-          <Text as="p" size="m" type="body">
+          <Paragraph size="m" type="body">
             Turn a URL into a clickable link, including deep links that open an installed app.
-          </Text>
+          </Paragraph>
         </VStack>
         <form
           className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
           onSubmit={(event) => event.preventDefault()}
         >
-          <Container as="section" border className="p-4 sm:p-6" rounded="lg">
+          <Container border as="section" className="sm:p-6" padding={4} rounded="lg">
             <VStack align="stretch" gap={2}>
               <div className="grid gap-1">
-                <Text as="h2" bold type="title">
+                <Header bold plain level={2} type="title">
                   <label htmlFor="destination">Destination (href)</label>
-                </Text>
-                <textarea
+                </Header>
+                <TextArea
                   required
-                  id="destination"
                   aria-describedby={destinationError ? 'destination-error' : undefined}
                   autoCapitalize="none"
-                  className={cn(fieldClass, 'resize-y')}
+                  id="destination"
                   name="href"
                   rows={4}
                   spellCheck={false}
@@ -406,25 +418,26 @@ export function Anchorer() {
                 </Switch>
               </HStack>
               {destinationError && (
-                <p id="destination-error" role="alert">
+                <Paragraph id="destination-error" role="alert">
                   {destinationError}
-                </p>
+                </Paragraph>
               )}
             </VStack>
           </Container>
           <Container
             border
             className={cn(
-              'flex flex-col p-4 transition-shadow duration-300 sm:p-6',
+              'flex flex-col transition-shadow duration-300 sm:p-6',
               justUpdated && 'ring-2 ring-[var(--rb-ring)]'
             )}
+            padding={4}
             rounded="lg"
           >
             <VStack align="stretch" className="grow" gap={3}>
               <HStack align="center" gap={2} justify="between">
-                <Text as="h2" bold type="title">
+                <Header bold plain level={2} type="title">
                   Generated link
-                </Text>
+                </Header>
                 {justUpdated && (
                   <Text className="text-[var(--rb-ring)]" size="s" type="label">
                     Updated
@@ -432,22 +445,20 @@ export function Anchorer() {
                 )}
               </HStack>
               <div aria-live="polite">
-                {!error && !link && <Text as="p">Your link will appear here.</Text>}
-                {error && <Text as="p">{error}</Text>}
-                {link && (
-                  <a
-                    {...link.attributes}
-                    className="break-all text-[var(--rb-ring)] underline underline-offset-4"
-                  >
-                    {link.text}
-                  </a>
-                )}
+                {!error && !link && <Paragraph>Your link will appear here.</Paragraph>}
+                {error && <Paragraph>{error}</Paragraph>}
+                {link && <GeneratedAnchor {...link} />}
               </div>
+              {copyStatus === 'failed' && (
+                <Paragraph role="alert">
+                  Could not copy the URL. Check clipboard access and try again.
+                </Paragraph>
+              )}
               {shareTooLarge && (
-                <Text as="p" role="status">
+                <Paragraph role="status">
                   Settings exceed the 8 KiB share limit. Shorten the destination or other fields to
                   share them.
-                </Text>
+                </Paragraph>
               )}
               <HStack className="mt-auto pt-2" gap={4} wrap="wrap">
                 <Button
@@ -456,9 +467,11 @@ export function Anchorer() {
                   size="s"
                   type="button"
                   variant="outline"
-                  onPress={copySettingsUrl}
+                  onPress={() => {
+                    copySettingsUrl().catch(() => setCopyStatus('failed'));
+                  }}
                 >
-                  {copied ? 'Copied URL' : 'Copy settings URL'}
+                  {copyStatus === 'copied' ? 'Copied URL' : 'Copy settings URL'}
                 </Button>
                 {link && (
                   <Button
@@ -474,15 +487,14 @@ export function Anchorer() {
             </VStack>
           </Container>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:col-span-2">
-            <Container as="section" border className="@container p-4 sm:p-6" rounded="lg">
+            <Container border as="section" className="@container sm:p-6" padding={4} rounded="lg">
               <VStack align="stretch" gap={4}>
-                <Text as="h2" bold className="flex min-h-8 items-center" type="title">
+                <Header bold plain className="flex min-h-8 items-center" level={2} type="title">
                   Parameters
-                </Text>
+                </Header>
                 <label className="grid gap-1">
                   <Text type="label">Link text</Text>
-                  <input
-                    className={fieldClass}
+                  <Input
                     name="text"
                     placeholder="Uses the generated URL"
                     value={settings.text}
@@ -493,8 +505,7 @@ export function Anchorer() {
                   {optionalFields.map(({ name, placeholder }) => (
                     <label key={name} className="grid gap-1">
                       <Text type="label">{name}</Text>
-                      <input
-                        className={fieldClass}
+                      <Input
                         name={name}
                         placeholder={placeholder}
                         value={settings[name]}
@@ -506,9 +517,9 @@ export function Anchorer() {
                     <Text as="label" htmlFor="referrer-policy" type="label">
                       referrerpolicy
                     </Text>
-                    <select
+                    <Select
+                      className="w-full @sm:col-start-1 @sm:row-start-2"
                       id="referrer-policy"
-                      className={cn(fieldClass, '@sm:col-start-1 @sm:row-start-2')}
                       name="referrerpolicy"
                       value={settings.referrerpolicy}
                       onChange={(event) => updateField('referrerpolicy', event.target.value)}
@@ -519,7 +530,7 @@ export function Anchorer() {
                           {policy}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     <Text
                       as="label"
                       className="mt-3 @sm:col-start-2 @sm:row-start-1 @sm:mt-0"
@@ -542,8 +553,7 @@ export function Anchorer() {
                   {settings.download && (
                     <label className="grid gap-1 @sm:col-span-2">
                       <Text type="label">Download filename</Text>
-                      <input
-                        className={fieldClass}
+                      <Input
                         name="filename"
                         placeholder="Optional"
                         value={settings.filename}
@@ -554,12 +564,12 @@ export function Anchorer() {
                 </div>
               </VStack>
             </Container>
-            <Container as="section" border className="@container p-4 sm:p-6" rounded="lg">
+            <Container border as="section" className="@container sm:p-6" padding={4} rounded="lg">
               <VStack align="stretch" gap={4}>
                 <HStack align="center" className="min-h-8" gap={2} justify="between">
-                  <Text as="h2" bold type="title">
+                  <Header bold plain level={2} type="title">
                     Interpolation
-                  </Text>
+                  </Header>
                   {placeholderNames.length > 0 && (
                     <Button size="s" type="button" variant="ghost" onPress={generateInterpolation}>
                       Generate
@@ -573,8 +583,7 @@ export function Anchorer() {
                         <Text className="break-all" type="label">
                           {name}
                         </Text>
-                        <input
-                          className={fieldClass}
+                        <Input
                           value={settings.interpolation.get(name) ?? ''}
                           onChange={(event) => {
                             const interpolation = new Map(settings.interpolation);
@@ -591,9 +600,9 @@ export function Anchorer() {
                     ))}
                   </div>
                 ) : (
-                  <Text as="p">
+                  <Paragraph>
                     Add a <Code>{'{placeholder}'}</Code> to the destination to set its value here.
-                  </Text>
+                  </Paragraph>
                 )}
               </VStack>
             </Container>

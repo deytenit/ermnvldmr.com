@@ -1,8 +1,9 @@
 import { cn } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { usePress } from 'react-aria';
 
+import { LinkContext } from '../Link/LinkContext';
 import { useCodeContext } from './contexts/CodeContext/CodeContext';
 import { codeHighlighter, SUPPORTED_LANGUAGES } from './lib/highlighter/highlighter';
 
@@ -12,17 +13,20 @@ import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 export type { CodeLanguage };
 export { SUPPORTED_LANGUAGES };
 
-const highlightedVariants = cva('block min-w-full font-mono text-sm [&>pre]:!bg-transparent [&>pre]:!p-0 [&>pre]:!m-0', {
-  variants: {
-    showLineNumbers: {
-      true: '[&>pre>code]:[counter-reset:line] [&>pre>code>.line]:relative [&>pre>code>.line]:pl-10 [&>pre>code>.line]:[counter-increment:line] [&>pre>code>.line]:before:content-[counter(line)] [&>pre>code>.line]:before:absolute [&>pre>code>.line]:before:left-0 [&>pre>code>.line]:before:top-0 [&>pre>code>.line]:before:inline-block [&>pre>code>.line]:before:w-8 [&>pre>code>.line]:before:text-right [&>pre>code>.line]:before:text-[var(--rb-muted-text)]/50 [&>pre>code>.line]:before:select-none [&>pre>code>.line]:before:border-r [&>pre>code>.line]:before:border-[var(--rb-outline)]/10 [&>pre>code>.line]:before:pr-3 [&>pre>code>.line]:before:font-mono [&>pre>code>.line]:before:text-[10px]',
-      false: '',
+const highlightedVariants = cva(
+  'block min-w-full font-mono text-sm [&>pre]:!bg-transparent [&>pre]:!p-0 [&>pre]:!m-0',
+  {
+    variants: {
+      showLineNumbers: {
+        true: '[&>pre>code]:[counter-reset:line] [&>pre>code>.line]:relative [&>pre>code>.line]:pl-10 [&>pre>code>.line]:[counter-increment:line] [&>pre>code>.line]:before:content-[counter(line)] [&>pre>code>.line]:before:absolute [&>pre>code>.line]:before:left-0 [&>pre>code>.line]:before:top-0 [&>pre>code>.line]:before:inline-block [&>pre>code>.line]:before:w-8 [&>pre>code>.line]:before:text-right [&>pre>code>.line]:before:text-[var(--rb-muted-text)]/50 [&>pre>code>.line]:before:select-none [&>pre>code>.line]:before:border-r [&>pre>code>.line]:before:border-[var(--rb-outline)]/10 [&>pre>code>.line]:before:pr-3 [&>pre>code>.line]:before:font-mono [&>pre>code>.line]:before:text-[10px]',
+        false: '',
+      },
     },
-  },
-  defaultVariants: {
-    showLineNumbers: false,
-  },
-});
+    defaultVariants: {
+      showLineNumbers: false,
+    },
+  }
+);
 
 const blockVariants = cva('block min-w-full font-mono whitespace-pre', {
   variants: {
@@ -86,60 +90,69 @@ export const Code = memo(function Code({
   'data-testid': testId,
 }: CodeProps) {
   const context = useCodeContext();
+  const isLinkLabel = useContext(LinkContext);
   const [isCopied, setIsCopied] = useState(false);
   const codeRef = useRef<HTMLElement>(null);
   const divRef = useRef<HTMLDivElement>(null);
-  const [highlightedHtml, setHighlightedHtml] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<{
+    source: string;
+    language: CodeLanguage;
+    html: string;
+  }>();
 
   const language = propsLanguage ?? context?.language;
 
   const handleCopy = useCallback(async () => {
-    try {
-      let textToCopy = copyValue;
-      if (!textToCopy) {
-        const ref = codeRef.current ?? divRef.current;
-        if (ref) {
-          textToCopy = ref.innerText;
-          if (!textToCopy) {
-            textToCopy = ref.textContent ?? undefined;
-          }
+    let textToCopy = copyValue;
+    if (!textToCopy) {
+      const ref = codeRef.current ?? divRef.current;
+      if (ref) {
+        textToCopy = ref.innerText;
+        if (!textToCopy) {
+          textToCopy = ref.textContent ?? undefined;
         }
       }
+    }
 
-      if (textToCopy) {
-        await navigator.clipboard.writeText(textToCopy);
-        setIsCopied(true);
-      }
-    } catch (err) {
-      console.error('Failed to copy code:', err);
+    if (textToCopy) {
+      await navigator.clipboard.writeText(textToCopy);
+      setIsCopied(true);
     }
   }, [copyValue]);
 
   const onCopyPress = useCallback(() => {
-    void handleCopy();
+    handleCopy().catch((error: unknown) => {
+      console.error('Failed to copy code:', error);
+    });
   }, [handleCopy]);
 
   useEffect(() => {
-    if (isCopied) {
-      const timer = setTimeout(() => setIsCopied(false), 2000);
-      return () => clearTimeout(timer);
+    if (!isCopied) {
+      return undefined;
     }
+    const timer = setTimeout(() => setIsCopied(false), 2000);
+    return () => clearTimeout(timer);
   }, [isCopied]);
 
   useEffect(() => {
-    if (context?.isInCodeBlock && language && typeof children === 'string') {
-      const highlight = async () => {
-        try {
-          const html = await codeHighlighter.highlight(children, language);
-          setHighlightedHtml(html);
-        } catch (err) {
-          console.error('Failed to highlight code:', err);
-        }
-      };
-      void highlight();
-    } else {
-      setHighlightedHtml(null);
+    if (!context?.isInCodeBlock || !language || typeof children !== 'string') {
+      return undefined;
     }
+
+    let active = true;
+    codeHighlighter
+      .highlight(children, language)
+      .then((html) => {
+        if (active) {
+          setHighlight({ source: children, language, html });
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to highlight code:', error);
+      });
+    return () => {
+      active = false;
+    };
   }, [children, language, context?.isInCodeBlock]);
 
   const { pressProps } = usePress({
@@ -151,11 +164,11 @@ export const Code = memo(function Code({
 
     let content: React.ReactNode = children;
 
-    if (highlightedHtml) {
+    if (highlight && highlight.source === children && highlight.language === language) {
       return (
         <div
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+          // eslint-disable-next-line react/no-danger -- Only render the HTML produced by Shiki from escaped source text.
+          dangerouslySetInnerHTML={{ __html: highlight.html }}
           ref={divRef}
           className={cn(highlightedVariants({ showLineNumbers }), className)}
           data-testid={testId}
@@ -168,7 +181,7 @@ export const Code = memo(function Code({
         .trimEnd()
         .split('\n')
         .map((line, i) => (
-          // eslint-disable-next-line react/no-array-index-key
+          // eslint-disable-next-line react/no-array-index-key -- Each stateless span represents a line number, including repeated blank lines.
           <span key={i} className="block min-h-[1.5em]">
             {line || '\n'}
           </span>
@@ -186,17 +199,23 @@ export const Code = memo(function Code({
     );
   }
 
+  if (isLinkLabel) {
+    return (
+      <code className={cn(inlineVariants(), className)} data-testid={testId}>
+        {children}
+      </code>
+    );
+  }
+
   return (
-    <code
+    <button
       {...pressProps}
-      ref={codeRef}
       aria-label="Copy code snippet"
       className={cn(inlineVariants({ isCopied }), className)}
       data-testid={testId}
-      role="button"
-      tabIndex={0}
+      type="button"
     >
-      {children}
-    </code>
+      <code ref={codeRef}>{children}</code>
+    </button>
   );
 });

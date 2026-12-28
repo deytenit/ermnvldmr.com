@@ -1,5 +1,7 @@
 import type { DataAttributes } from '../../types/dataAttributes.js';
 
+const isDataAttribute = (key: string): key is `data-${string}` => key.startsWith('data-');
+
 /**
  * Filters and extracts all `data-*` attributes from a props object.
  *
@@ -14,17 +16,15 @@ import type { DataAttributes } from '../../types/dataAttributes.js';
 export function filterDataAttributes<T extends object>(props: T): DataAttributes {
   const result: DataAttributes = {};
   for (const key in props) {
-    if (Object.prototype.hasOwnProperty.call(props, key) && key.startsWith('data-')) {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      const value: unknown = (props as Record<string, unknown>)[key];
+    if (Object.prototype.hasOwnProperty.call(props, key) && isDataAttribute(key)) {
+      const value: unknown = props[key];
       if (
         typeof value === 'string' ||
         typeof value === 'number' ||
         typeof value === 'boolean' ||
         value === undefined
       ) {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        result[key as `data-${string}`] = value;
+        result[key] = value;
       }
     }
   }

@@ -8,7 +8,8 @@ COPY packages/eslint-config/package.json ./packages/eslint-config/
 COPY packages/i18n/package.json ./packages/i18n/
 COPY packages/kits/package.json ./packages/kits/
 COPY packages/rsbuild-config/package.json ./packages/rsbuild-config/
-COPY packages/ssg/package.json ./packages/ssg/
+COPY packages/error/package.json ./packages/error/
+COPY packages/render/package.json ./packages/render/
 COPY packages/stl/package.json ./packages/stl/
 COPY packages/storybook-config/package.json ./packages/storybook-config/
 COPY packages/ui/package.json ./packages/ui/
@@ -16,11 +17,12 @@ COPY services/exp/package.json ./services/exp/
 
 RUN pnpm --filter '@ermnvldmr/exp...' install --frozen-lockfile
 
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.tooling.json eslint.config.mjs ./
 COPY packages ./packages
 COPY services/exp ./services/exp
 
 RUN pnpm -r --filter '@ermnvldmr/exp^...' --if-present build
+ARG UMAMI_EXP_WEBSITE_ID
 RUN pnpm --filter @ermnvldmr/exp lint && pnpm exp:build
 
 FROM nginx:alpine

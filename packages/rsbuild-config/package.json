@@ -3,12 +3,24 @@
   "version": "0.0.1",
   "type": "module",
   "exports": {
-    "./dev": "./dist/dev.js",
-    "./testing": "./dist/testing.js"
+    "./dev": {
+      "@ermnvldmr/source": "./src/dev.ts",
+      "types": "./src/dev.ts",
+      "import": "./dist/dev.js",
+      "default": "./dist/dev.js"
+    },
+    "./testing": {
+      "@ermnvldmr/source": "./src/testing.ts",
+      "types": "./src/testing.ts",
+      "import": "./dist/testing.js",
+      "default": "./dist/testing.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "vitest run src"
+    "test": "vitest run src",
+    "lint": "eslint src --max-warnings 0",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@rsbuild/plugin-react": "^1.1.1",

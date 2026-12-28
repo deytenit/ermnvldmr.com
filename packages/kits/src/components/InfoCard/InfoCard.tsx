@@ -39,16 +39,7 @@ const infoCardVariants = cva(
 );
 
 const InfoCardRoot = forwardRef<HTMLElement, InfoCardProps>(function InfoCard(
-  {
-    children,
-    className,
-    variant,
-    colSpan,
-    rowSpan,
-    href,
-    onPress,
-    ...props
-  },
+  { children, className, variant, colSpan, rowSpan, href, onPress, ...props },
   ref
 ) {
   return (

@@ -26,4 +26,6 @@ jobs:
           persist-credentials: false
       - run: bash ci/scripts/setup-env.sh 9.12.3 22
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ermnvldmr/rsbuild-config exec vitest run src/lib/config/definitions.test.ts
+      - run: pnpm --filter @ermnvldmr/rsbuild-config typecheck
+      - run: pnpm --filter @ermnvldmr/rsbuild-config lint
+      - run: pnpm --filter @ermnvldmr/rsbuild-config test

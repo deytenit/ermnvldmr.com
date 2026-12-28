@@ -3,7 +3,7 @@ import { cn } from './cn';
 /**
  * Test suite for the cn utility function
  */
-describe('shared/helpers/cn/cn', () => {
+describe('lib/functions/cn/cn', () => {
   it('combines simple class names', () => {
     expect(cn('p-4', 'bg-red-500')).toBe('p-4 bg-red-500');
     expect(cn('flex', 'items-center', 'justify-between')).toBe('flex items-center justify-between');

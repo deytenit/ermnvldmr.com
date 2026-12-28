@@ -4,10 +4,12 @@ name: 'pull_request(ci): Platform integration checks'
     branches: [next]
     paths:
       - packages/cli/**
+      - packages/eslint-config/**
       - packages/i18n/**
       - packages/kits/**
       - packages/rsbuild-config/**
-      - packages/ssg/**
+      - packages/render/**
+      - packages/error/**
       - packages/stl/**
       - packages/storybook-config/**
       - packages/ui/**
@@ -17,6 +19,7 @@ name: 'pull_request(ci): Platform integration checks'
       - ci/docker/exp/nginx.conf
       - ci/scripts/setup-env.sh
       - ci/scripts/check-routing.*
+      - ci/scripts/check-package-exports.mjs
       - .gitea/workflows/pull_request-ci-platform-integration-checks.yml
       - package.json
       - pnpm-lock.yaml
@@ -38,8 +41,12 @@ jobs:
           persist-credentials: false
       - run: bash ci/scripts/setup-env.sh 9.12.3 22
       - run: pnpm install --frozen-lockfile
-      - name: Build Exp and WWW dependencies
-        run: pnpm -r --filter '@ermnvldmr/exp^...' --filter '@ermnvldmr/www^...' --if-present build
+      - name: Build workspace packages
+        run: pnpm build:deps
+      - name: Check packaged entry points
+        run: |
+          node ci/scripts/check-package-exports.mjs
+          node services/www/tests/check-packages.mjs
       - name: Check Exp routing
         run: |
           pnpm exp:build

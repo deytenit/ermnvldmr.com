@@ -34,12 +34,15 @@ const maxFragmentBytes = 8 * 1024;
  * as well as the path and URL query, is preserved when writing by default.
  *
  * @example
- * const settings = createFragmentStorage('settings', defaults);
+ * const settings = createFragmentStorage('settings', defaults, { decode: decodeSettings });
  */
 export function createFragmentStorage<T>(
   key: string,
   defaultValue: T,
-  { omitSearchParams }: FragmentStorageOptions = {}
+  {
+    omitSearchParams,
+    decode,
+  }: FragmentStorageOptions & { decode?: (value: unknown) => T | undefined } = {}
 ): FragmentStorage<T> {
   const prefix = `#${encodeURIComponent(key)}?`;
 
@@ -50,27 +53,35 @@ export function createFragmentStorage<T>(
    * const { query, anchor } = readFragment(window.location.hash);
    */
   function readFragment(hash: string): { query: string | null; anchor: string } {
-    if (!hash.startsWith(prefix)) return { query: null, anchor: hash };
+    if (!hash.startsWith(prefix)) {
+      return { query: null, anchor: hash };
+    }
 
     const fragment = hash.slice(prefix.length);
     const anchorIndex = fragment.indexOf('#');
-    if (anchorIndex === -1) return { query: fragment, anchor: '' };
+    if (anchorIndex === -1) {
+      return { query: fragment, anchor: '' };
+    }
     return { query: fragment.slice(0, anchorIndex), anchor: fragment.slice(anchorIndex) };
   }
 
   const get = createStorageSnapshot(
     () => {
-      if (typeof window === 'undefined') return null;
+      if (typeof window === 'undefined') {
+        return null;
+      }
       const { hash } = window.location;
       return hash.length <= maxFragmentBytes ? readFragment(hash).query : null;
     },
     (query) => {
       try {
-        if (!query.startsWith('~')) return parseStoredJson<T>(decodeURIComponent(query));
+        if (!query.startsWith('~')) {
+          return parseStoredJson(decodeURIComponent(query), decode);
+        }
 
         const binary = atob(query.slice(1).replace(/-/g, '+').replace(/_/g, '/'));
         const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-        return parseStoredJson<T>(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+        return parseStoredJson(new TextDecoder('utf-8', { fatal: true }).decode(bytes), decode);
       } catch {
         return undefined;
       }
@@ -94,7 +105,9 @@ export function createFragmentStorage<T>(
     const url = new URL(href);
     url.hash = '';
     for (const param of omitSearchParams ?? []) {
-      if (url.searchParams.has(param)) url.searchParams.delete(param);
+      if (url.searchParams.has(param)) {
+        url.searchParams.delete(param);
+      }
     }
     return `${url.href}${fragment}`;
   }
@@ -110,7 +123,9 @@ export function createFragmentStorage<T>(
     if (options?.history === 'push') {
       history.pushState(history.state, '', url);
     } else {
-      if (url === location.href) return true;
+      if (url === location.href) {
+        return true;
+      }
       history.replaceState(history.state, '', url);
     }
     window.dispatchEvent(new Event(changeEvent));
@@ -124,7 +139,9 @@ export function createFragmentStorage<T>(
    */
   function serialize(value: T): string {
     const json: unknown = JSON.stringify(value);
-    if (typeof json !== 'string') throw new TypeError('Storage values must be JSON-serializable.');
+    if (typeof json !== 'string') {
+      throw new TypeError('Storage values must be JSON-serializable.');
+    }
     const bytes = new TextEncoder().encode(json);
     // Unpadded Base64 uses ceil(4n/3) characters. Check before spreading the bytes.
     if (prefix.length + 1 + Math.ceil((bytes.byteLength * 4) / 3) > maxFragmentBytes) {
@@ -139,7 +156,9 @@ export function createFragmentStorage<T>(
     get,
     getServerSnapshot: () => defaultValue,
     subscribe: (listener) => {
-      if (typeof window === 'undefined') return () => undefined;
+      if (typeof window === 'undefined') {
+        return () => undefined;
+      }
 
       window.addEventListener(changeEvent, listener);
       window.addEventListener('hashchange', listener);
@@ -151,7 +170,9 @@ export function createFragmentStorage<T>(
       };
     },
     buildUrl: (value) => {
-      if (typeof window === 'undefined') return undefined;
+      if (typeof window === 'undefined') {
+        return undefined;
+      }
 
       try {
         return buildFragmentUrl(value === undefined ? '' : serialize(value));
@@ -160,18 +181,24 @@ export function createFragmentStorage<T>(
       }
     },
     set: (value, options) => {
-      if (typeof window === 'undefined') return false;
+      if (typeof window === 'undefined') {
+        return false;
+      }
 
       try {
         const next = value instanceof Function ? value(get()) : value;
         return write(buildFragmentUrl(serialize(next)), options);
       } catch (error) {
-        if (error instanceof StorageCapacityError) throw error;
+        if (error instanceof StorageCapacityError) {
+          throw error;
+        }
         return false;
       }
     },
     remove: (options) => {
-      if (typeof window === 'undefined') return false;
+      if (typeof window === 'undefined') {
+        return false;
+      }
 
       try {
         return write(buildFragmentUrl(''), options);

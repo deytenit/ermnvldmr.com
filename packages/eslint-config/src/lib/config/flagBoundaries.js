@@ -11,9 +11,15 @@ function staticValue(node) {
 
 function isDirectRead(identifier) {
   const { parent } = identifier;
-  if (parent.type === 'TSTypeQuery' || parent.type === 'TSQualifiedName') return true;
-  if (parent.type !== 'MemberExpression' || parent.object !== identifier) return false;
-  if (parent.computed && typeof parent.property.value !== 'string') return false;
+  if (parent.type === 'TSTypeQuery' || parent.type === 'TSQualifiedName') {
+    return true;
+  }
+  if (parent.type !== 'MemberExpression' || parent.object !== identifier) {
+    return false;
+  }
+  if (parent.computed && typeof parent.property.value !== 'string') {
+    return false;
+  }
 
   const member = parent.parent.type === 'ChainExpression' ? parent.parent : parent;
   return member.parent.callee !== member && member.parent.tag !== member;
@@ -46,12 +52,16 @@ const boundary = {
   create(context) {
     const file = path.relative(root, context.physicalFilename).replaceAll('\\', '/');
     const owner = file.match(/^(packages|services)\/([^/]+)\//);
-    if (!owner) return {};
+    if (!owner) {
+      return {};
+    }
     const service = owner[1] === 'services' ? owner[2] : null;
 
     function checkImport(node) {
       const request = staticValue(node);
-      if (typeof request !== 'string') return;
+      if (typeof request !== 'string') {
+        return;
+      }
       const scoped = request.startsWith('@ermnvldmr/');
       const absolute = scoped
         ? request.replace('@ermnvldmr/', '/services/')
@@ -59,8 +69,12 @@ const boundary = {
       const target = absolute.match(
         /\/services\/([^/]+)\/(?:\.config\/rsbuild\/flags\.config|src\/env)(?:\.d)?(?:\.[cm]?[jt]s)?$/
       );
-      if (!target || target[1] === service) return;
-      if (scoped && !existsSync(path.join(root, 'services', target[1], 'package.json'))) return;
+      if (!target || target[1] === service) {
+        return;
+      }
+      if (scoped && !existsSync(path.join(root, 'services', target[1], 'package.json'))) {
+        return;
+      }
       context.report({ node, messageId: 'foreign' });
     }
 
@@ -71,7 +85,9 @@ const boundary = {
         return;
       }
       if (name === 'FLAGS') {
-        if (service && isDirectRead(identifier)) return;
+        if (service && isDirectRead(identifier)) {
+          return;
+        }
       } else if ((name !== 'window' && name !== 'globalThis') || !readsGlobalFlags(identifier)) {
         return;
       }
@@ -84,7 +100,9 @@ const boundary = {
         scope.through.forEach(checkReference);
         for (const name of ['FLAGS', 'globalThis', 'window', 'require']) {
           const global = scope.set.get(name);
-          if (global?.defs.length === 0) global.references.forEach(checkReference);
+          if (global?.defs.length === 0) {
+            global.references.forEach(checkReference);
+          }
         }
       },
       ImportDeclaration(node) {

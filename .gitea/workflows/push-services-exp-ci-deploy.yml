@@ -4,7 +4,8 @@ name: 'push(services/exp): CI & Deploy'
   push:
     branches: [next]
     paths:
-      - packages/ssg/**
+      - packages/render/**
+      - packages/error/**
       - services/exp/**
       - packages/eslint-config/**
       - packages/i18n/**
@@ -59,12 +60,14 @@ jobs:
           TAG="sha-${SOURCE_SHA:0:7}"
           export TAGS
           TAGS=$(printf '%s/exp:%s\n%s/exp:latest' "$REGISTRY_REPO" "$TAG" "$REGISTRY_REPO")
-          export BUILD_ARGS="COMMIT_SHA=$TAG"
+          export BUILD_ARGS
+          BUILD_ARGS=$(printf 'COMMIT_SHA=%s\nUMAMI_EXP_WEBSITE_ID=%s' "$TAG" "$UMAMI_EXP_WEBSITE_ID")
           python3 ci/scripts/docker.py build
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
         env:
           REGISTRY_REPO: git.ermnvldmr.com/${{ github.repository }}
           DOCKERFILE: ci/docker/exp/Dockerfile
+          UMAMI_EXP_WEBSITE_ID: ${{ vars.UMAMI_EXP_WEBSITE_ID }}
           PUSH: 'true'
           CONTEXT: .
           SOURCE_SHA: ${{ github.sha }}

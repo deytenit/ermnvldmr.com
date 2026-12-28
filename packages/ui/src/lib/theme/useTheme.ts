@@ -54,7 +54,9 @@ export function useTheme(): UseThemeResult {
 
   useEffect(() => {
     // Leave the theme applied by the head script intact until hydration finishes.
-    if (isDark !== null) document.documentElement.classList.toggle('dark', isDark);
+    if (isDark !== null) {
+      document.documentElement.classList.toggle('dark', isDark);
+    }
   }, [isDark]);
 
   return { preference, setPreference, resolvedTheme: isDark ? 'dark' : 'light' };

@@ -152,10 +152,7 @@ const containerVariants = cva('overflow-hidden', {
  * Container provides a consistent way to handle backgrounds, padding,
  * borders, and width constraints while maintaining theme consistency.
  */
-const ContainerComponent = forwardRef<HTMLElement, ContainerProps>(function Container(
-  props,
-  ref
-) {
+const ContainerComponent = forwardRef<HTMLElement, ContainerProps>(function Container(props, ref) {
   const {
     children,
     bg = 'base',
@@ -213,4 +210,3 @@ const ContainerComponent = forwardRef<HTMLElement, ContainerProps>(function Cont
 });
 
 export const Container = genericMemo(ContainerComponent);
-

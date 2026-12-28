@@ -30,20 +30,24 @@ export function InfoCardImage({
         src={src}
       />
       {hasOverlay && (
-        <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/80 via-black/40 to-transparent p-6 text-white">
+        <VStack
+          align="stretch"
+          className="absolute inset-0 bg-linear-to-t from-image-scrim/80 via-image-scrim/40 to-transparent p-6 text-on-image"
+          justify="end"
+        >
           <VStack gap={1}>
             {overlayTitle && (
-              <Header className="text-white" level={3}>
+              <Header color="inherit" level={3}>
                 {overlayTitle}
               </Header>
             )}
             {overlayDescription && (
-              <Text className="text-white/90" size="s">
+              <Text className="text-on-image/90" size="s">
                 {overlayDescription}
               </Text>
             )}
           </VStack>
-        </div>
+        </VStack>
       )}
     </div>
   );

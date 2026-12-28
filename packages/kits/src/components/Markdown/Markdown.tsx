@@ -1,4 +1,4 @@
-import { cn } from '@ermnvldmr/stl';
+import { VStack } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
 import { MarkdownA } from './MarkdownA/MarkdownA';
@@ -37,7 +37,11 @@ export interface MarkdownProps {
 export { MARKDOWN_COMPONENTS } from './components';
 
 const MarkdownComponent = memo(function Markdown({ children, className }: MarkdownProps) {
-  return <div className={cn('flex flex-col gap-4', className)}>{children}</div>;
+  return (
+    <VStack align="stretch" className={className} gap={4}>
+      {children}
+    </VStack>
+  );
 });
 
 /**

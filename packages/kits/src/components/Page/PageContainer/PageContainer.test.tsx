@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 
 import { PageContainer } from './PageContainer';
 
-describe('PageContainer', () => {
+describe('components/Page/PageContainer/PageContainer', () => {
   it('renders children correctly', () => {
     render(
       <PageContainer>

@@ -32,9 +32,7 @@ export const AccordionItem = ({
 
   return (
     <AccordionItemContext.Provider value={contextValue}>
-      <div className={cn('border-b border-[var(--rb-outline)]/40', className)}>
-        {children}
-      </div>
+      <div className={cn('border-b border-[var(--rb-outline)]/40', className)}>{children}</div>
     </AccordionItemContext.Provider>
   );
 };

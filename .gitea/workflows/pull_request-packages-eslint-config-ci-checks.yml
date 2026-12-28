@@ -3,7 +3,12 @@ name: 'pull_request(packages/eslint-config): CI Checks'
   pull_request:
     branches: [next]
     paths:
-      - packages/eslint-config/**
+      - packages/**
+      - services/**
+      - ci/scripts/*.mjs
+      - .prettierignore
+      - .prettierrc.json
+      - tsconfig.tooling.json
       - eslint.config.mjs
       - .gitea/workflows/pull_request-packages-eslint-config-ci-checks.yml
       - ci/scripts/setup-env.sh
@@ -25,6 +30,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: bash ci/scripts/setup-env.sh 9.12.3 22
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+        env:
+          # Limit simultaneous TypeScript projects on the shared runner.
+          npm_config_workspace_concurrency: '1'
+      - run: pnpm format:check "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - run: pnpm exec tsc --noEmit -p tsconfig.tooling.json
       - run: pnpm --filter @ermnvldmr/eslint-config test

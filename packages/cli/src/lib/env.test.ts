@@ -10,7 +10,7 @@ vi.mock('node:fs', () => ({
   existsSync: vi.fn((p: string) => String(p).endsWith('pnpm-workspace.yaml')),
 }));
 
-describe('env', () => {
+describe('lib/env', () => {
   beforeEach(() => {
     // Reset module registry so the `loaded` singleton resets between tests
     vi.resetModules();
@@ -25,7 +25,7 @@ describe('env', () => {
 
     expect(config).toHaveBeenCalledTimes(1);
     const firstCall = vi.mocked(config).mock.calls[0];
-    expect(firstCall[0]).toMatchObject({ path: expect.stringContaining('.env.dev') });
+    expect(firstCall?.[0]?.path).toContain('.env.dev');
     delete process.env.TEST_VAR;
   });
 

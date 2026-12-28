@@ -25,7 +25,19 @@ export function getTypescriptConfig(rootDir) {
         },
       },
       rules: {
-        // TypeScript strict rules
+        '@typescript-eslint/switch-exhaustiveness-check': [
+          'error',
+          { considerDefaultExhaustiveForUnions: false },
+        ],
+        '@typescript-eslint/consistent-return': 'error',
+        '@typescript-eslint/no-floating-promises': [
+          'error',
+          { ignoreVoid: false, checkThenables: true },
+        ],
+        '@typescript-eslint/no-misused-spread': 'error',
+        '@typescript-eslint/return-await': ['error', 'in-try-catch'],
+        '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
+        '@typescript-eslint/no-unsafe-type-assertion': 'error',
         '@typescript-eslint/no-explicit-any': 'error',
         '@typescript-eslint/no-unused-vars': 'error',
         '@typescript-eslint/prefer-nullish-coalescing': 'error',

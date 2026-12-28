@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Switch } from './Switch';
 import { render, screen } from '../../lib/testing';
 
-describe('components/Switch', () => {
+describe('components/Switch/Switch', () => {
   it('renders correctly with label', () => {
     render(<Switch>Toggle Label</Switch>);
     expect(screen.getByLabelText('Toggle Label')).toBeInTheDocument();
@@ -49,8 +49,12 @@ describe('components/Switch', () => {
 
   it('applies correct Tailwind classes to track and thumb when selected/unselected', async () => {
     const user = userEvent.setup();
-    const { container } = render(<Switch color="primary" variant="solid">Switch</Switch>);
-    
+    const { container } = render(
+      <Switch color="primary" variant="solid">
+        Switch
+      </Switch>
+    );
+
     const track = container.querySelector('[aria-hidden="true"]');
     const thumb = track?.firstElementChild;
 
@@ -80,4 +84,3 @@ describe('components/Switch', () => {
     expect(thumb).toHaveClass('w-6', 'h-6');
   });
 });
-

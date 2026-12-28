@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { Text } from './Text';
 import { render, screen } from '../../lib/testing';
 
-describe('components/Text', () => {
+describe('components/Text/Text', () => {
   beforeEach(() => {
     vi.useFakeTimers();
 
@@ -24,6 +24,20 @@ describe('components/Text', () => {
   it('renders children correctly', () => {
     render(<Text>Test content</Text>);
     expect(screen.getByText('Test content')).toBeInTheDocument();
+  });
+
+  it('keeps the forwarded ref in sync with the rendered element', () => {
+    const ref = React.createRef<HTMLElement>();
+    const { rerender, unmount } = render(<Text ref={ref}>Label</Text>);
+    expect(ref.current).toBe(screen.getByText('Label'));
+    rerender(
+      <Text ref={ref} as="strong">
+        Label
+      </Text>
+    );
+    expect(ref.current).toBe(screen.getByText('Label'));
+    unmount();
+    expect(ref.current).toBeNull();
   });
 
   it('is immediately visible without animation when no delay is provided', () => {

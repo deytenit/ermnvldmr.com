@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { filterDataAttributes } from './filterDataAttributes';
 
-describe('filterDataAttributes', () => {
+describe('lib/react/filterDataAttributes/filterDataAttributes', () => {
   it('extracts all data-* attributes correctly', () => {
     const props = {
       id: 'button-1',

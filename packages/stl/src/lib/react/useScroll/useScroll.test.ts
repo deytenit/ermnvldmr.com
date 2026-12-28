@@ -3,7 +3,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { useScroll } from './useScroll';
 
-describe('useScroll', () => {
+describe('lib/react/useScroll/useScroll', () => {
   const originalScrollX = window.scrollX;
   const originalScrollY = window.scrollY;
 
@@ -45,6 +45,22 @@ describe('useScroll', () => {
     expect(result.current).toEqual({ x: 100, y: 200 });
   });
 
+  it('cancels the queued frame and stops observing on unmount', () => {
+    const request = vi.fn(() => 0);
+    const cancel = vi.fn();
+    vi.stubGlobal('requestAnimationFrame', request);
+    vi.stubGlobal('cancelAnimationFrame', cancel);
+    const { unmount } = renderHook(() => useScroll());
+
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    unmount();
+    window.dispatchEvent(new Event('scroll'));
+
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledWith(0);
+  });
+
   it('should throttle updates using requestAnimationFrame', () => {
     const { result } = renderHook(() => useScroll());
 
@@ -58,8 +74,7 @@ describe('useScroll', () => {
       window.dispatchEvent(new Event('scroll'));
     });
 
-    // Before timers run, it should still be initial or first set if not throttled correctly
-    // But since we trigger twice in same tick, ticking.current prevents second RAF.
+    expect(result.current).toEqual({ x: originalScrollX, y: originalScrollY });
 
     act(() => {
       vi.runAllTimers();

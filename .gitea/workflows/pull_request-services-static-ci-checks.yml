@@ -5,19 +5,18 @@ name: 'pull_request(services/static): CI Checks'
     - next
     paths:
     - packages/rsbuild-config/**
-    - packages/ssg/**
+    - packages/render/**
+    - packages/error/**
     - packages/kits/**
     - packages/eslint-config/**
     - package.json
     - tsconfig.json
     - pnpm-workspace.yaml
-    - packages/csr/**
     - services/static/**
     - packages/ui/**
     - packages/stl/**
     - packages/i18n/**
     - .gitea/workflows/pull_request-services-static-ci-checks.yml
-    - ci/scripts/**
     - pnpm-lock.yaml
     - ci/scripts/**
 concurrency:

@@ -69,7 +69,10 @@ const TableComponent = forwardRef<HTMLTableElement, TableProps>(function Table(
   },
   ref
 ) {
-  const contextValue: TableContextValue = { density, variant, striped, hoverable, grid };
+  const contextValue = React.useMemo<TableContextValue>(
+    () => ({ density, variant, striped, hoverable, grid }),
+    [density, variant, striped, hoverable, grid]
+  );
 
   return (
     <TableContext.Provider value={contextValue}>

@@ -60,9 +60,8 @@ function interpolate(template: string, params: Record<string, string | number>):
 function interpolateRaw(template: string, params: Record<string, ReactNode>): ReactNode {
   const parts = template.split(/(\{[^}]+\})/g);
   const result = parts.map((part) => {
-    const match = /^\{(\w+)\}$/.exec(part);
-    if (match) {
-      const key = match[1];
+    const key = /^\{(\w+)\}$/.exec(part)?.[1];
+    if (key !== undefined) {
       return key in params ? params[key] : part;
     }
     return part;
@@ -98,6 +97,9 @@ export function createKeyset<const K extends Keyset>(keyset: K) {
    */
   function t(key: Keys, params?: Record<string, string | number>): string {
     const entry = keyset[key];
+    if (!entry) {
+      throw new Error(`Missing translation for "${key}"`);
+    }
 
     if (isPluralTranslation(entry)) {
       const forms = entry[LOCALE];
@@ -121,6 +123,9 @@ export function createKeyset<const K extends Keyset>(keyset: K) {
    */
   function tRaw(key: Keys, params?: Record<string, ReactNode>): ReactNode {
     const entry = keyset[key];
+    if (!entry) {
+      throw new Error(`Missing translation for "${key}"`);
+    }
 
     if (isPluralTranslation(entry)) {
       const forms = entry[LOCALE];

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildDefinitions } from './definitions.js';
 import { previewDefinitions } from './preview.js';
 
-describe('service definitions', () => {
+describe('lib/config/definitions', () => {
   it('keeps CSR platforms out of compile-time flags', () => {
     expect(buildDefinitions({ search: true, comments: false })).toEqual({
       'FLAGS.search': true,
@@ -37,23 +37,23 @@ describe('service definitions', () => {
     }
     expect(() => call({}, 'tablet')).toThrow(TypeError);
   });
-});
 
-it('sets preview values without changing the app build', () => {
-  try {
-    vi.stubEnv('PLATFORM', undefined);
-    expect(previewDefinitions()).toEqual({ MOBILE: false, DESKTOP: true });
-    vi.stubEnv('PLATFORM', 'mobile');
-    expect(previewDefinitions({ sample: false })).toEqual({
-      MOBILE: true,
-      DESKTOP: false,
-      'FLAGS.sample': false,
-    });
-    vi.stubEnv('PLATFORM', 'desktop');
-    expect(previewDefinitions()).toEqual({ MOBILE: false, DESKTOP: true });
-    vi.stubEnv('PLATFORM', 'tablet');
-    expect(() => previewDefinitions()).toThrow(TypeError);
-  } finally {
-    vi.unstubAllEnvs();
-  }
+  it('sets preview values without changing the app build', () => {
+    try {
+      vi.stubEnv('PLATFORM', undefined);
+      expect(previewDefinitions()).toEqual({ MOBILE: false, DESKTOP: true });
+      vi.stubEnv('PLATFORM', 'mobile');
+      expect(previewDefinitions({ sample: false })).toEqual({
+        MOBILE: true,
+        DESKTOP: false,
+        'FLAGS.sample': false,
+      });
+      vi.stubEnv('PLATFORM', 'desktop');
+      expect(previewDefinitions()).toEqual({ MOBILE: false, DESKTOP: true });
+      vi.stubEnv('PLATFORM', 'tablet');
+      expect(() => previewDefinitions()).toThrow(TypeError);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

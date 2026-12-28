@@ -32,14 +32,13 @@ export const useResizeObserver = <T extends HTMLElement>(
   useEffect(() => {
     const observeTarget = ref.current;
     if (!observeTarget) {
-      return;
+      return undefined;
     }
 
-    const resizeObserver = new ResizeObserver((entries) => {
-      if (!Array.isArray(entries) || !entries.length) {
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      if (!entry) {
         return;
       }
-      const entry = entries[0];
       setDimensions({
         width: entry.contentRect.width,
         height: entry.contentRect.height,

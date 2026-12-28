@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 
 import { Accordion } from './Accordion';
 
-describe('Accordion', () => {
+describe('components/Accordion/Accordion', () => {
   it('renders correctly with all sub-components', () => {
     render(
       <Accordion type="single">
@@ -53,12 +53,24 @@ describe('Accordion', () => {
     const trigger2 = screen.getByText('Trigger 2');
 
     await user.click(trigger1);
-    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
 
     await user.click(trigger2);
-    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
   });
 
   it('allows multiple items to be open in multiple mode', async () => {
@@ -79,8 +91,14 @@ describe('Accordion', () => {
     await user.click(screen.getByText('Trigger 1'));
     await user.click(screen.getByText('Trigger 2'));
 
-    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
   });
 
   it('respects the collapsible prop in single mode', async () => {
@@ -95,7 +113,7 @@ describe('Accordion', () => {
     );
 
     const trigger = screen.getByText('Trigger 1');
-    
+
     // Open it
     await user.click(trigger);
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
@@ -142,11 +160,20 @@ describe('Accordion', () => {
 
     render(<TestComponent />);
 
-    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
 
     await user.click(screen.getByText('Trigger 2'));
-    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
   });
 
   it('works as an uncontrolled component with defaultValue', () => {
@@ -163,8 +190,14 @@ describe('Accordion', () => {
       </Accordion>
     );
 
-    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /Trigger 1/i })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    expect(screen.getByRole('button', { name: /Trigger 2/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
   });
 
   it('renders with valid HTML structure (heading containing button)', () => {
@@ -216,7 +249,7 @@ describe('Accordion', () => {
 
   it('throws error when sub-components are used outside of Accordion', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    
+
     expect(() => render(<Accordion.Trigger>Trigger</Accordion.Trigger>)).toThrow(
       'Accordion sub-components must be used within an Accordion component.'
     );
@@ -224,7 +257,7 @@ describe('Accordion', () => {
     expect(() => render(<Accordion.Item value="1">Item</Accordion.Item>)).toThrow(
       'Accordion sub-components must be used within an Accordion component.'
     );
-    
+
     expect(() => render(<Accordion.Content>Content</Accordion.Content>)).toThrow(
       'AccordionItem sub-components must be used within an AccordionItem component.'
     );

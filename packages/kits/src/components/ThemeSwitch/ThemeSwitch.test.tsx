@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ThemeSwitch } from './ThemeSwitch';
 
-describe('ThemeSwitch', () => {
+describe('components/ThemeSwitch/ThemeSwitch', () => {
   it('hydrates a light server snapshot with the dark system theme', async () => {
     const container = document.createElement('div');
     document.body.append(container);

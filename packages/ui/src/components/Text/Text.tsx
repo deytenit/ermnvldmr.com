@@ -1,5 +1,5 @@
-import { cn, genericMemo, castMutableRef } from '@ermnvldmr/stl';
-import React, { forwardRef, useEffect, useRef } from 'react';
+import { cn, genericMemo } from '@ermnvldmr/stl';
+import React, { forwardRef } from 'react';
 
 import {
   getTypographyClassNames,
@@ -85,17 +85,6 @@ const TextComponent = forwardRef<HTMLElement, TextProps>(function Text(
   },
   ref
 ) {
-  const internalRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!ref) return;
-    if (typeof ref === 'function') {
-      ref(internalRef.current);
-    } else {
-      castMutableRef<HTMLElement>(ref).current = internalRef.current;
-    }
-  }, [ref]);
-
   const delayStyle: React.CSSProperties | undefined =
     delay !== undefined
       ? {
@@ -107,7 +96,7 @@ const TextComponent = forwardRef<HTMLElement, TextProps>(function Text(
   return (
     <Component
       {...props}
-      ref={internalRef}
+      ref={ref}
       className={cn(
         getTypographyClassNames({
           type,

@@ -67,6 +67,8 @@ export const PageColumn = ({
   as: Component = 'div',
 }: PageColumnProps) => {
   return (
-    <Component className={cn(pageColumnVariants({ size, sticky }), className)}>{children}</Component>
+    <Component className={cn(pageColumnVariants({ size, sticky }), className)}>
+      {children}
+    </Component>
   );
 };

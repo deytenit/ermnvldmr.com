@@ -34,6 +34,7 @@ export const TableContainer = genericMemo(
   ) {
     return (
       <div
+        aria-label="Scrollable table"
         {...props}
         ref={castRef<HTMLDivElement>(ref)}
         className={cn(

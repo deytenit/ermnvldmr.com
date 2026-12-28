@@ -4,7 +4,7 @@ import React from 'react';
 import { Table } from './Table';
 import { TableContainer } from './testing/TableContainer/TableContainer';
 
-describe('Table', () => {
+describe('components/Table/Table', () => {
   it('renders correctly with all sub-components', () => {
     render(
       <TableContainer>

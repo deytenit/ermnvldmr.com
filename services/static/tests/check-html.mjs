@@ -58,6 +58,8 @@ try {
         script.hasAttribute('data-website-id') || script.src.includes('umami.ermnvldmr.com')
     );
     assert.equal(trackers.length, mode === 'production' ? 1 : 0);
+    const bootstraps = scripts.filter((script) => script.src.includes('umami-errors.'));
+    assert.equal(bootstraps.length, trackers.length);
     if (mode === 'production') {
       const [tracker] = trackers;
       assert.equal(tracker.getAttribute('src'), 'https://umami.ermnvldmr.com/trace.js');
@@ -65,6 +67,11 @@ try {
       assert.equal(tracker.dataset.websiteId, 'de274e99-9e1e-41bb-981a-9a4fd21d39c5');
       assert.equal(tracker.dataset.domains, 'static.ermnvldmr.com');
       assert.equal(tracker.dataset.doNotTrack, 'true');
+      assert.equal(tracker.dataset.errors, undefined);
+      assert.equal(tracker.dataset.beforeSend, undefined);
+      assert.ok(scripts.indexOf(bootstraps[0]) < scripts.indexOf(tracker));
+      assert.ok(bootstraps[0].defer);
+      assert.ok(!tracker.hasAttribute('async') && !bootstraps[0].hasAttribute('async'));
     }
 
     const files = scripts
@@ -82,7 +89,9 @@ try {
     for (const file of files) {
       assert.match(file, /^\/static\//);
       const path = new URL(file, 'http://localhost').pathname;
-      if (mode === 'production') assert.match(path, /\.[a-z0-9_-]{6,}\.(js|css)$/i);
+      if (mode === 'production') {
+        assert.match(path, /\.[a-z0-9_-]{6,}\.(js|css)$/i);
+      }
       assert.ok((await stat(join(root, path))).size > 0);
     }
     dom.window.close();

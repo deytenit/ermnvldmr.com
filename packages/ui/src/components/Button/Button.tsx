@@ -1,7 +1,7 @@
-import { cn, castRef, filterDataAttributes, genericMemo } from '@ermnvldmr/stl';
+import { cn, filterDataAttributes, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
-import React, { forwardRef, useRef } from 'react';
-import { useButton, useLink, useFocusRing, useHover } from 'react-aria';
+import React, { forwardRef, useCallback } from 'react';
+import { useButton, useLink, useFocusRing, useHover, useObjectRef } from 'react-aria';
 
 import type { ClassNameProps, DataAttributes, TestIdProps } from '@ermnvldmr/stl';
 import type { AriaButtonProps, AriaLinkOptions } from 'react-aria';
@@ -63,6 +63,7 @@ interface BaseButtonProps extends ClassNameProps, TestIdProps, DataAttributes {
 interface ActionButtonProps
   extends BaseButtonProps,
     Omit<AriaButtonProps, 'children' | 'isDisabled' | 'elementType'> {
+  /** Omit the URL for actions that should render as a button. */
   href?: never;
 }
 
@@ -72,6 +73,7 @@ interface ActionButtonProps
 interface LinkButtonProps
   extends BaseButtonProps,
     Omit<AriaLinkOptions, 'children' | 'isDisabled' | 'elementType'> {
+  /** Renders a link that navigates to this URL when activated. */
   href: string;
 }
 
@@ -129,52 +131,156 @@ const buttonVariants = cva(
       // Primary
       { variant: 'solid', color: 'primary', className: 'bg-primary text-primary-text' },
       { variant: 'solid', color: 'primary-negative', className: 'bg-primary-text text-primary' },
-      { variant: 'outline', color: 'primary', className: 'bg-transparent border-2 text-primary-accent border-primary-accent hover:bg-primary-accent/10' },
-      { variant: 'outline', color: 'primary-negative', className: 'bg-transparent border-2 text-primary-text border-primary-text hover:bg-primary-text/10' },
+      {
+        variant: 'outline',
+        color: 'primary',
+        className:
+          'bg-transparent border-2 text-primary-accent border-primary-accent hover:bg-primary-accent/10',
+      },
+      {
+        variant: 'outline',
+        color: 'primary-negative',
+        className:
+          'bg-transparent border-2 text-primary-text border-primary-text hover:bg-primary-text/10',
+      },
       { variant: 'ghost', color: 'primary', className: 'text-primary-accent' },
       { variant: 'ghost', color: 'primary-negative', className: 'text-primary-text' },
-      { variant: 'link', color: 'primary', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-primary-accent' },
-      { variant: 'link', color: 'primary-negative', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-primary-text' },
+      {
+        variant: 'link',
+        color: 'primary',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-primary-accent',
+      },
+      {
+        variant: 'link',
+        color: 'primary-negative',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-primary-text',
+      },
 
       // Secondary
       { variant: 'solid', color: 'secondary', className: 'bg-secondary text-secondary-text' },
-      { variant: 'solid', color: 'secondary-negative', className: 'bg-secondary-text text-secondary' },
-      { variant: 'outline', color: 'secondary', className: 'bg-transparent border-2 text-secondary-accent border-secondary-accent hover:bg-secondary-accent/10' },
-      { variant: 'outline', color: 'secondary-negative', className: 'bg-transparent border-2 text-secondary-text border-secondary-text hover:bg-secondary-text/10' },
+      {
+        variant: 'solid',
+        color: 'secondary-negative',
+        className: 'bg-secondary-text text-secondary',
+      },
+      {
+        variant: 'outline',
+        color: 'secondary',
+        className:
+          'bg-transparent border-2 text-secondary-accent border-secondary-accent hover:bg-secondary-accent/10',
+      },
+      {
+        variant: 'outline',
+        color: 'secondary-negative',
+        className:
+          'bg-transparent border-2 text-secondary-text border-secondary-text hover:bg-secondary-text/10',
+      },
       { variant: 'ghost', color: 'secondary', className: 'text-secondary-accent' },
       { variant: 'ghost', color: 'secondary-negative', className: 'text-secondary-text' },
-      { variant: 'link', color: 'secondary', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-secondary-accent' },
-      { variant: 'link', color: 'secondary-negative', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-secondary-text' },
+      {
+        variant: 'link',
+        color: 'secondary',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-secondary-accent',
+      },
+      {
+        variant: 'link',
+        color: 'secondary-negative',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-secondary-text',
+      },
 
       // Tertiary
       { variant: 'solid', color: 'tertiary', className: 'bg-tertiary text-tertiary-text' },
       { variant: 'solid', color: 'tertiary-negative', className: 'bg-tertiary-text text-tertiary' },
-      { variant: 'outline', color: 'tertiary', className: 'bg-transparent border-2 text-tertiary-accent border-tertiary-accent hover:bg-tertiary-accent/10' },
-      { variant: 'outline', color: 'tertiary-negative', className: 'bg-transparent border-2 text-tertiary-text border-tertiary-text hover:bg-tertiary-text/10' },
+      {
+        variant: 'outline',
+        color: 'tertiary',
+        className:
+          'bg-transparent border-2 text-tertiary-accent border-tertiary-accent hover:bg-tertiary-accent/10',
+      },
+      {
+        variant: 'outline',
+        color: 'tertiary-negative',
+        className:
+          'bg-transparent border-2 text-tertiary-text border-tertiary-text hover:bg-tertiary-text/10',
+      },
       { variant: 'ghost', color: 'tertiary', className: 'text-tertiary-accent' },
       { variant: 'ghost', color: 'tertiary-negative', className: 'text-tertiary-text' },
-      { variant: 'link', color: 'tertiary', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-tertiary-accent' },
-      { variant: 'link', color: 'tertiary-negative', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-tertiary-text' },
+      {
+        variant: 'link',
+        color: 'tertiary',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-tertiary-accent',
+      },
+      {
+        variant: 'link',
+        color: 'tertiary-negative',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-tertiary-text',
+      },
 
       // Error
       { variant: 'solid', color: 'error', className: 'bg-error text-error-text' },
       { variant: 'solid', color: 'error-negative', className: 'bg-error-text text-error' },
-      { variant: 'outline', color: 'error', className: 'bg-transparent border-2 text-error-accent border-error-accent hover:bg-error-accent/10' },
-      { variant: 'outline', color: 'error-negative', className: 'bg-transparent border-2 text-error-text border-error-text hover:bg-error-text/10' },
+      {
+        variant: 'outline',
+        color: 'error',
+        className:
+          'bg-transparent border-2 text-error-accent border-error-accent hover:bg-error-accent/10',
+      },
+      {
+        variant: 'outline',
+        color: 'error-negative',
+        className:
+          'bg-transparent border-2 text-error-text border-error-text hover:bg-error-text/10',
+      },
       { variant: 'ghost', color: 'error', className: 'text-error-accent' },
       { variant: 'ghost', color: 'error-negative', className: 'text-error-text' },
-      { variant: 'link', color: 'error', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-error-accent' },
-      { variant: 'link', color: 'error-negative', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-error-text' },
+      {
+        variant: 'link',
+        color: 'error',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-error-accent',
+      },
+      {
+        variant: 'link',
+        color: 'error-negative',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-error-text',
+      },
 
       // Neutral
       { variant: 'solid', color: 'neutral', className: 'bg-muted text-[var(--rb-text)]' },
       { variant: 'solid', color: 'neutral-negative', className: 'bg-[var(--rb-text)] text-muted' },
-      { variant: 'outline', color: 'neutral', className: 'bg-transparent border-2 text-muted-accent border-muted-accent hover:bg-muted-accent/10' },
-      { variant: 'outline', color: 'neutral-negative', className: 'bg-transparent border-2 text-[var(--rb-text)] border-[var(--rb-text)] hover:bg-[var(--rb-text)]/10' },
+      {
+        variant: 'outline',
+        color: 'neutral',
+        className:
+          'bg-transparent border-2 text-muted-accent border-muted-accent hover:bg-muted-accent/10',
+      },
+      {
+        variant: 'outline',
+        color: 'neutral-negative',
+        className:
+          'bg-transparent border-2 text-[var(--rb-text)] border-[var(--rb-text)] hover:bg-[var(--rb-text)]/10',
+      },
       { variant: 'ghost', color: 'neutral', className: 'text-muted-accent' },
       { variant: 'ghost', color: 'neutral-negative', className: 'text-[var(--rb-text)]' },
-      { variant: 'link', color: 'neutral', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-muted-accent' },
-      { variant: 'link', color: 'neutral-negative', className: 'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-[var(--rb-text)]' },
+      {
+        variant: 'link',
+        color: 'neutral',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-muted-accent',
+      },
+      {
+        variant: 'link',
+        color: 'neutral-negative',
+        className:
+          'bg-transparent border-transparent underline-offset-4 hover:underline px-0 h-auto text-[var(--rb-text)]',
+      },
       { variant: 'ghost', className: 'p-0' },
     ],
     defaultVariants: {
@@ -212,11 +318,15 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
     href,
   } = props;
 
-  const internalRef = useRef<HTMLElement>(null);
-  const targetRef = ref ? castRef<HTMLElement>(ref) : internalRef;
+  const targetRef = useObjectRef<HTMLElement>(ref);
+  const setTarget = useCallback(
+    (element: HTMLElement | null) => {
+      targetRef.current = element;
+    },
+    [targetRef]
+  );
 
-  const isIconOnly =
-    isIconOnlyProp ?? (!children && Boolean(renderStartIcon ?? renderEndIcon));
+  const isIconOnly = isIconOnlyProp ?? (!children && Boolean(renderStartIcon ?? renderEndIcon));
 
   // Hooks for interactions
   // We explicitly construct the props object to avoid unsafe casting of the Union type.
@@ -226,7 +336,7 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
     elementType: href ? ('a' as const) : ('button' as const),
   };
 
-  const { buttonProps } = useButton(buttonHookProps, castRef<HTMLButtonElement>(targetRef));
+  const { buttonProps } = useButton(buttonHookProps, targetRef);
 
   const linkHookProps: AriaLinkOptions = {
     ...props,
@@ -235,7 +345,7 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
     href: typeof href === 'string' ? href : undefined,
   };
 
-  const { linkProps } = useLink(linkHookProps, castRef<HTMLAnchorElement>(targetRef));
+  const { linkProps } = useLink(linkHookProps, targetRef);
   const { focusProps, isFocusVisible } = useFocusRing();
   const { hoverProps, isHovered } = useHover({ isDisabled });
 
@@ -276,7 +386,7 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
         {...focusProps}
         {...hoverProps}
         {...dataAttributes}
-        ref={castRef<HTMLAnchorElement>(targetRef)}
+        ref={setTarget}
         className={sharedClasses}
         data-testid={testId}
       >
@@ -291,7 +401,7 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
       {...focusProps}
       {...hoverProps}
       {...dataAttributes}
-      ref={castRef<HTMLButtonElement>(targetRef)}
+      ref={setTarget}
       className={sharedClasses}
       data-testid={testId}
     >

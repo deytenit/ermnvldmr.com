@@ -28,12 +28,18 @@ export function localePath(href: string | undefined): string | undefined;
 export function localePath(href: string | null): string | null;
 export function localePath(href: string | null | undefined): string | null | undefined;
 export function localePath(href: string | null | undefined): string | null | undefined {
-  if (href == null) return href;
-  if (!href.startsWith('/')) return href;
+  if (href == null) {
+    return href;
+  }
+  if (!href.startsWith('/')) {
+    return href;
+  }
   if (LOCALES.some((l) => href === `/${l}` || href === `/${l}/` || href.startsWith(`/${l}/`))) {
     return href;
   }
-  if (href === '/') return `/${LOCALE}/`;
+  if (href === '/') {
+    return `/${LOCALE}/`;
+  }
   return `/${LOCALE}${href}`;
 }
 
@@ -51,7 +57,8 @@ export function localeHref(currentPath: string, locale: Locale): string {
   const localePrefix = new RegExp(`^\\/(${LOCALES.join('|')})(.*)`);
   const match = localePrefix.exec(currentPath);
   if (match) {
-    return `/${locale}${match[2] || '/'}`;
+    const suffix = match[2];
+    return suffix ? `/${locale}${suffix}` : `/${locale}/`;
   }
   return `/${locale}${currentPath}`;
 }

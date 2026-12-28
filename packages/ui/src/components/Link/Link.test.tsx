@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { Link } from './Link';
 import { render, screen, fireEvent } from '../../lib/testing';
 
-describe('components/Link', () => {
+describe('components/Link/Link', () => {
   beforeEach(() => {
     // Mock IntersectionObserver to avoid errors in Text component
     class MockIntersectionObserver {
@@ -16,6 +16,17 @@ describe('components/Link', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('preserves React Aria press handling when a link has a destination', () => {
+    const onPress = vi.fn();
+    render(
+      <Link href="#details" onPress={onPress}>
+        Details
+      </Link>
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Details' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('renders correctly as a link when href is provided', () => {
@@ -36,6 +47,17 @@ describe('components/Link', () => {
     render(<Link href="/articles">Internal</Link>);
     const link = screen.getByRole('link');
     expect(link).not.toHaveAttribute('target');
+  });
+
+  it('keeps experiment routes unprefixed when localization is disabled', () => {
+    const { rerender } = render(<Link href="/anchorer">Anchorer</Link>);
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/en/anchorer');
+    rerender(
+      <Link href="/anchorer?href=abc#test" localize={false}>
+        Anchorer
+      </Link>
+    );
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/anchorer?href=abc#test');
   });
 
   it('respects explicit isExternal prop', () => {

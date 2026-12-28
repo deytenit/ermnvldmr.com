@@ -1,7 +1,6 @@
 import { Header } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 import type { HeaderProps } from '@ermnvldmr/ui';
 
 /**

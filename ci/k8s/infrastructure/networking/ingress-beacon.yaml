@@ -16,6 +16,9 @@ spec:
     - hosts:
         - docs.ermnvldmr.com
       secretName: docs-ermnvldmr-tls
+    - hosts:
+        - exp.ermnvldmr.com
+      secretName: exp-ermnvldmr-tls
   rules:
     - host: www.ermnvldmr.com
       http:
@@ -28,6 +31,16 @@ spec:
                 port:
                   number: 3000
     - host: docs.ermnvldmr.com
+      http:
+        paths:
+          - path: /trace
+            pathType: Prefix
+            backend:
+              service:
+                name: umami-service
+                port:
+                  number: 3000
+    - host: exp.ermnvldmr.com
       http:
         paths:
           - path: /trace

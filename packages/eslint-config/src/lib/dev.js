@@ -1,5 +1,6 @@
 // @ts-check
 import path from 'node:path';
+
 import { defineBaseConfig, i18nConfig } from './config/index.js';
 import { i18nPlugin } from './plugins/i18n.js';
 

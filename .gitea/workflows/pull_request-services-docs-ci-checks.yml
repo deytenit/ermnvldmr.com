@@ -5,6 +5,7 @@ name: 'pull_request(services/docs): CI Checks'
     - next
     paths:
     - services/docs/**
+    - packages/error/umami.js
     - ci/docker/docs/**
     - .gitea/workflows/pull_request-services-docs-ci-checks.yml
     - ci/scripts/**
@@ -38,6 +39,6 @@ jobs:
       run: hugo version | grep extended
     - name: Build Hugo site
       working-directory: services/docs
-      run: hugo --gc --minify
+      run: sh ./build.sh
     - name: Check Hugo routing and Kubernetes probe path
       run: bash ci/scripts/check-routing.sh docs

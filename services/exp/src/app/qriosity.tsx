@@ -1,4 +1,4 @@
-import { createPage } from '@ermnvldmr/ssg';
+import { createPage } from '@ermnvldmr/render/ssg';
 
 import { ExpLayout } from '../components/ExpLayout';
 import { QRiosity } from '../components/QRiosity';

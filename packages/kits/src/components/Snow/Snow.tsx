@@ -44,7 +44,7 @@ export function Snow() {
         style={{ clipPath: 'inset(calc(-infinity * 1px) 0 0)' }}
       >
         <style>{snowfall}</style>
-        <div className="rb-snow fixed inset-0 overflow-hidden text-[#679bca] dark:text-white">
+        <div className="rb-snow fixed inset-0 overflow-hidden text-snow dark:text-snow-night">
           {Array.from({ length: 56 }, (_, index) => {
             // Stagger the flakes deterministically so the first frame survives hydration.
             const size = 2 + ((index * 7) % 5);

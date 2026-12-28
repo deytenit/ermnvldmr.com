@@ -40,13 +40,13 @@ vi.mock('@aws-sdk/client-s3', () => {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-describe('runS3Sync', () => {
+describe('lib/runners/s3SyncRunner', () => {
   const tempDir = path.resolve(__dirname, 'temp_test_s3_sync');
   let cwdSpy: { mockRestore: () => void };
 
   beforeEach(() => {
     mockSend.mockReset();
-    
+
     // Set required environment variables
     process.env.S3_BUCKET = 'my-bucket';
     process.env.AWS_REGION = 'us-east-1';
@@ -75,12 +75,12 @@ describe('runS3Sync', () => {
       name: 'sync',
       description: 'desc',
       targetPrefix: 'test',
-      type: 's3-sync'
+      type: 's3-sync',
     };
-    
+
     // Clear env vars
     delete process.env.S3_BUCKET;
-    
+
     await expect(runS3Sync(cmd, {})).rejects.toThrow('Missing required S3 environment variables');
   });
 
@@ -92,7 +92,7 @@ describe('runS3Sync', () => {
     // Create dummy source folder and files (where references will be replaced)
     const srcDir = path.join(tempDir, 'src');
     fs.mkdirSync(srcDir, { recursive: true });
-    
+
     const htmlSourcePath = path.join(srcDir, 'index.tsx');
     const cssSourcePath = path.join(srcDir, 'style.css');
 
@@ -134,9 +134,12 @@ describe('runS3Sync', () => {
 
     const srcDir = path.join(tempDir, 'src');
     fs.mkdirSync(srcDir, { recursive: true });
-    
+
     const sourcePath = path.join(srcDir, 'index.tsx');
-    fs.writeFileSync(sourcePath, 'const img1 = "/static/logo.png.webp"; const img2 = "/static/logo.png";');
+    fs.writeFileSync(
+      sourcePath,
+      'const img1 = "/static/logo.png.webp"; const img2 = "/static/logo.png";'
+    );
 
     fs.writeFileSync(path.join(publicStaticDir, 'logo.png.webp'), 'webp-mock');
     fs.writeFileSync(path.join(publicStaticDir, 'logo.png'), 'png-mock');
@@ -171,7 +174,7 @@ describe('runS3Sync', () => {
       type: 's3-sync',
       hooks: {
         beforeUpload: (files) => {
-          const processed = files.map(file => {
+          const processed = files.map((file) => {
             const ext = path.extname(file);
             const base = path.basename(file, ext);
             return {
@@ -181,8 +184,8 @@ describe('runS3Sync', () => {
             };
           });
           return Promise.resolve(processed);
-        }
-      }
+        },
+      },
     };
 
     await runS3Sync(cmd, {});
@@ -213,7 +216,7 @@ describe('runS3Sync', () => {
       region: 'us-west-2',
       accessKeyId: 'direct-access-key',
       secretAccessKey: 'direct-secret-key',
-      type: 's3-sync'
+      type: 's3-sync',
     };
 
     await runS3Sync(cmd, {});

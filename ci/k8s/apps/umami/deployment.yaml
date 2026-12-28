@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: umami
-          image: ghcr.io/umami-software/umami:postgresql-v2.14.0
+          image: ghcr.io/umami-software/umami:3.5.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -68,12 +68,16 @@ export function createStorageSnapshot<T>(
 }
 
 /**
- * Parses JSON written by a storage manager. The type describes the caller's stored value.
+ * Reads JSON in the caller’s stored format. Supply a decoder to validate untrusted data.
  *
  * @example
- * const value = parseStoredJson<string>('"light"');
+ * const theme = parseStoredJson('"light"', decodeTheme);
  */
-export function parseStoredJson<T>(raw: string): T {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return JSON.parse(raw) as T;
+export function parseStoredJson<T>(
+  raw: string,
+  decode?: (value: unknown) => T | undefined
+): T | undefined;
+export function parseStoredJson(raw: string, decode?: (value: unknown) => unknown): unknown {
+  const value: unknown = JSON.parse(raw);
+  return decode ? decode(value) : value;
 }

@@ -4,7 +4,7 @@ import React from 'react';
 import { Container } from './Container';
 import { render, screen } from '../../lib/testing';
 
-describe('components/Container', () => {
+describe('components/Container/Container', () => {
   it('handles onPress event', async () => {
     const user = userEvent.setup();
     const handlePress = vi.fn();
@@ -79,4 +79,3 @@ describe('components/Container', () => {
     expect(ref.current?.textContent).toBe('Ref Content');
   });
 });
-

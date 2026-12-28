@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { defineCli, bashCommand, nodeCommand } from './index.js';
 
-describe('public exports', () => {
+describe('index', () => {
   it('defineCli returns the passed config unmodified', () => {
     const config = defineCli({
       commands: [],

@@ -8,9 +8,9 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { createRequire } from 'node:module';
 
 import type { ServerConfig } from '@rsbuild/core';
 
@@ -52,18 +52,24 @@ export interface DevCertificates {
  * @param domain - Domain to search for, defaults to 'localhost.ermnvldmr.com'
  * @param hostsPath - Path to hosts file, defaults to '/etc/hosts'
  * @returns Whether the domain is mapped in the hosts file
+ * @example
+ * hasHostsEntry();
  */
 export function hasHostsEntry(
-  domain: string = 'localhost.ermnvldmr.com',
-  hostsPath: string = '/etc/hosts'
+  domain = 'localhost.ermnvldmr.com',
+  hostsPath = '/etc/hosts'
 ): boolean {
-  if (!existsSync(hostsPath)) return false;
+  if (!existsSync(hostsPath)) {
+    return false;
+  }
   try {
     const content = readFileSync(hostsPath, 'utf8');
     const lines = content.split('\n');
     for (const line of lines) {
       const uncommented = line.split('#')[0]?.trim() ?? '';
-      if (!uncommented) continue;
+      if (!uncommented) {
+        continue;
+      }
       const tokens = uncommented.split(/\s+/);
       const hostnames = tokens.slice(1);
       if (tokens.length >= 2 && hostnames.some((host) => host === domain)) {
@@ -89,11 +95,13 @@ const IP_PATTERN = /^[\da-fA-F.:]+$/;
  * @param ip - Target IP address, defaults to '127.0.0.1'
  * @param hostsPath - Path to hosts file, defaults to '/etc/hosts'
  * @returns Whether the entry is now present in the hosts file
+ * @example
+ * ensureHostsEntry();
  */
 export function ensureHostsEntry(
-  domain: string = 'localhost.ermnvldmr.com',
-  ip: string = '127.0.0.1',
-  hostsPath: string = '/etc/hosts'
+  domain = 'localhost.ermnvldmr.com',
+  ip = '127.0.0.1',
+  hostsPath = '/etc/hosts'
 ): boolean {
   if (!DOMAIN_PATTERN.test(domain) || !IP_PATTERN.test(ip)) {
     return false;
@@ -113,7 +121,7 @@ export function ensureHostsEntry(
     // Requires elevated permissions
   }
 
-  const isInteractive = Boolean(process.stdin?.isTTY && process.stdout?.isTTY);
+  const isInteractive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
   if (isInteractive) {
     try {
       console.log(`[hosts] Adding "${entry}" to ${hostsPath} (requires sudo)...`);
@@ -139,6 +147,8 @@ export function ensureHostsEntry(
  *
  * @param startDir - Starting directory for lookup, defaults to current process directory
  * @returns Absolute path to the workspace root directory
+ * @example
+ * const root = findWorkspaceRoot();
  */
 export function findWorkspaceRoot(startDir: string = process.cwd()): string {
   let current = startDir;
@@ -151,16 +161,20 @@ export function findWorkspaceRoot(startDir: string = process.cwd()): string {
   return startDir;
 }
 
+/** Minimal interface needed to load the workspace development environment. */
 interface DotenvxModule {
   config: (options: { path?: string; envKeysFile?: string }) => void;
 }
 
+/**
+ * Checks whether a dynamically loaded module exposes the dotenvx loader.
+ *
+ * @example
+ * if (isDotenvxModule(dotenvx)) dotenvx.config({});
+ */
 function isDotenvxModule(val: unknown): val is DotenvxModule {
   return (
-    typeof val === 'object' &&
-    val !== null &&
-    'config' in val &&
-    typeof val.config === 'function'
+    typeof val === 'object' && val !== null && 'config' in val && typeof val.config === 'function'
   );
 }
 
@@ -169,10 +183,10 @@ function isDotenvxModule(val: unknown): val is DotenvxModule {
  *
  * @param workspaceRoot - Absolute path to workspace root
  * @returns The PEM private key string, or undefined if unavailable
+ * @example
+ * const key = loadDevRootCaKey();
  */
-export function loadDevRootCaKey(
-  workspaceRoot: string = findWorkspaceRoot()
-): string | undefined {
+export function loadDevRootCaKey(workspaceRoot: string = findWorkspaceRoot()): string | undefined {
   if (process.env.COM_ERMNVLDMR_DEV_ROOT_CA_KEY) {
     const raw = process.env.COM_ERMNVLDMR_DEV_ROOT_CA_KEY;
     return raw.includes('\\n') ? raw.replace(/\\n/g, '\n') : raw;
@@ -191,7 +205,9 @@ export function loadDevRootCaKey(
   ];
 
   for (const pkgPath of candidatePackages) {
-    if (!existsSync(pkgPath)) continue;
+    if (!existsSync(pkgPath)) {
+      continue;
+    }
     try {
       const req = createRequire(pkgPath);
       const dotenvx: unknown = req('@dotenvx/dotenvx');
@@ -224,6 +240,8 @@ export const REMOTE_ROOT_CA_URL =
  *
  * @param workspaceRoot - Absolute path to workspace root
  * @returns Paths to the certificate and private key files
+ * @example
+ * const certs = ensureDevCertificates();
  */
 export function ensureDevCertificates(
   workspaceRoot: string = findWorkspaceRoot()
@@ -389,6 +407,8 @@ export function ensureDevCertificates(
  *
  * @param options - Server configuration options (port, host)
  * @returns Rsbuild ServerConfig preset
+ * @example
+ * const server = localDevServer({ port: 3000 });
  */
 export function localDevServer(options: LocalDevServerOptions): ServerConfig {
   if (process.env.NODE_ENV === 'production') {

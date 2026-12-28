@@ -11,18 +11,26 @@ import type { PersistentStorage } from '../../storage';
 
 const defaultValue = { name: 'default' };
 
+const decode = (value: unknown) => {
+  if (value && typeof value === 'object' && 'name' in value && typeof value.name === 'string') {
+    return { name: value.name };
+  }
+  return undefined;
+};
+const decodeString = (value: unknown) => (typeof value === 'string' ? value : undefined);
+
 function createFragmentManager() {
-  return createFragmentStorage('settings', defaultValue);
+  return createFragmentStorage('settings', defaultValue, { decode });
 }
 
-describe('useStorage', () => {
+describe('lib/react/useStorage/useStorage', () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.history.replaceState(null, '', '/test?keep=yes#anchor');
   });
 
   const adapters: [string, () => PersistentStorage<typeof defaultValue>][] = [
-    ['localStorage', () => createLocalStorage('settings', defaultValue)],
+    ['localStorage', () => createLocalStorage('settings', defaultValue, decode)],
     ['fragment', createFragmentManager],
   ];
 
@@ -84,7 +92,7 @@ describe('useStorage', () => {
   );
 
   it('syncs local storage across tabs via storage events', () => {
-    const manager = createLocalStorage('settings', 'default');
+    const manager = createLocalStorage('settings', 'default', decodeString);
     const { result } = renderHook(() => useStorage(manager));
 
     act(() => {
@@ -102,7 +110,7 @@ describe('useStorage', () => {
   });
 
   it('ignores sessionStorage changes and refreshes when another tab clears localStorage', () => {
-    const manager = createLocalStorage('settings', 'default');
+    const manager = createLocalStorage('settings', 'default', decodeString);
     manager.set('saved');
     const { result } = renderHook(() => useStorage(manager));
 
@@ -128,7 +136,7 @@ describe('useStorage', () => {
       throw new DOMException('Access denied', 'SecurityError');
     });
 
-    const manager = createLocalStorage('settings', 'default');
+    const manager = createLocalStorage('settings', 'default', decodeString);
     const listener = vi.fn();
     const unsubscribe = manager.subscribe(listener);
     try {

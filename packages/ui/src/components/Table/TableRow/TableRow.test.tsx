@@ -4,7 +4,7 @@ import React from 'react';
 import { Table } from '../Table';
 import { TableRow } from './TableRow';
 
-describe('TableRow', () => {
+describe('components/Table/TableRow/TableRow', () => {
   it('renders correctly', () => {
     render(
       <Table>

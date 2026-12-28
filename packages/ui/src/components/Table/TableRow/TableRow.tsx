@@ -69,9 +69,10 @@ export const TableRow = genericMemo(
     const context = useTableContext();
     const isHoverable = hoverable ?? context.hoverable;
     const isNoBorder = noBorder ?? context.variant === 'ghost';
+    const rowContext = React.useMemo(() => ({ noBorder: isNoBorder }), [isNoBorder]);
 
     return (
-      <TableRowContext.Provider value={{ noBorder: isNoBorder }}>
+      <TableRowContext.Provider value={rowContext}>
         <tr
           {...props}
           ref={castRef<HTMLTableRowElement>(ref)}

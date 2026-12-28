@@ -42,7 +42,5 @@ export const PageColumns = ({ children, gap = 6, className }: PageColumnsProps) 
   // variant. Compute the numeric class here and pass strings through verbatim.
   const gapClass = typeof gap === 'number' ? `gap-${gap}` : gap;
 
-  return (
-    <div className={cn(pageColumnsVariants(), gapClass, className)}>{children}</div>
-  );
+  return <div className={cn(pageColumnsVariants(), gapClass, className)}>{children}</div>;
 };

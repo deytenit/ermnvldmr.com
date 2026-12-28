@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PageColumn, PageColumns, PageContainer, PageRoot } from './index';
 
-describe('Page Components Integration', () => {
+describe('components/Page/Page', () => {
   it('renders PageRoot, PageContainer, PageColumns, and PageColumn together', () => {
     render(
       <PageRoot className="test-root">

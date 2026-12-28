@@ -1,2 +1,2 @@
-export * from './main';
-export * from './preview';
+export * from './main.js';
+export * from './preview.js';

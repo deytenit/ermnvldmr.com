@@ -4,6 +4,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 import { Code } from './Code';
 import { CodeBlock } from './CodeBlock/CodeBlock';
+import { codeHighlighter } from './lib/highlighter/highlighter';
 
 // Mock shiki
 vi.mock('shiki', () => ({
@@ -22,7 +23,7 @@ Object.assign(navigator, {
   },
 });
 
-describe('Code Component', () => {
+describe('components/Code/Code', () => {
   beforeEach(() => {
     mockWriteText.mockClear();
     vi.clearAllMocks();
@@ -32,7 +33,10 @@ describe('Code Component', () => {
     render(<Code>const x = 1;</Code>);
     const codeElement = screen.getByText('const x = 1;');
     expect(codeElement.tagName).toBe('CODE');
-    expect(codeElement).toHaveClass('rounded-sm');
+    const button = screen.getByRole('button', { name: 'Copy code snippet' });
+    expect(button).toContainElement(codeElement);
+    expect(button).toHaveClass('rounded-sm');
+    expect(button).toHaveAttribute('type', 'button');
   });
 
   it('renders inline code with relative sizing classes', () => {
@@ -96,6 +100,47 @@ describe('Code Component', () => {
     });
 
     expect(mockWriteText).toHaveBeenCalledWith('extracted');
+  });
+
+  it('ignores a previous highlight that resolves after the latest one', async () => {
+    let finishFirst: (html: string) => void;
+    const first = new Promise<string>((resolve) => {
+      finishFirst = resolve;
+    });
+    const highlight = vi
+      .spyOn(codeHighlighter, 'highlight')
+      .mockReturnValueOnce(first)
+      .mockResolvedValueOnce('<pre>new highlight</pre>');
+
+    try {
+      const { rerender } = render(
+        <CodeBlock language="typescript">
+          <Code>first</Code>
+        </CodeBlock>
+      );
+      rerender(
+        <CodeBlock language="typescript">
+          <Code>second</Code>
+        </CodeBlock>
+      );
+      expect(await screen.findByText('new highlight')).toBeInTheDocument();
+
+      await act(async () => {
+        finishFirst('<pre>old highlight</pre>');
+        await first;
+      });
+      expect(screen.queryByText('old highlight')).not.toBeInTheDocument();
+      expect(screen.getByText('new highlight')).toBeInTheDocument();
+
+      rerender(
+        <CodeBlock>
+          <Code>second</Code>
+        </CodeBlock>
+      );
+      expect(screen.getByText('second')).toBeInTheDocument();
+    } finally {
+      highlight.mockRestore();
+    }
   });
 
   it('uses shiki for highlighting when language is provided in block mode', async () => {

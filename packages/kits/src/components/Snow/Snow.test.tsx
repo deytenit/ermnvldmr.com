@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Snow } from './Snow';
 
-describe('Snow', () => {
+describe('components/Snow/Snow', () => {
   it('keeps the falling flakes and snow cover out of the accessibility tree', () => {
     const { container } = render(<Snow />);
 

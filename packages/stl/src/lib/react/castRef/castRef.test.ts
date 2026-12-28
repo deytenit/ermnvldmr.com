@@ -1,11 +1,21 @@
+import { createRef } from 'react';
+
+import { castMutableRef } from './castMutableRef';
 import { castRef } from './castRef';
 
-import type React from 'react';
+describe('lib/react/castRef/castRef', () => {
+  it('preserves forwarded refs including callback refs', () => {
+    const ref = createRef<HTMLDivElement>();
+    const callback = vi.fn();
+    expect(castRef<HTMLElement>(ref)).toBe(ref);
+    expect(castRef<HTMLElement>(callback)).toBe(callback);
+    expect(castRef<HTMLElement>(null)).toBeNull();
+  });
 
-describe('react/castRef', () => {
-  it('should cast a ref to a different type', () => {
-    const ref = { current: null } as unknown as React.ForwardedRef<HTMLDivElement>;
-    const casted = castRef<HTMLSpanElement>(ref);
-    expect(casted).toBe(ref);
+  it('updates the original object ref', () => {
+    const ref = createRef<HTMLDivElement>();
+    const element = document.createElement('div');
+    castMutableRef(ref).current = element;
+    expect(ref.current).toBe(element);
   });
 });

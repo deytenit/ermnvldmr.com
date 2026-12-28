@@ -8,7 +8,9 @@ import { LocaleSwitch } from '../LocaleSwitch/LocaleSwitch';
 import { RainbowSeparator } from '../RainbowSeparator';
 import { t, tRaw } from './Footer.i18n';
 
-const umamiDisabledStorage = createLocalStorage<number | null>('umami.disabled', null);
+const umamiDisabledStorage = createLocalStorage<number | null>('umami.disabled', null, (value) =>
+  typeof value === 'number' ? value : undefined
+);
 
 /**
  * Props for the Footer component.

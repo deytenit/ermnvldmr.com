@@ -1,8 +1,16 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   ensureDevCertificates,
@@ -13,13 +21,44 @@ import {
   localDevServer,
 } from './server.js';
 
-describe('server dev configuration', () => {
+// Exercise certificate discovery without modifying the host or reading a developer's CA.
+vi.mock('node:fs', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs')>();
+  return {
+    ...fs,
+    readFileSync: (...args: Parameters<typeof fs.readFileSync>) =>
+      args[0] === '/etc/hosts' ? '127.0.0.1 localhost.ermnvldmr.com' : fs.readFileSync(...args),
+  };
+});
+
+function useTestWorkspace() {
+  const root = mkdtempSync(join(tmpdir(), 'rsbuild-server-'));
+  writeFileSync(join(root, 'pnpm-workspace.yaml'), 'packages: []');
+  const certs = join(root, '.certs');
+  mkdirSync(certs);
+  for (const name of [
+    'ErmnvldmrDevelopmentRootCA.pem',
+    'ErmnvldmrDevelopmentRootCA-key.pem',
+    'localhost.ermnvldmr.com.pem',
+    'localhost.ermnvldmr.com-key.pem',
+  ]) {
+    writeFileSync(join(certs, name), 'test fixture');
+  }
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+  onTestFinished(() => {
+    cwd.mockRestore();
+    rmSync(root, { recursive: true, force: true });
+  });
+}
+
+describe('lib/config/server', () => {
   it('locates the workspace root with pnpm-workspace.yaml', () => {
     const root = findWorkspaceRoot();
     expect(existsSync(`${root}/pnpm-workspace.yaml`)).toBe(true);
   });
 
   it('ensures dev certificates exist and returns existing paths', () => {
+    useTestWorkspace();
     const certs = ensureDevCertificates();
     expect(existsSync(certs.certPath)).toBe(true);
     expect(existsSync(certs.keyPath)).toBe(true);
@@ -78,6 +117,7 @@ describe('server dev configuration', () => {
   });
 
   it('configures dev server with https and formatted urls for localhost.ermnvldmr.com', () => {
+    useTestWorkspace();
     const prevEnv = process.env.NODE_ENV;
     try {
       process.env.NODE_ENV = 'development';
@@ -130,7 +170,9 @@ describe('server dev configuration', () => {
       );
       expect(hasHostsEntry('localhost.ermnvldmr.com', mockHostsPath)).toBe(true);
     } finally {
-      if (existsSync(mockHostsPath)) unlinkSync(mockHostsPath);
+      if (existsSync(mockHostsPath)) {
+        unlinkSync(mockHostsPath);
+      }
     }
   });
 
@@ -145,7 +187,9 @@ describe('server dev configuration', () => {
       expect(content).toContain('127.0.0.1 localhost.ermnvldmr.com');
       expect(hasHostsEntry('localhost.ermnvldmr.com', mockHostsPath)).toBe(true);
     } finally {
-      if (existsSync(mockHostsPath)) unlinkSync(mockHostsPath);
+      if (existsSync(mockHostsPath)) {
+        unlinkSync(mockHostsPath);
+      }
     }
   });
 

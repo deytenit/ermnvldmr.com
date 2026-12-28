@@ -1,6 +1,6 @@
 import { cn, useScroll } from '@ermnvldmr/stl';
 import { cva, Header, HStack, Text, VStack } from '@ermnvldmr/ui';
-import React, { type ReactNode, useEffect, useState } from 'react';
+import React, { type ReactNode } from 'react';
 
 import { PageContainer } from '../Page/PageContainer/PageContainer';
 
@@ -72,13 +72,7 @@ export function PageHead({
   const { y: scrollY } = useScroll();
   const isCollapsible = strategy === 'collapsible-sticky';
   const isAlwaysCollapsed = strategy.startsWith('always-collapsed');
-  const [isCollapsed, setIsCollapsed] = useState(isAlwaysCollapsed);
-
-  useEffect(() => {
-    if (isCollapsible) {
-      setIsCollapsed(scrollY > 150);
-    }
-  }, [scrollY, isCollapsible]);
+  const isCollapsed = isAlwaysCollapsed || (isCollapsible && scrollY > 150);
 
   const rootClasses = cn(pageHeadRootVariants({ strategy }), className);
 
@@ -88,16 +82,28 @@ export function PageHead({
     <div>
       {hasTopBar && (
         <PageContainer paddingY="none">
-          <HStack align="center" className="min-h-[60px] py-2.5" gap={4} justify="between" wrap="wrap">
+          <HStack
+            align="center"
+            className="min-h-[60px] py-2.5"
+            gap={4}
+            justify="between"
+            wrap="wrap"
+          >
             <HStack align="center" className="flex-1" gap={4}>
               {addonLeft && <div className="flex-shrink-0 whitespace-nowrap">{addonLeft}</div>}
-              {breadcrumbs && <div className="hidden sm:block text-label-l [&_ol]:text-label-l">{breadcrumbs}</div>}
+              {breadcrumbs && (
+                <div className="hidden sm:block text-label-l [&_ol]:text-label-l">
+                  {breadcrumbs}
+                </div>
+              )}
             </HStack>
             {addonRight && <div className="flex-shrink-0">{addonRight}</div>}
           </HStack>
         </PageContainer>
       )}
-      <PageContainer className={cn(hasTopBar ? 'pt-2.5 pb-8 sm:pt-3.5 sm:pb-12' : 'pt-5 pb-8 sm:pt-9 sm:pb-12')}>
+      <PageContainer
+        className={cn(hasTopBar ? 'pt-2.5 pb-8 sm:pt-3.5 sm:pb-12' : 'pt-5 pb-8 sm:pt-9 sm:pb-12')}
+      >
         <VStack gap={4}>
           <Header className="[overflow-wrap:anywhere] max-sm:text-display-m" level={1}>
             {heading}
@@ -119,7 +125,9 @@ export function PageHead({
       <HStack align="center" className="min-h-[60px] py-2.5" gap={4} justify="between" wrap="wrap">
         <HStack align="center" className="flex-1" gap={4}>
           {addonLeft && <div className="flex-shrink-0 whitespace-nowrap">{addonLeft}</div>}
-          {breadcrumbs && <div className="hidden sm:block text-label-l [&_ol]:text-label-l">{breadcrumbs}</div>}
+          {breadcrumbs && (
+            <div className="hidden sm:block text-label-l [&_ol]:text-label-l">{breadcrumbs}</div>
+          )}
           <Header
             className={cn('min-w-0', breadcrumbs && 'sm:hidden')}
             level={4}
@@ -140,7 +148,7 @@ export function PageHead({
           <div
             className={cn(
               'transition-opacity duration-300',
-              isCollapsible && isCollapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'
+              isCollapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'
             )}
           >
             {expandedContent}
@@ -150,7 +158,7 @@ export function PageHead({
         <div
           className={cn(
             'z-20 transition-all duration-300 transform bg-[var(--rb-background)]/90 backdrop-blur-md border-b border-[var(--rb-outline)]/10 shadow-md',
-            isAlwaysCollapsed || (isCollapsible && isCollapsed)
+            isCollapsed
               ? 'translate-y-0 opacity-100'
               : '-translate-y-full opacity-0 pointer-events-none',
             isCollapsible ? 'fixed top-0 left-0 right-0' : 'absolute top-0 left-0 right-0'

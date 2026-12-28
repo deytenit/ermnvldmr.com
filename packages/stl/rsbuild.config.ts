@@ -7,6 +7,8 @@ export default definePackageConfig({
       testing: './src/testing.ts',
       dev: './src/dev.ts',
     },
+  },
+  resolve: {
     alias: {
       '@': './src',
     },

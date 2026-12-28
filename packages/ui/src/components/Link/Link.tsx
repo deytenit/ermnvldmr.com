@@ -1,8 +1,9 @@
 import { localePath } from '@ermnvldmr/i18n';
 import { castRef, cn, filterDataAttributes } from '@ermnvldmr/stl';
 import React, { memo, useCallback, useRef, useState } from 'react';
-import { useLink } from 'react-aria';
+import { mergeProps, useLink } from 'react-aria';
 
+import { LinkContext } from './LinkContext';
 import { Text } from '../Text/Text';
 
 import type { TextColor, TextSize, TextType } from '../Text/Text';
@@ -15,6 +16,8 @@ import type { AriaLinkOptions } from 'react-aria';
 export interface LinkProps extends AriaLinkOptions, ClassNameProps, DataAttributes {
   /** The destination URL. Renders as an <a> tag if provided. */
   href?: string;
+  /** Set to false for internal routes served without a locale prefix. */
+  localize?: boolean;
   /** Link content */
   children: React.ReactNode;
   /** Whether the link is external (opens in new tab) */
@@ -43,6 +46,7 @@ export const Link = memo(function Link(props: LinkProps) {
     className,
     href,
     isExternal,
+    localize = true,
     type,
     size,
     color,
@@ -73,8 +77,6 @@ export const Link = memo(function Link(props: LinkProps) {
     [activate, href, isActivated]
   );
 
-  // We use a specific ref type that useLink expects.
-  // Since Link can be an 'a' or a 'span', we use HTMLElement as common denominator.
   const ref = useRef<HTMLAnchorElement>(null);
   const { linkProps } = useLink(otherProps, ref);
 
@@ -91,7 +93,7 @@ export const Link = memo(function Link(props: LinkProps) {
     const isAutoExternal = isExternal ?? href.startsWith('http');
     const externalProps = isAutoExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 
-    const resolvedHref = isMailto ? (isActivated ? href : '#') : localePath(href);
+    const resolvedHref = isMailto ? (isActivated ? href : '#') : localize ? localePath(href) : href;
 
     const isChildrenEmail = typeof children === 'string' && children === rawEmail;
     const displayedContent =
@@ -111,9 +113,18 @@ export const Link = memo(function Link(props: LinkProps) {
         }
       : {};
 
+    const interaction = isMailto
+      ? mergeProps(linkProps, {
+          onClick: handleClick,
+          onFocus: activate,
+          onPointerDown: activate,
+          onPointerEnter: activate,
+        })
+      : linkProps;
+
     return (
       <Text
-        {...linkProps}
+        {...interaction}
         {...externalProps}
         {...dataAttributes}
         {...obfuscationAttrs}
@@ -125,12 +136,8 @@ export const Link = memo(function Link(props: LinkProps) {
         href={resolvedHref}
         size={size}
         type={type}
-        onClick={isMailto ? handleClick : undefined}
-        onFocus={isMailto ? activate : undefined}
-        onPointerDown={isMailto ? activate : undefined}
-        onPointerEnter={isMailto ? activate : undefined}
       >
-        {displayedContent}
+        <LinkContext value>{displayedContent}</LinkContext>
       </Text>
     );
   }
@@ -147,7 +154,7 @@ export const Link = memo(function Link(props: LinkProps) {
       size={size}
       type={type}
     >
-      {children}
+      <LinkContext value>{children}</LinkContext>
     </Text>
   );
 });

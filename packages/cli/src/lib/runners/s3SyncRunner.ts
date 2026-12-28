@@ -23,7 +23,7 @@ import type { S3SyncCommandConfig, ProcessedFile } from '../types.js';
 function normalizeKey(prefix: string, name: string): string {
   const parts = [prefix, name]
     .filter(Boolean)
-    .map(p => p.replace(/^\/+|\/+$/g, '').replace(/\\/g, '/'));
+    .map((p) => p.replace(/^\/+|\/+$/g, '').replace(/\\/g, '/'));
   return parts.join('/');
 }
 
@@ -53,9 +53,12 @@ export async function runS3Sync(
   const bucket = cmd.bucket ?? process.env.S3_BUCKET;
   const region = cmd.region ?? process.env.AWS_REGION ?? process.env.S3_REGION;
   const endpoint = cmd.endpoint ?? process.env.S3_ENDPOINT_URL ?? process.env.S3_ENDPOINT;
-  const publicUrl = cmd.publicUrl ?? process.env.COM_ERMNVLDMR_STATIC_PUBLIC_URL ?? process.env.S3_PUBLIC_URL;
-  const accessKey = cmd.accessKeyId ?? process.env.AWS_ACCESS_KEY_ID ?? process.env.S3_ACCESS_KEY_ID;
-  const secretKey = cmd.secretAccessKey ?? process.env.AWS_SECRET_ACCESS_KEY ?? process.env.S3_SECRET_ACCESS_KEY;
+  const publicUrl =
+    cmd.publicUrl ?? process.env.COM_ERMNVLDMR_STATIC_PUBLIC_URL ?? process.env.S3_PUBLIC_URL;
+  const accessKey =
+    cmd.accessKeyId ?? process.env.AWS_ACCESS_KEY_ID ?? process.env.S3_ACCESS_KEY_ID;
+  const secretKey =
+    cmd.secretAccessKey ?? process.env.AWS_SECRET_ACCESS_KEY ?? process.env.S3_SECRET_ACCESS_KEY;
 
   if (!bucket || !region || !accessKey || !secretKey) {
     throw new Error('Missing required S3 environment variables');
@@ -225,7 +228,9 @@ export async function runS3Sync(
   );
 
   // Upload files to S3
-  console.log(`Syncing ${uniqueUploads.length} unique files to s3://${bucket}/${cmd.targetPrefix}...`);
+  console.log(
+    `Syncing ${uniqueUploads.length} unique files to s3://${bucket}/${cmd.targetPrefix}...`
+  );
   for (const file of uniqueUploads) {
     const s3Key = normalizeKey(cmd.targetPrefix, file.finalName);
     const contentType = mime.lookup(file.absolutePath) || 'application/octet-stream';

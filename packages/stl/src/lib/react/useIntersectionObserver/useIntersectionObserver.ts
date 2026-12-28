@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+
+const subscribe = () => () => undefined;
+const observerUnavailable = () => typeof IntersectionObserver === 'undefined';
+const serverFallback = () => false;
 
 /** Options for useIntersectionObserver */
 export interface UseIntersectionObserverOptions extends IntersectionObserverInit {
@@ -27,22 +31,25 @@ export const useIntersectionObserver = <T extends HTMLElement>(
   ref: React.RefObject<T | null>,
   { once = true, ...options }: UseIntersectionObserverOptions = {}
 ): boolean => {
+  const unavailable = useSyncExternalStore(subscribe, observerUnavailable, serverFallback);
   const [isIntersecting, setIntersecting] = useState(false);
   const { root, rootMargin, threshold } = options;
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') {
-      setIntersecting(true);
-      return;
+      return undefined;
     }
 
     const observeTarget = ref.current;
     if (!observeTarget) {
-      return;
+      return undefined;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (!entry) {
+          return;
+        }
         setIntersecting(entry.isIntersecting);
         if (entry.isIntersecting && once) {
           observer.disconnect();
@@ -58,5 +65,5 @@ export const useIntersectionObserver = <T extends HTMLElement>(
     };
   }, [ref, once, root, rootMargin, threshold]);
 
-  return isIntersecting;
+  return isIntersecting || unavailable;
 };

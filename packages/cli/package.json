@@ -20,7 +20,7 @@
     "build": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src --max-warnings 0",
+    "lint": "eslint src \"*.config.{ts,js,mjs,cjs}\" --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },

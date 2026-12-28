@@ -3,7 +3,7 @@ import React from 'react';
 
 import { TableContent } from './TableContent';
 
-describe('TableContent', () => {
+describe('components/Table/TableContent/TableContent', () => {
   it('renders correctly', () => {
     render(<TableContent>Content</TableContent>);
     expect(screen.getByText('Content')).toBeInTheDocument();

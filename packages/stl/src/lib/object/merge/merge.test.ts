@@ -3,7 +3,7 @@ import { merge } from './merge';
 /**
  * Test suite for the merge utility function.
  */
-describe('shared/helpers/object/merge', () => {
+describe('lib/object/merge/merge', () => {
   it('deeply merges two objects, preserving source values by default', () => {
     const source = { a: 1, b: { c: 2 } };
     const target = { a: 3, b: { c: 4, d: 5 }, e: 6 };

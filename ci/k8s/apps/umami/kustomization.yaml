@@ -8,4 +8,4 @@ resources:
   - service.yaml
 images:
   - name: ghcr.io/umami-software/umami
-    newTag: postgresql-v2.14.0
+    newTag: 3.5.1

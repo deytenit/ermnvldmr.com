@@ -1,9 +1,11 @@
 import path from 'path';
+
 import { previewDefinitions } from '@ermnvldmr/rsbuild-config/dev';
 import { pluginBabel } from '@rsbuild/plugin-babel';
-import type { StorybookConfig } from 'storybook-react-rsbuild';
 
 import { flags } from '../rsbuild/flags.config';
+
+import type { StorybookConfig } from 'storybook-react-rsbuild';
 
 // Storybook loads the service's Rsbuild config before calling rsbuildFinal.
 process.env.PLATFORM ??= 'desktop';
@@ -25,22 +27,25 @@ const config: StorybookConfig = {
     config.source ??= {};
     config.source.define = { ...config.source.define, ...previewDefinitions(flags) };
 
-    config.resolve ||= {};
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      '#': path.resolve(__dirname, '../src'),
-      '@ermnvldmr/stl': path.resolve(__dirname, '../../../packages/stl/src'),
-      '@ermnvldmr/ui': path.resolve(__dirname, '../../../packages/ui/src'),
-    };
+    config.resolve ??= {};
+    const previous = config.resolve.alias ?? [];
+    config.resolve.alias = [
+      ...(Array.isArray(previous) ? previous : [previous]),
+      {
+        '#': path.resolve(__dirname, '../src'),
+        '@ermnvldmr/stl': path.resolve(__dirname, '../../../packages/stl/src'),
+        '@ermnvldmr/ui': path.resolve(__dirname, '../../../packages/ui/src'),
+      },
+    ];
 
     // Add Babel plugin with istanbul for coverage
-    config.plugins = config.plugins || [];
+    config.plugins ??= [];
     config.plugins.push(
       pluginBabel({
         include: /\.(?:jsx|tsx)$/,
         exclude: /[\\/]node_modules[\\/]/,
         babelLoaderOptions: (opts) => {
-          opts.plugins = opts.plugins || [];
+          opts.plugins ??= [];
           opts.plugins.push([
             'babel-plugin-istanbul',
             {

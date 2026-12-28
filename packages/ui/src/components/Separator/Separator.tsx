@@ -56,7 +56,8 @@ const separatorLineVariants = cva('border-0 border-solid', {
     {
       direction: 'horizontal',
       thinned: 'thinned',
-      className: '[mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)]',
+      className:
+        '[mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)]',
     },
     {
       direction: 'horizontal',

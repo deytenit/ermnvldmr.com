@@ -22,9 +22,7 @@ const meta: Meta<typeof Header> = {
 };
 
 export default meta;
-/**
- *
- */
+/** Story variants for Header. */
 type Story = StoryObj<typeof Header>;
 
 export const Default: Story = {

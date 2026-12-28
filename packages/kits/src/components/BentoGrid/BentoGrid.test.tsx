@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BentoGrid } from './BentoGrid';
 
-describe('BentoGrid', () => {
+describe('components/BentoGrid/BentoGrid', () => {
   it('renders children correctly inside grid container', () => {
     render(
       <BentoGrid data-testid="bento-grid">

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const [, , service, origin] = process.argv;
 if (service === 'docs') {
-  for (const path of ['/en/', '/ru/', '/en/apex/', '/en.search-data.json']) {
+  async function checkDocsRoute(path) {
     const response = await fetch(new URL(path, origin), {
       redirect: 'manual',
       signal: AbortSignal.timeout(10000),
@@ -12,7 +12,22 @@ if (service === 'docs') {
     const file = path.endsWith('/') ? path + 'index.html' : path;
     const bytes = await readFile('services/docs/public' + file);
     assert.ok(bytes.equals(Buffer.from(await response.arrayBuffer())), path);
+    return bytes;
   }
+
+  const home = await checkDocsRoute('/en/');
+  await checkDocsRoute('/ru/');
+  await checkDocsRoute('/en/apex/');
+
+  // Hextra embeds the fingerprinted index URL in the locale's search script.
+  const script = home
+    .toString()
+    .match(/<script\b[^>]*\ssrc=["']?(\/en\.search\.min\.[a-f0-9]+\.js)(?=["'\s>])/);
+  assert.ok(script, 'Missing search script in /en/');
+  const source = await checkDocsRoute(script[1]);
+  const index = source.toString().match(/["'](\/en\.search-data\.min\.[a-f0-9]+\.json)["']/);
+  assert.ok(index, `Missing search index URL in ${script[1]}`);
+  await checkDocsRoute(index[1]);
   console.log('docs passed locale, nested page and search index checks');
   process.exit(0);
 }
@@ -99,7 +114,9 @@ const assets = new Set();
 for (const [path, base, file, status = 200] of routes) {
   for (const [hint, ua, platform] of cases) {
     const headers = { 'user-agent': ua, 'accept-encoding': 'gzip' };
-    if (hint !== null) headers['sec-ch-ua-mobile'] = hint;
+    if (hint !== null) {
+      headers['sec-ch-ua-mobile'] = hint;
+    }
     const response = await get(path, status, headers, true);
     const prefix = `${base}/${platform}`;
     const label = `${path} ${hint} ${ua} → ${prefix}/${file}`;

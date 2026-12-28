@@ -1,4 +1,4 @@
-import { createPage } from '@ermnvldmr/ssg';
+import { createPage } from '@ermnvldmr/render/ssg';
 
 import { Anchorer } from '../components/Anchorer';
 import { ExpLayout } from '../components/ExpLayout';

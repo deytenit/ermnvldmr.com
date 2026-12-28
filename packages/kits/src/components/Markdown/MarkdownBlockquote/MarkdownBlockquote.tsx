@@ -1,7 +1,6 @@
 import { Blockquote } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 import type { BlockquoteProps } from '@ermnvldmr/ui';
 
 /**

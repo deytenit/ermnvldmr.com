@@ -8,10 +8,10 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 
 /**
  * Checks whether a hostname entry exists in the specified hosts file.
@@ -21,13 +21,17 @@ import { createRequire } from 'node:module';
  * @returns {boolean} Whether domain is present
  */
 export function hasHostsEntry(domain = 'localhost.ermnvldmr.com', hostsPath = '/etc/hosts') {
-  if (!existsSync(hostsPath)) return false;
+  if (!existsSync(hostsPath)) {
+    return false;
+  }
   try {
     const content = readFileSync(hostsPath, 'utf8');
     const lines = content.split('\n');
     for (const line of lines) {
       const uncommented = (line.split('#')[0] || '').trim();
-      if (!uncommented) continue;
+      if (!uncommented) {
+        continue;
+      }
       const tokens = uncommented.split(/\s+/);
       const hostnames = tokens.slice(1);
       if (tokens.length >= 2 && hostnames.some((host) => host === domain)) {
@@ -139,7 +143,9 @@ export function loadDevRootCaKey(workspaceRoot = findWorkspaceRoot()) {
   ];
 
   for (const pkgPath of candidatePackages) {
-    if (!existsSync(pkgPath)) continue;
+    if (!existsSync(pkgPath)) {
+      continue;
+    }
     try {
       const req = createRequire(pkgPath);
       const dotenvx = req('@dotenvx/dotenvx');

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Table } from './Table';
+import { Table, type TableProps } from './Table';
 import { TableContainer } from './testing/TableContainer/TableContainer';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -24,7 +24,7 @@ const meta: Meta<typeof Table> = {
 export default meta;
 type Story = StoryObj<typeof Table>;
 
-const TableTemplate = (args: any) => (
+const TableTemplate = (args: TableProps) => (
   <TableContainer variant={args.variant === 'ghost' ? 'ghost' : 'surface'}>
     <Table {...args}>
       <Table.Caption>A list of recent transactions.</Table.Caption>

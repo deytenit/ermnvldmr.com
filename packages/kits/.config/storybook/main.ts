@@ -1,6 +1,8 @@
+import { resolve } from 'path';
+
 import { previewDefinitions } from '@ermnvldmr/rsbuild-config/dev';
 import { pluginBabel } from '@rsbuild/plugin-babel';
-import { resolve } from 'path';
+
 import type { StorybookConfig } from 'storybook-react-rsbuild';
 
 const config: StorybookConfig = {
@@ -20,27 +22,30 @@ const config: StorybookConfig = {
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
       shouldExtractLiteralValuesFromEnum: true,
-      propFilter: (prop) => (prop.parent ? !/node_modules/.test(prop.parent.fileName) : true),
+      propFilter: (prop) => (prop.parent ? !prop.parent.fileName.includes('node_modules') : true),
     },
   },
   rsbuildFinal: (config) => {
     config.source ??= {};
     config.source.define = { ...config.source.define, ...previewDefinitions() };
 
-    config.resolve = config.resolve || {};
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      '@ermnvldmr/stl': resolve(__dirname, '../../stl/src'),
-      '@ermnvldmr/ui': resolve(__dirname, '../../ui/src'),
-    };
+    config.resolve ??= {};
+    const previous = config.resolve.alias ?? [];
+    config.resolve.alias = [
+      ...(Array.isArray(previous) ? previous : [previous]),
+      {
+        '@ermnvldmr/stl': resolve(__dirname, '../../stl/src'),
+        '@ermnvldmr/ui': resolve(__dirname, '../../ui/src'),
+      },
+    ];
 
-    config.plugins = config.plugins || [];
+    config.plugins ??= [];
     config.plugins.push(
       pluginBabel({
         include: /\.(?:jsx|tsx)$/,
         exclude: /[\\/]node_modules[\\/]/,
         babelLoaderOptions: (opts) => {
-          opts.plugins = opts.plugins || [];
+          opts.plugins ??= [];
           opts.plugins.push([
             'babel-plugin-istanbul',
             {

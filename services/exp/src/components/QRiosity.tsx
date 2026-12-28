@@ -1,14 +1,23 @@
 import { PageContainer } from '@ermnvldmr/kits';
-import { cn, useSearchParams } from '@ermnvldmr/stl';
-import { Button, Container, Header, HStack, Image, Text, VStack } from '@ermnvldmr/ui';
+import { useSearchParams } from '@ermnvldmr/stl';
+import {
+  Button,
+  Container,
+  Header,
+  HStack,
+  Image,
+  Paragraph,
+  Select,
+  Text,
+  TextArea,
+  VStack,
+} from '@ermnvldmr/ui';
 import { toDataURL, toString } from 'qrcode';
 import { useEffect, useState } from 'react';
 
 const baseSize = 256;
 const scales = [1, 2, 3, 4];
 const rasterFormats = ['png', 'jpeg', 'webp'] as const;
-const fieldClass =
-  'rounded-md border border-outline bg-[color-mix(in_srgb,var(--rb-container-base),var(--rb-ring)_10%)] px-3 py-2 text-text focus-visible:outline-2 focus-visible:outline-[var(--rb-ring)]';
 
 /** Generates a QR code for a destination and exports it in the browser. */
 export function QRiosity() {
@@ -23,17 +32,21 @@ export function QRiosity() {
   useSearchParams('href', (params) => setHref(params.href), { deleteOnAction: false });
 
   useEffect(() => {
-    if (!destination) return;
+    if (!destination) {
+      return undefined;
+    }
 
     let active = true;
-    void toString(destination, { type: 'svg' }).then(
+    toString(destination, { type: 'svg' }).then(
       (svg) => {
         if (active) {
           setPreview({ destination, src: `data:image/svg+xml,${encodeURIComponent(svg)}` });
         }
       },
       () => {
-        if (active) setPreview({ destination, src: '' });
+        if (active) {
+          setPreview({ destination, src: '' });
+        }
       }
     );
     return () => {
@@ -43,28 +56,33 @@ export function QRiosity() {
 
   /** Downloads the current code with the selected raster dimensions. */
   async function download(format: 'svg' | (typeof rasterFormats)[number]): Promise<void> {
-    if (!currentPreview?.src) return;
+    if (!currentPreview?.src) {
+      return;
+    }
 
     setDownloadError('');
-    try {
-      // qrcode floors the result after converting the width to a module scale and back.
-      const width = size + size * Number.EPSILON;
-      const src =
-        format === 'svg'
-          ? currentPreview.src
-          : await toDataURL(destination, { type: `image/${format}`, width });
-      if (format !== 'svg' && !src.startsWith(`data:image/${format};`)) {
-        setDownloadError(`${format.toUpperCase()} export is unavailable in this browser.`);
-        return;
-      }
-
-      const link = document.createElement('a');
-      link.href = src;
-      link.download = `qriosity${format === 'svg' ? '' : `-${scale}x`}.${format}`;
-      link.click();
-    } catch {
-      setDownloadError('Could not export the QR code. Try again.');
+    // qrcode floors the result after converting the width to a module scale and back.
+    const width = size + size * Number.EPSILON;
+    const src =
+      format === 'svg'
+        ? currentPreview.src
+        : await toDataURL(destination, { type: `image/${format}`, width });
+    if (format !== 'svg' && !src.startsWith(`data:image/${format};`)) {
+      setDownloadError(`${format.toUpperCase()} export is unavailable in this browser.`);
+      return;
     }
+
+    const link = document.createElement('a');
+    link.href = src;
+    link.download = `qriosity${format === 'svg' ? '' : `-${scale}x`}.${format}`;
+    link.click();
+  }
+
+  /** Reports export failures in the download panel. */
+  function startDownload(format: 'svg' | (typeof rasterFormats)[number]): void {
+    download(format).catch(() => {
+      setDownloadError('Could not export the QR code. Try again.');
+    });
   }
 
   return (
@@ -74,23 +92,21 @@ export function QRiosity() {
           <Header level={1} size="m" type="headline">
             QRiosity
           </Header>
-          <Text as="p" size="m" type="body">
+          <Paragraph size="m" type="body">
             Create a scannable QR code.
-          </Text>
+          </Paragraph>
         </VStack>
         <Container
           bg="transparent"
           className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
         >
-          <Container as="section" border className="p-4 sm:p-6" rounded="lg">
+          <Container border as="section" className="sm:p-6" padding={4} rounded="lg">
             <VStack align="stretch" gap={2}>
-              <Text as="label" bold htmlFor="qr-href" type="title">
+              <Text bold as="label" htmlFor="qr-href" type="title">
                 Destination (href) or any text
               </Text>
-              <Text
-                as="textarea"
+              <TextArea
                 autoCapitalize="none"
-                className={cn(fieldClass, 'w-full resize-y')}
                 id="qr-href"
                 inputMode="url"
                 name="href"
@@ -99,14 +115,10 @@ export function QRiosity() {
                 spellCheck={false}
                 value={href}
                 onChange={(event) => {
-                  if (event.currentTarget instanceof HTMLTextAreaElement) {
-                    setHref(event.currentTarget.value);
-                    setDownloadError('');
-                  }
+                  setHref(event.currentTarget.value);
+                  setDownloadError('');
                 }}
-              >
-                {null}
-              </Text>
+              />
               <Button
                 className="self-end"
                 color="tertiary"
@@ -120,52 +132,49 @@ export function QRiosity() {
               >
                 Open in Anchorer
               </Button>
-              <Container as="section" border className="mt-2" padding={3} rounded="md">
+              <Container border as="section" className="mt-2" padding={3} rounded="md">
                 <VStack align="stretch" gap={3}>
-                  <Text as="h2" bold type="title">
+                  <Header bold plain level={2} type="title">
                     Download
-                  </Text>
+                  </Header>
                   <VStack align="stretch" as="section" gap={2}>
-                    <Text as="h3" bold type="label">
+                    <Header bold plain level={3} type="label">
                       Vector
-                    </Text>
+                    </Header>
                     <Button
                       color="primary"
                       isDisabled={!currentPreview?.src}
                       size="l"
                       variant="solid"
-                      onPress={() => void download('svg')}
+                      onPress={() => startDownload('svg')}
                     >
                       SVG
                     </Button>
                   </VStack>
                   <VStack align="stretch" as="section" gap={2}>
-                    <Text as="h3" bold type="label">
+                    <Header bold plain level={3} type="label">
                       Raster
-                    </Text>
+                    </Header>
                     <HStack align="center" gap={3} wrap="wrap">
                       <Text as="label" htmlFor="qr-scale" type="label">
                         Size
                       </Text>
-                      <Text
-                        as="select"
-                        className={cn(fieldClass, 'min-w-0 flex-1')}
-                        id="qr-scale"
+                      <Select
+                        className="min-w-0 flex-1"
                         disabled={!currentPreview?.src}
+                        id="qr-scale"
                         value={scale}
                         onChange={(event) => {
-                          if (event.currentTarget instanceof HTMLSelectElement) {
-                            setScale(Number(event.currentTarget.value));
-                            setDownloadError('');
-                          }
+                          setScale(Number(event.currentTarget.value));
+                          setDownloadError('');
                         }}
                       >
                         {scales.map((factor) => (
-                          <Text as="option" key={factor} value={factor}>
+                          <option key={factor} value={factor}>
                             {factor}× ({baseSize * factor} px)
-                          </Text>
+                          </option>
                         ))}
-                      </Text>
+                      </Select>
                     </HStack>
                     <HStack gap={2} wrap="wrap">
                       {rasterFormats.map((format) => (
@@ -176,7 +185,7 @@ export function QRiosity() {
                           isDisabled={!currentPreview?.src}
                           size="s"
                           variant="outline"
-                          onPress={() => void download(format)}
+                          onPress={() => startDownload(format)}
                         >
                           {format.toUpperCase()}
                         </Button>
@@ -188,11 +197,11 @@ export function QRiosity() {
               </Container>
             </VStack>
           </Container>
-          <Container as="section" border className="p-4 sm:p-6" rounded="lg">
+          <Container border as="section" className="sm:p-6" padding={4} rounded="lg">
             <VStack align="stretch" className="h-full" gap={2}>
-              <Text as="h2" bold type="title">
+              <Header bold plain level={2} type="title">
                 QR code
-              </Text>
+              </Header>
               {currentPreview?.src ? (
                 <Image
                   alt="QR code for the destination"

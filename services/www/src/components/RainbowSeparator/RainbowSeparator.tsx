@@ -17,10 +17,10 @@ export const RainbowSeparator = () => {
       {/* Soft, dimmed upward ambient rainbow glow placed behind page content (-z-10) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 inset-x-0 -z-10 h-28 bg-gradient-to-r from-red-500/10 via-yellow-500/10 via-green-500/10 via-blue-500/10 to-purple-500/10 opacity-60 blur-3xl dark:from-red-500/15 dark:via-yellow-500/15 dark:via-green-500/15 dark:via-blue-500/15 dark:to-purple-500/15"
+        className="pointer-events-none absolute -top-24 inset-x-0 -z-10 h-28 bg-gradient-to-r from-spectrum-start/10 via-spectrum-warm/10 via-spectrum-middle/10 via-spectrum-cool/10 to-spectrum-end/10 opacity-60 blur-3xl dark:from-spectrum-start/15 dark:via-spectrum-warm/15 dark:via-spectrum-middle/15 dark:via-spectrum-cool/15 dark:to-spectrum-end/15"
       />
       {/* Primary rainbow line */}
-      <div className="relative h-[4px] w-full bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500 opacity-80" />
+      <div className="relative h-[4px] w-full bg-gradient-to-r from-spectrum-start via-spectrum-warm via-spectrum-middle via-spectrum-cool to-spectrum-end opacity-80" />
       {FLAGS.WINTER_THEME_ENABLED && <Snow />}
     </div>
   );

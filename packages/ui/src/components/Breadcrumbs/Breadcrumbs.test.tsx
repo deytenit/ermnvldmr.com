@@ -4,7 +4,7 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { render, screen, fireEvent } from '../../lib/testing';
 import { Link } from '../Link/Link';
 
-describe('components/Breadcrumbs', () => {
+describe('components/Breadcrumbs/Breadcrumbs', () => {
   it('renders correctly with multiple items and separators', () => {
     render(
       <Breadcrumbs>

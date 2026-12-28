@@ -3,7 +3,7 @@ import React from 'react';
 import { Stub } from './Stub';
 import { render, screen } from '../../lib/testing';
 
-describe('components/Stub', () => {
+describe('components/Stub/Stub', () => {
   it('renders correctly with default props', () => {
     render(<Stub />);
     const stub = screen.getByTestId('stub');

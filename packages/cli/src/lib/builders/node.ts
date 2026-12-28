@@ -14,9 +14,7 @@ import type { NodeCommandConfig } from '../types.js';
  * });
  * ```
  */
-export function nodeCommand(
-  config: Omit<NodeCommandConfig, 'type'>
-): NodeCommandConfig {
+export function nodeCommand(config: Omit<NodeCommandConfig, 'type'>): NodeCommandConfig {
   return {
     ...config,
     type: 'node',

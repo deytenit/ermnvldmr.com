@@ -1,7 +1,6 @@
 import { Separator } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 import type { SeparatorProps } from '@ermnvldmr/ui';
 
 /**

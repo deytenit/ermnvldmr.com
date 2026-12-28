@@ -1,4 +1,4 @@
-import { Header } from '@ermnvldmr/ui';
+import { Header, HStack } from '@ermnvldmr/ui';
 import React from 'react';
 
 import type { InfoCardHeaderProps } from './types';
@@ -18,11 +18,11 @@ export function InfoCardHeader({
   className,
 }: InfoCardHeaderProps): React.JSX.Element {
   return (
-    <div className="flex items-center gap-3">
+    <HStack align="center" gap={3}>
       {icon && <div>{icon}</div>}
       <Header className={className} level={level}>
         {children}
       </Header>
-    </div>
+    </HStack>
   );
 }

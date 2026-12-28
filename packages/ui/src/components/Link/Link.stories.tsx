@@ -12,9 +12,7 @@ const meta: Meta<typeof Link> = {
 };
 
 export default meta;
-/**
- *
- */
+/** Story variants for Link. */
 type Story = StoryObj<typeof Link>;
 
 export const Default: Story = {

@@ -5,6 +5,7 @@ name: 'push(services/docs): CI & Deploy'
     - next
     paths:
     - services/docs/**
+    - packages/error/umami.js
     - .gitea/workflows/push-services-docs-ci-deploy.yml
     - ci/docker/docs/**
     - ci/scripts/**
@@ -43,7 +44,7 @@ jobs:
       run: hugo version | grep extended
     - name: Build Hugo site
       working-directory: services/docs
-      run: hugo --gc --minify
+      run: sh ./build.sh
     - name: Check Hugo routing and Kubernetes probe path
       run: bash ci/scripts/check-routing.sh docs
 

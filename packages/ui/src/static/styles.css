@@ -77,8 +77,6 @@
 @import 'tw-animate-css';
 @source '../../../kits/src';
 
-
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -448,8 +446,12 @@
   --color-muted-text: var(--rb-muted-text);
   --color-base: var(--rb-base);
   --color-outline: var(--rb-outline);
+  --color-image-scrim: #000;
+  --color-on-image: #fff;
+  --color-snow: #679bca;
+  --color-snow-night: #fff;
   --color-text: var(--rb-text);
-  
+
   /* Typography */
   --text-display-l: var(--text-rb-display-l);
   --text-display-l--line-height: var(--text-rb-display-l--line-height);
@@ -512,4 +514,3 @@
   display: inline-block;
   flex-shrink: 0;
 }
-

@@ -65,9 +65,6 @@ const meta: Meta<typeof Stack> = {
 };
 
 export default meta;
-/**
- *
- */
 type Story = StoryObj<typeof meta>;
 
 // Sample content components for demonstrations

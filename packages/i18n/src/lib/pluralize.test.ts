@@ -4,7 +4,7 @@ import { pluralize } from './pluralize.js';
 
 const forms = { none: 'none', one: 'one', some: 'some', many: 'many' };
 
-describe('pluralize', () => {
+describe('lib/pluralize', () => {
   it('returns none for 0', () => expect(pluralize(0, forms)).toBe('none'));
   it('returns one for 1', () => expect(pluralize(1, forms)).toBe('one'));
   it('returns some for 2', () => expect(pluralize(2, forms)).toBe('some'));

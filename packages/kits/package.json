@@ -5,19 +5,23 @@
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "types": "./src/index.ts",
   "sideEffects": [
     "**/*.css"
   ],
   "exports": {
     ".": {
+      "@ermnvldmr/source": "./src/index.ts",
+      "types": "./src/index.ts",
       "import": "./dist/index.js",
-      "types": "./dist/kits/src/index.d.ts",
       "default": "./src/index.ts"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "!src/**/*.test.*",
+    "!src/**/*.stories.*"
   ],
   "scripts": {
     "dev": "rsbuild build --watch",
@@ -28,8 +32,8 @@
     "storybook": "storybook dev -p 6008 -c .config/storybook",
     "build-storybook": "storybook build -c .config/storybook",
     "test:storybook": "test-storybook --config-dir .config/storybook",
-    "test:storybook:ci": "concurrently -k -s first -n \"SB,TEST\" -c \"magenta,blue\" \"http-server storybook-static --port 6008 --silent\" \"wait-on tcp:127.0.0.1:6008 && test-storybook --coverage --config-dir .config/storybook --url http://127.0.0.1:6008\"",
-    "lint": "eslint src --max-warnings 0",
+    "test:storybook:ci": "concurrently -k -s first -n \"SB,TEST\" -c \"magenta,blue\" \"http-server storybook-static --port 6008 --silent\" \"wait-on tcp:127.0.0.1:6008 && test-storybook --coverage --maxWorkers 2 --config-dir .config/storybook --url http://127.0.0.1:6008\"",
+    "lint": "eslint src \"*.config.{ts,js,mjs,cjs}\" .config --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist coverage storybook-static"
   },

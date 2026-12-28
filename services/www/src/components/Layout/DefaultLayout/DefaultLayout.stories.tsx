@@ -102,10 +102,9 @@ export const LongPage: Story = {
     children: (
       <VStack className="py-12" gap={8}>
         <Header level={1}>Scroll Down to see the Footer</Header>
-        {Array.from({ length: 10 }).map((_, i) => (
-          // eslint-disable-next-line react/no-array-index-key
-          <Paragraph key={i}>
-            Scrollable block {i + 1}: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
+        {Array.from({ length: 10 }, (_, index) => index + 1).map((number) => (
+          <Paragraph key={number}>
+            Scrollable block {number}: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
             do eiusmod tempor incididunt ut labore et dolore magna aliqua.
           </Paragraph>
         ))}

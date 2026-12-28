@@ -1,8 +1,8 @@
-import React from 'react';
+import * as JoplinWebDeploymentGuide from './articles/2026/joplin-web-deployment-guide.en.mdx';
 import * as MatrixServerDeploymentGuide from './articles/2026/matrix-server-deployment-guide.en.mdx';
 import * as XrayCoreSubnetMimicry from './articles/2026/xray-core-subnet-mimicry.en.mdx';
-import * as JoplinWebDeploymentGuide from './articles/2026/joplin-web-deployment-guide.en.mdx';
 
+/** A published article and its rendered MDX content. */
 export interface Article {
   slug: string;
   title: string;
@@ -11,23 +11,16 @@ export interface Article {
   updatedDate?: Date;
   tags?: string[];
   image?: string;
-  Component: React.ComponentType<{ components?: Record<string, React.ComponentType<unknown>> }>;
+  Component: typeof MatrixServerDeploymentGuide.default;
 }
 
-interface MdxModule {
-  frontmatter: {
-    title: string;
-    description?: string;
-    createdDate: string;
-    updatedDate?: string;
-    tags?: string[];
-    image?: string;
-  };
-  default: React.ComponentType<{ components?: Record<string, React.ComponentType<unknown>> }>;
-}
-
-function register(module: unknown, slug: string): Article {
-  const { frontmatter, default: Component } = module as MdxModule;
+/**
+ * Converts MDX frontmatter dates once when the registry loads.
+ * @example
+ * register(MatrixServerDeploymentGuide, '2026/matrix-server-deployment-guide')
+ */
+function register(module: typeof MatrixServerDeploymentGuide, slug: string): Article {
+  const { frontmatter, default: Component } = module;
   return {
     slug,
     title: frontmatter.title,
@@ -40,7 +33,7 @@ function register(module: unknown, slug: string): Article {
   };
 }
 
-export const articles: Record<string, Article> = {
+export const articles = {
   'matrix-server-deployment-guide': register(
     MatrixServerDeploymentGuide,
     '2026/matrix-server-deployment-guide'
@@ -50,7 +43,7 @@ export const articles: Record<string, Article> = {
     JoplinWebDeploymentGuide,
     '2026/joplin-web-deployment-guide'
   ),
-};
+} satisfies Record<string, Article>;
 
 export const sortedArticles = Object.values(articles).sort(
   (a, b) => b.createdDate.getTime() - a.createdDate.getTime()

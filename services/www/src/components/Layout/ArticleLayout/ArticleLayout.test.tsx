@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ArticleLayout } from './ArticleLayout';
 
-describe('ArticleLayout', () => {
+describe('components/Layout/ArticleLayout/ArticleLayout', () => {
   const defaultProps = {
     title: 'Test Article Title',
     createdDate: new Date('2026-01-01T00:00:00Z'),
@@ -17,13 +17,11 @@ describe('ArticleLayout', () => {
     const user = userEvent.setup();
     window.localStorage.removeItem('umami.disabled');
 
-    render(
-      <ArticleLayout {...defaultProps}>
-        Article content body
-      </ArticleLayout>
-    );
+    render(<ArticleLayout {...defaultProps}>Article content body</ArticleLayout>);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Test Article Title' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Test Article Title' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Article content body')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
       'href',

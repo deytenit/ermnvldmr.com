@@ -1,6 +1,6 @@
 // @ts-check
-import { i18nPlugin } from '../plugins/i18n.js';
 import { markdownParser } from '../parsers/markdown.js';
+import { i18nPlugin } from '../plugins/i18n.js';
 
 /**
  * i18n typography and validation ESLint configuration.

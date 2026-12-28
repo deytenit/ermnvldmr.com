@@ -57,7 +57,7 @@ const listVariants = cva('m-0 flex flex-col', {
   },
 });
 
-const ListContext = React.createContext<{ marker?: React.ReactNode }>({});
+const ListContext = React.createContext<React.ReactNode>(undefined);
 
 const ListComponent = forwardRef<HTMLElement, ListProps>(function List(
   {
@@ -76,7 +76,7 @@ const ListComponent = forwardRef<HTMLElement, ListProps>(function List(
   const hasCustomMarker = !!marker;
 
   return (
-    <ListContext.Provider value={{ marker }}>
+    <ListContext.Provider value={marker}>
       <Component
         {...props}
         ref={castRef<HTMLElement>(ref)}
@@ -106,14 +106,26 @@ const ListItemComponent = forwardRef<HTMLElement, ListItemProps>(function ListIt
   { children, marker: itemMarker, className, 'data-testid': testId, ...props },
   ref
 ) {
-  const { marker: listMarker } = React.useContext(ListContext);
+  const listMarker = React.useContext(ListContext);
   const effectiveMarker = itemMarker ?? listMarker;
+  const setItem = React.useCallback(
+    (element: HTMLLIElement | null) => {
+      if (typeof ref === 'function') {
+        return ref(element);
+      }
+      if (ref) {
+        ref.current = element;
+      }
+      return undefined;
+    },
+    [ref]
+  );
 
   if (effectiveMarker) {
     return (
       <li
         {...props}
-        ref={castRef<HTMLLIElement>(ref)}
+        ref={setItem}
         className={cn('flex gap-3 items-start', className)}
         data-testid={testId}
       >
@@ -126,12 +138,7 @@ const ListItemComponent = forwardRef<HTMLElement, ListItemProps>(function ListIt
   }
 
   return (
-    <li
-      {...props}
-      ref={castRef<HTMLLIElement>(ref)}
-      className={cn('relative', className)}
-      data-testid={testId}
-    >
+    <li {...props} ref={setItem} className={cn('relative', className)} data-testid={testId}>
       {children}
     </li>
   );

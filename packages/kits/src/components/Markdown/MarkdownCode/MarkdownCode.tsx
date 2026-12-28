@@ -1,8 +1,7 @@
-
-import { Code , SUPPORTED_LANGUAGES } from '@ermnvldmr/ui';
+import { Code, SUPPORTED_LANGUAGES } from '@ermnvldmr/ui';
 import React, { memo, useMemo } from 'react';
 
-import type { CodeProps , CodeLanguage } from '@ermnvldmr/ui';
+import type { CodeProps, CodeLanguage } from '@ermnvldmr/ui';
 
 /**
  * Checks if a string is a valid code language.
@@ -29,7 +28,7 @@ export const MarkdownCode = memo(function MarkdownCode(props: CodeProps) {
       const match = /language-(\w+)/.exec(className);
       if (match) {
         const lang = match[1];
-        if (isCodeLanguage(lang)) {
+        if (lang && isCodeLanguage(lang)) {
           return lang;
         }
       }

@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { Image } from './Image';
 import { render, screen, fireEvent } from '../../lib/testing';
 
-describe('components/Image', () => {
+describe('components/Image/Image', () => {
   const defaultProps = {
     src: 'https://example.com/image.jpg',
     alt: 'Example image',

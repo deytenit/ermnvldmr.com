@@ -4,16 +4,31 @@
   "description": "Shared Storybook configuration",
   "type": "module",
   "exports": {
-    "./dev": "./dist/dev.js",
-    "./testing": "./dist/testing.js"
+    "./dev": {
+      "@ermnvldmr/source": "./src/dev.ts",
+      "types": "./src/dev.ts",
+      "import": "./dist/dev.js",
+      "default": "./src/dev.ts"
+    },
+    "./testing": {
+      "@ermnvldmr/source": "./src/testing.ts",
+      "types": "./src/testing.ts",
+      "import": "./dist/testing.js",
+      "default": "./src/testing.ts"
+    }
   },
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "!src/**/*.test.*",
+    "!src/**/*.stories.*"
   ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "lint": "eslint src --max-warnings 0",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@storybook/addon-a11y": "^8.6.15",

@@ -1,5 +1,5 @@
 import { localePath } from '@ermnvldmr/i18n';
-import { createPage } from '@ermnvldmr/ssg';
+import { createPage } from '@ermnvldmr/render/ssg';
 import { Paragraph, Link, VStack, Header } from '@ermnvldmr/ui';
 import React from 'react';
 

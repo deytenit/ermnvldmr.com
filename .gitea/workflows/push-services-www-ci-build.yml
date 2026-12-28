@@ -5,14 +5,14 @@ name: 'push(services/www): CI & Build'
     - next
     paths:
     - packages/rsbuild-config/**
-    - packages/ssg/**
+    - packages/render/**
+    - packages/error/**
     - packages/kits/**
     - packages/eslint-config/**
     - package.json
     - tsconfig.json
     - pnpm-workspace.yaml
     - .dockerignore
-    - packages/csr/**
     - packages/cli/**
     - services/www/**
     - packages/ui/**
@@ -21,7 +21,6 @@ name: 'push(services/www): CI & Build'
     - .gitea/workflows/push-services-www-ci-build.yml
     - ci/docker/www/**
     - ci/config/nginx/**
-    - ci/scripts/**
     - pnpm-lock.yaml
     - ci/scripts/**
   workflow_dispatch: null
@@ -287,7 +286,7 @@ jobs:
         name: storybook-static
         path: services/www/storybook-static/
     - name: Serve Storybook and run tests with coverage
-      run: pnpm --filter @ermnvldmr/www test:storybook:ci
+      run: flock -w 600 /var/lib/gitea-runner/.playwright.lock pnpm --filter @ermnvldmr/www test:storybook:ci
   build-www:
     name: Build - WWW Service
     needs: build-configs

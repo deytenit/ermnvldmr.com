@@ -11,14 +11,20 @@ const maxLocalStorageBytes = 256 * 1024;
  * const unsubscribe = subscribeToLocalStorage('example/theme', render);
  */
 function subscribeToLocalStorage(key: string, listener: () => void): () => void {
-  if (typeof window === 'undefined') return () => undefined;
+  if (typeof window === 'undefined') {
+    return () => undefined;
+  }
   const target = window;
 
   const handleStorageChange = (event: StorageEvent): void => {
-    if (event.key !== key && event.key !== null) return;
+    if (event.key !== key && event.key !== null) {
+      return;
+    }
 
     try {
-      if (event.storageArea && event.storageArea !== target.localStorage) return;
+      if (event.storageArea && event.storageArea !== target.localStorage) {
+        return;
+      }
     } catch {
       return;
     }
@@ -36,14 +42,20 @@ function subscribeToLocalStorage(key: string, listener: () => void): () => void 
  * The manager uses the supplied default in SSR and when the key cannot be read.
  *
  * @example
- * const theme = createLocalStorage('ermnvldmr/ui/lib/theme', 'system');
+ * const theme = createLocalStorage('ermnvldmr/ui/lib/theme', 'system', decodeTheme);
  */
-export function createLocalStorage<T>(key: string, defaultValue: T): PersistentStorage<T> {
+export function createLocalStorage<T>(
+  key: string,
+  defaultValue: T,
+  decode?: (value: unknown) => T | undefined
+): PersistentStorage<T> {
   const get = createStorageSnapshot(
     () => {
       try {
         const item = typeof window === 'undefined' ? null : window.localStorage.getItem(key);
-        if (!item) return null;
+        if (!item) {
+          return null;
+        }
         return item;
       } catch (error) {
         console.error(
@@ -55,7 +67,7 @@ export function createLocalStorage<T>(key: string, defaultValue: T): PersistentS
     },
     (item) => {
       try {
-        return parseStoredJson<T>(item);
+        return parseStoredJson(item, decode);
       } catch (error) {
         console.error(
           `[createLocalStorage] Failed to parse key "${key}", falling back to default.`,
@@ -83,12 +95,16 @@ export function createLocalStorage<T>(key: string, defaultValue: T): PersistentS
     getServerSnapshot: () => defaultValue,
     subscribe: (listener) => subscribeToLocalStorage(key, listener),
     set: (value) => {
-      if (typeof window === 'undefined') return false;
+      if (typeof window === 'undefined') {
+        return false;
+      }
 
       try {
         const nextValue = value instanceof Function ? value(get()) : value;
         const raw: unknown = JSON.stringify(nextValue);
-        if (typeof raw !== 'string') return false;
+        if (typeof raw !== 'string') {
+          return false;
+        }
         if (new TextEncoder().encode(raw).byteLength > maxLocalStorageBytes) {
           throw new StorageCapacityError(maxLocalStorageBytes);
         }
@@ -97,13 +113,17 @@ export function createLocalStorage<T>(key: string, defaultValue: T): PersistentS
         notify(storage, raw);
         return true;
       } catch (error) {
-        if (error instanceof StorageCapacityError) throw error;
+        if (error instanceof StorageCapacityError) {
+          throw error;
+        }
         console.error(`[createLocalStorage] Failed to set key "${key}".`, error);
         return false;
       }
     },
     remove: () => {
-      if (typeof window === 'undefined') return false;
+      if (typeof window === 'undefined') {
+        return false;
+      }
 
       try {
         const storage = window.localStorage;

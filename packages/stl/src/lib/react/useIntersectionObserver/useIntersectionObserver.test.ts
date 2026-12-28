@@ -3,8 +3,23 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { useIntersectionObserver } from './useIntersectionObserver';
 
-describe('useIntersectionObserver', () => {
-  let observerCallback: IntersectionObserverCallback;
+describe('lib/react/useIntersectionObserver/useIntersectionObserver', () => {
+  let observerCallback: (entries: IntersectionObserverEntry[]) => void;
+
+  function intersect(target: Element) {
+    const rect = target.getBoundingClientRect();
+    const entry: IntersectionObserverEntry = {
+      boundingClientRect: rect,
+      intersectionRatio: 1,
+      intersectionRect: rect,
+      isIntersecting: true,
+      rootBounds: null,
+      target,
+      time: performance.now(),
+    };
+    act(() => observerCallback([entry]));
+  }
+
   let observeMock = vi.fn();
   let unobserveMock = vi.fn();
   let disconnectMock = vi.fn();
@@ -16,7 +31,7 @@ describe('useIntersectionObserver', () => {
 
     class MockIntersectionObserver {
       constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-        observerCallback = callback;
+        observerCallback = (entries) => callback(entries, this);
         this.root = options?.root ?? null;
         this.rootMargin = options?.rootMargin ?? '';
         this.thresholds = options?.threshold
@@ -27,6 +42,7 @@ describe('useIntersectionObserver', () => {
       }
       root: Element | Document | null;
       rootMargin: string;
+      scrollMargin = '';
       thresholds: readonly number[];
       takeRecords = vi.fn();
       observe = observeMock;
@@ -61,16 +77,7 @@ describe('useIntersectionObserver', () => {
     const ref = { current: element };
     const { result } = renderHook(() => useIntersectionObserver(ref));
 
-    const entries = [
-      {
-        isIntersecting: true,
-        target: element,
-      },
-    ] as unknown as IntersectionObserverEntry[];
-
-    act(() => {
-      observerCallback(entries, {} as IntersectionObserver);
-    });
+    intersect(element);
 
     expect(result.current).toBe(true);
   });
@@ -80,16 +87,7 @@ describe('useIntersectionObserver', () => {
     const ref = { current: element };
     renderHook(() => useIntersectionObserver(ref, { once: true }));
 
-    const entries = [
-      {
-        isIntersecting: true,
-        target: element,
-      },
-    ] as unknown as IntersectionObserverEntry[];
-
-    act(() => {
-      observerCallback(entries, {} as IntersectionObserver);
-    });
+    intersect(element);
 
     expect(disconnectMock).toHaveBeenCalled();
   });
@@ -99,16 +97,7 @@ describe('useIntersectionObserver', () => {
     const ref = { current: element };
     renderHook(() => useIntersectionObserver(ref, { once: false }));
 
-    const entries = [
-      {
-        isIntersecting: true,
-        target: element,
-      },
-    ] as unknown as IntersectionObserverEntry[];
-
-    act(() => {
-      observerCallback(entries, {} as IntersectionObserver);
-    });
+    intersect(element);
 
     expect(disconnectMock).not.toHaveBeenCalled();
   });

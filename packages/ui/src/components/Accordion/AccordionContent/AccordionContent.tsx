@@ -37,9 +37,7 @@ export const AccordionContent = ({ children, className }: AccordionContentProps)
       role="region"
     >
       <div className="overflow-hidden">
-        <div className="pb-4 pt-0 text-sm leading-relaxed">
-          {children}
-        </div>
+        <div className="pb-4 pt-0 text-sm leading-relaxed">{children}</div>
       </div>
     </div>
   );

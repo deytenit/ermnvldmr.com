@@ -1,8 +1,11 @@
+import { join } from 'node:path';
+
 import { defineConfig, type RsbuildConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
 import { pluginDts } from 'rsbuild-plugin-dts';
 
+import { findWorkspaceRoot } from './server.js';
 import { mergeConfig } from '../utils/merge.js';
 
 /**
@@ -20,8 +23,22 @@ import { mergeConfig } from '../utils/merge.js';
  * ```
  */
 export function defineServiceConfig(config: RsbuildConfig = {}): RsbuildConfig {
+  const workspacePackagesDir = join(findWorkspaceRoot(), 'packages');
+
   const defaultConfig: RsbuildConfig = {
     plugins: [pluginReact(), pluginTypeCheck()],
+    source: {
+      // Transpile workspace package TypeScript/JSX directly from `packages/*/src`
+      // so services see changes immediately without prebuilding packages.
+      include: [workspacePackagesDir],
+    },
+    tools: {
+      rspack: {
+        resolve: {
+          conditionNames: ['@ermnvldmr/source', '...'],
+        },
+      },
+    },
     output: {
       distPath: {
         font: 'static/font',

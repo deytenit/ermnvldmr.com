@@ -10,6 +10,8 @@ import type { TextProps, TextType, TextSize } from '../Text/Text';
  * Props for the Header component.
  */
 export interface HeaderProps extends Omit<TextProps, 'as'> {
+  /** Inherit typography and omit the separator for headings embedded in a compact layout. */
+  plain?: boolean;
   /** The semantic header level (1-6) */
   level: 1 | 2 | 3 | 4 | 5 | 6;
 }
@@ -23,6 +25,7 @@ export interface HeaderProps extends Omit<TextProps, 'as'> {
  */
 export const Header = memo(function Header({
   level,
+  plain = false,
   type,
   size,
   children,
@@ -30,7 +33,7 @@ export const Header = memo(function Header({
   ...props
 }: HeaderProps) {
   // Default mappings from level to type and size
-  const levelMapping: Record<number, { type: TextType; size: TextSize }> = {
+  const levelMapping: Record<HeaderProps['level'], { type: TextType; size: TextSize }> = {
     1: { type: 'display', size: 'l' },
     2: { type: 'display', size: 'm' },
     3: { type: 'headline', size: 'l' },
@@ -39,7 +42,7 @@ export const Header = memo(function Header({
     6: { type: 'title', size: 'm' },
   };
 
-  const defaultStyles = levelMapping[level];
+  const defaultStyles = plain ? undefined : levelMapping[level];
   const tags = {
     1: 'h1',
     2: 'h2',
@@ -54,15 +57,15 @@ export const Header = memo(function Header({
     <Text
       as={Tag}
       className={className}
-      size={size ?? defaultStyles.size}
-      type={type ?? defaultStyles.type}
+      size={size ?? defaultStyles?.size}
+      type={type ?? defaultStyles?.type}
       {...props}
     >
       {children}
     </Text>
   );
 
-  if (level <= 2) {
+  if (!plain && level <= 2) {
     return (
       <VStack className="w-fit" gap={0.5}>
         {content}

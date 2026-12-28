@@ -4,7 +4,8 @@ name: 'pull_request(services/exp): CI Checks'
   pull_request:
     branches: [next]
     paths:
-      - packages/ssg/**
+      - packages/render/**
+      - packages/error/**
       - services/exp/**
       - packages/eslint-config/**
       - packages/i18n/**
@@ -22,6 +23,8 @@ name: 'pull_request(services/exp): CI Checks'
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - tsconfig.json
+      - tsconfig.tooling.json
+      - eslint.config.mjs
 
 concurrency:
   group: ci-exp-pr-${{ github.ref_name }}
@@ -41,4 +44,4 @@ jobs:
       - name: Validate production manifests
         run: kustomize build ci/k8s/clusters/production > /dev/null
       - name: Build and lint
-        run: docker buildx build --file ci/docker/exp/Dockerfile .
+        run: docker buildx build --build-arg UMAMI_EXP_WEBSITE_ID=00000000-0000-4000-8000-000000000001 --file ci/docker/exp/Dockerfile .

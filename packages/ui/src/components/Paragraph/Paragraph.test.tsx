@@ -3,7 +3,7 @@ import React from 'react';
 import { Paragraph } from './Paragraph';
 import { render, screen } from '../../lib/testing';
 
-describe('components/Paragraph', () => {
+describe('components/Paragraph/Paragraph', () => {
   it('renders as a p tag by default', () => {
     render(<Paragraph>Content</Paragraph>);
     expect(screen.getByText('Content').tagName).toBe('P');

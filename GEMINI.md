@@ -4,9 +4,9 @@ Guidance and operational constraints for AI coding agents working on `ermnvldmr.
 
 ## 1. System Overview & Tech Stack
 
-`ermnvldmr.com` is a pnpm monorepo hosting personal web services, dividing applications into `services/` and shared packages into `packages/`. The primary website (`services/www`) and static pages (`services/static`) are built with React 19 and Rsbuild (Rspack). Build-time Static Site Generation is performed via `@ermnvldmr/ssg`, a custom Rsbuild plugin that pre-renders React entry points to HTML with inlined critical CSS (via Critters). The documentation service (`services/docs`) runs on Hugo with the Hextra theme.
+`ermnvldmr.com` is a pnpm monorepo hosting personal web services, dividing applications into `services/` and shared packages into `packages/`. The primary website (`services/www`) and static pages (`services/static`) are built with React 19 and Rsbuild (Rspack). Build-time Static Site Generation is performed via `@ermnvldmr/render`, a shared CSR and SSG package whose Rsbuild plugin pre-renders React entry points to HTML with inlined critical CSS (via Critters). The documentation service (`services/docs`) runs on Hugo with the Hextra theme.
 
-Shared workspace packages provide the UI design system (`@ermnvldmr/ui`), application component kits (`@ermnvldmr/kits`), standard types library (`@ermnvldmr/stl`), localization utilities (`@ermnvldmr/i18n`), monorepo CLI tooling (`@ermnvldmr/cli`), static site generator (`@ermnvldmr/ssg`), and reusable presets for ESLint, Rsbuild, and Storybook. Design components utilize Tailwind CSS v4, Radix UI primitives, React-Aria, and CVA, validated using Vitest and Storybook 8.
+Shared workspace packages provide the UI design system (`@ermnvldmr/ui`), application component kits (`@ermnvldmr/kits`), standard types library (`@ermnvldmr/stl`), localization utilities (`@ermnvldmr/i18n`), monorepo CLI tooling (`@ermnvldmr/cli`), static site generator (`@ermnvldmr/render`), and reusable presets for ESLint, Rsbuild, and Storybook. Design components utilize Tailwind CSS v4, Radix UI primitives, React-Aria, and CVA, validated using Vitest and Storybook 8.
 
 | Technology | Version / Tool | Purpose |
 | :--- | :--- | :--- |
@@ -14,7 +14,7 @@ Shared workspace packages provide the UI design system (`@ermnvldmr/ui`), applic
 | **Runtime Engine** | Node.js (>=20) | Server and build runtime environment |
 | **UI Library** | React 19 (`react`, `react-dom`) | Declarative UI rendering |
 | **Bundler Engine** | Rsbuild / Rspack | Rust-powered bundling, hot module reloading, and build pipeline |
-| **Static Site Generator** | `@ermnvldmr/ssg` / Hugo (>=0.110.0) | Build-time React HTML pre-rendering & Hugo docs engine |
+| **Static Site Generator** | `@ermnvldmr/render` / Hugo (>=0.110.0) | Build-time React HTML pre-rendering & Hugo docs engine |
 | **UI Primitives & Icons** | React Aria, Radix UI, Lucide React | Accessible interactive primitives and icon system |
 | **Styling & Utilities** | Tailwind CSS v4, CVA, `@ermnvldmr/stl` | Utility styling, component variant management, class utilities |
 | **Internationalization** | `@ermnvldmr/i18n` | Multi-locale routing and localization strings (`en`, `ru`) |
@@ -35,7 +35,7 @@ ermnvldmr.com/
 │   ├── i18n/                # Localization engine, locale pathing, and translation keysets
 │   ├── kits/                # High-level domain & layout component kits (BentoGrid, InfoCard, PageHead, Page, etc.)
 │   ├── rsbuild-config/      # Shared Rsbuild and Rspack bundler configuration presets
-│   ├── ssg/                 # Build-time Static Site Generation plugin for Rsbuild React apps
+│   ├── render/              # CSR for static and SSG for www and exp
 │   ├── stl/                 # Standard Types Library for core utilities, type definitions, and react helpers
 │   ├── storybook-config/    # Shared Storybook workshop configurations
 │   └── ui/                  # Design system React component library, styles, and Storybook stories

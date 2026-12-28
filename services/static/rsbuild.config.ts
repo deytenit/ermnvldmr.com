@@ -1,8 +1,7 @@
 import { resolve } from 'node:path';
 
-import { defineCSRServiceConfig } from '@ermnvldmr/csr/dev';
+import { defineCSRServiceConfig, umamiAnalytics } from '@ermnvldmr/render/csr/dev';
 import { localDevServer } from '@ermnvldmr/rsbuild-config/dev';
-import { umamiAnalytics } from '@ermnvldmr/ssg/dev';
 import { THEME_INIT_SCRIPT, THEME_INIT_STYLES } from '@ermnvldmr/ui/dev';
 
 import { flags } from './.config/rsbuild/flags.config';
@@ -19,10 +18,12 @@ const analytics = umamiAnalytics({
   websiteId: 'de274e99-9e1e-41bb-981a-9a4fd21d39c5',
   domains: 'static.ermnvldmr.com',
   doNotTrack: true,
+  errors: true,
 });
 
 export default defineCSRServiceConfig({
   flags,
+  analytics: [analytics],
   platformEntry: resolve(import.meta.dirname, 'src/platform.ts'),
   server: localDevServer({ port: 3001 }),
   source: {
@@ -40,7 +41,6 @@ export default defineCSRServiceConfig({
     tags: [
       { tag: 'script', children: THEME_INIT_SCRIPT, head: true },
       { tag: 'style', children: THEME_INIT_STYLES, head: true },
-      ...analytics.getHtmlTags(process.env.NODE_ENV === 'production'),
     ],
   },
 });

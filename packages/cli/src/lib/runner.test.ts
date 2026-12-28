@@ -8,11 +8,11 @@ vi.mock('./runners/s3SyncRunner.js', () => ({
   runS3Sync: vi.fn(),
 }));
 
-describe('registerCommands', () => {
+describe('lib/runner', () => {
   it('registers commands into a Commander instance', async () => {
     const program = new Command();
     const actionSpy = vi.fn();
-    
+
     registerCommands(program, {
       commands: [
         {
@@ -20,10 +20,10 @@ describe('registerCommands', () => {
           name: 'test-cmd',
           description: 'A test command',
           action: actionSpy,
-        }
-      ]
+        },
+      ],
     });
-    
+
     // We simulate parsing args to run the action. The registered action is
     // async, so parseAsync + await ensures it runs before we assert.
     await program.parseAsync(['node', 'script', 'test-cmd']);
@@ -38,11 +38,11 @@ describe('registerCommands', () => {
       description: 'An S3 sync command',
       targetPrefix: 'my-site',
     };
-    
+
     registerCommands(program, {
-      commands: [cmd]
+      commands: [cmd],
     });
-    
+
     await program.parseAsync(['node', 'script', 'sync-cmd']);
     expect(runS3Sync).toHaveBeenCalledWith(cmd, expect.any(Object));
   });

@@ -2,3 +2,11 @@
 @source '../../../../packages/ui/src/components';
 @source '../../../../packages/ui/src/lib';
 @source '../../../../packages/kits/src';
+
+@theme inline {
+  --color-spectrum-start: var(--color-red-500);
+  --color-spectrum-warm: var(--color-yellow-500);
+  --color-spectrum-middle: var(--color-green-500);
+  --color-spectrum-cool: var(--color-blue-500);
+  --color-spectrum-end: var(--color-purple-500);
+}

@@ -79,54 +79,184 @@ const trackVariants = cva(
     },
     compoundVariants: [
       // primary
-      { variant: 'solid', color: 'primary', className: 'data-[selected=true]:bg-primary data-[selected=true]:border-primary' },
-      { variant: 'outline', color: 'primary', className: 'data-[selected=true]:bg-primary data-[selected=true]:border-primary' },
-      { variant: 'ghost', color: 'primary', className: 'data-[selected=true]:bg-primary/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'primary',
+        className: 'data-[selected=true]:bg-primary data-[selected=true]:border-primary',
+      },
+      {
+        variant: 'outline',
+        color: 'primary',
+        className: 'data-[selected=true]:bg-primary data-[selected=true]:border-primary',
+      },
+      {
+        variant: 'ghost',
+        color: 'primary',
+        className: 'data-[selected=true]:bg-primary/20 data-[selected=true]:border-transparent',
+      },
 
       // primary-negative
-      { variant: 'solid', color: 'primary-negative', className: 'data-[selected=true]:bg-primary-text data-[selected=true]:border-primary-text' },
-      { variant: 'outline', color: 'primary-negative', className: 'data-[selected=true]:bg-primary-text data-[selected=true]:border-primary-text' },
-      { variant: 'ghost', color: 'primary-negative', className: 'data-[selected=true]:bg-primary-text/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'primary-negative',
+        className: 'data-[selected=true]:bg-primary-text data-[selected=true]:border-primary-text',
+      },
+      {
+        variant: 'outline',
+        color: 'primary-negative',
+        className: 'data-[selected=true]:bg-primary-text data-[selected=true]:border-primary-text',
+      },
+      {
+        variant: 'ghost',
+        color: 'primary-negative',
+        className:
+          'data-[selected=true]:bg-primary-text/20 data-[selected=true]:border-transparent',
+      },
 
       // secondary
-      { variant: 'solid', color: 'secondary', className: 'data-[selected=true]:bg-secondary data-[selected=true]:border-secondary' },
-      { variant: 'outline', color: 'secondary', className: 'data-[selected=true]:bg-secondary data-[selected=true]:border-secondary' },
-      { variant: 'ghost', color: 'secondary', className: 'data-[selected=true]:bg-secondary/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'secondary',
+        className: 'data-[selected=true]:bg-secondary data-[selected=true]:border-secondary',
+      },
+      {
+        variant: 'outline',
+        color: 'secondary',
+        className: 'data-[selected=true]:bg-secondary data-[selected=true]:border-secondary',
+      },
+      {
+        variant: 'ghost',
+        color: 'secondary',
+        className: 'data-[selected=true]:bg-secondary/20 data-[selected=true]:border-transparent',
+      },
 
       // secondary-negative
-      { variant: 'solid', color: 'secondary-negative', className: 'data-[selected=true]:bg-secondary-text data-[selected=true]:border-secondary-text' },
-      { variant: 'outline', color: 'secondary-negative', className: 'data-[selected=true]:bg-secondary-text data-[selected=true]:border-secondary-text' },
-      { variant: 'ghost', color: 'secondary-negative', className: 'data-[selected=true]:bg-secondary-text/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'secondary-negative',
+        className:
+          'data-[selected=true]:bg-secondary-text data-[selected=true]:border-secondary-text',
+      },
+      {
+        variant: 'outline',
+        color: 'secondary-negative',
+        className:
+          'data-[selected=true]:bg-secondary-text data-[selected=true]:border-secondary-text',
+      },
+      {
+        variant: 'ghost',
+        color: 'secondary-negative',
+        className:
+          'data-[selected=true]:bg-secondary-text/20 data-[selected=true]:border-transparent',
+      },
 
       // tertiary
-      { variant: 'solid', color: 'tertiary', className: 'data-[selected=true]:bg-tertiary data-[selected=true]:border-tertiary' },
-      { variant: 'outline', color: 'tertiary', className: 'data-[selected=true]:bg-tertiary data-[selected=true]:border-tertiary' },
-      { variant: 'ghost', color: 'tertiary', className: 'data-[selected=true]:bg-tertiary/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'tertiary',
+        className: 'data-[selected=true]:bg-tertiary data-[selected=true]:border-tertiary',
+      },
+      {
+        variant: 'outline',
+        color: 'tertiary',
+        className: 'data-[selected=true]:bg-tertiary data-[selected=true]:border-tertiary',
+      },
+      {
+        variant: 'ghost',
+        color: 'tertiary',
+        className: 'data-[selected=true]:bg-tertiary/20 data-[selected=true]:border-transparent',
+      },
 
       // tertiary-negative
-      { variant: 'solid', color: 'tertiary-negative', className: 'data-[selected=true]:bg-tertiary-text data-[selected=true]:border-tertiary-text' },
-      { variant: 'outline', color: 'tertiary-negative', className: 'data-[selected=true]:bg-tertiary-text data-[selected=true]:border-tertiary-text' },
-      { variant: 'ghost', color: 'tertiary-negative', className: 'data-[selected=true]:bg-tertiary-text/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'tertiary-negative',
+        className:
+          'data-[selected=true]:bg-tertiary-text data-[selected=true]:border-tertiary-text',
+      },
+      {
+        variant: 'outline',
+        color: 'tertiary-negative',
+        className:
+          'data-[selected=true]:bg-tertiary-text data-[selected=true]:border-tertiary-text',
+      },
+      {
+        variant: 'ghost',
+        color: 'tertiary-negative',
+        className:
+          'data-[selected=true]:bg-tertiary-text/20 data-[selected=true]:border-transparent',
+      },
 
       // error
-      { variant: 'solid', color: 'error', className: 'data-[selected=true]:bg-error data-[selected=true]:border-error' },
-      { variant: 'outline', color: 'error', className: 'data-[selected=true]:bg-error data-[selected=true]:border-error' },
-      { variant: 'ghost', color: 'error', className: 'data-[selected=true]:bg-error/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'error',
+        className: 'data-[selected=true]:bg-error data-[selected=true]:border-error',
+      },
+      {
+        variant: 'outline',
+        color: 'error',
+        className: 'data-[selected=true]:bg-error data-[selected=true]:border-error',
+      },
+      {
+        variant: 'ghost',
+        color: 'error',
+        className: 'data-[selected=true]:bg-error/20 data-[selected=true]:border-transparent',
+      },
 
       // error-negative
-      { variant: 'solid', color: 'error-negative', className: 'data-[selected=true]:bg-error-text data-[selected=true]:border-error-text' },
-      { variant: 'outline', color: 'error-negative', className: 'data-[selected=true]:bg-error-text data-[selected=true]:border-error-text' },
-      { variant: 'ghost', color: 'error-negative', className: 'data-[selected=true]:bg-error-text/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'error-negative',
+        className: 'data-[selected=true]:bg-error-text data-[selected=true]:border-error-text',
+      },
+      {
+        variant: 'outline',
+        color: 'error-negative',
+        className: 'data-[selected=true]:bg-error-text data-[selected=true]:border-error-text',
+      },
+      {
+        variant: 'ghost',
+        color: 'error-negative',
+        className: 'data-[selected=true]:bg-error-text/20 data-[selected=true]:border-transparent',
+      },
 
       // neutral
-      { variant: 'solid', color: 'neutral', className: 'data-[selected=true]:bg-muted data-[selected=true]:border-muted' },
-      { variant: 'outline', color: 'neutral', className: 'data-[selected=true]:bg-muted data-[selected=true]:border-muted' },
-      { variant: 'ghost', color: 'neutral', className: 'data-[selected=true]:bg-muted/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'neutral',
+        className: 'data-[selected=true]:bg-muted data-[selected=true]:border-muted',
+      },
+      {
+        variant: 'outline',
+        color: 'neutral',
+        className: 'data-[selected=true]:bg-muted data-[selected=true]:border-muted',
+      },
+      {
+        variant: 'ghost',
+        color: 'neutral',
+        className: 'data-[selected=true]:bg-muted/20 data-[selected=true]:border-transparent',
+      },
 
       // neutral-negative
-      { variant: 'solid', color: 'neutral-negative', className: 'data-[selected=true]:bg-[var(--rb-text)] data-[selected=true]:border-[var(--rb-text)]' },
-      { variant: 'outline', color: 'neutral-negative', className: 'data-[selected=true]:bg-[var(--rb-text)] data-[selected=true]:border-[var(--rb-text)]' },
-      { variant: 'ghost', color: 'neutral-negative', className: 'data-[selected=true]:bg-[var(--rb-text)]/20 data-[selected=true]:border-transparent' },
+      {
+        variant: 'solid',
+        color: 'neutral-negative',
+        className:
+          'data-[selected=true]:bg-[var(--rb-text)] data-[selected=true]:border-[var(--rb-text)]',
+      },
+      {
+        variant: 'outline',
+        color: 'neutral-negative',
+        className:
+          'data-[selected=true]:bg-[var(--rb-text)] data-[selected=true]:border-[var(--rb-text)]',
+      },
+      {
+        variant: 'ghost',
+        color: 'neutral-negative',
+        className:
+          'data-[selected=true]:bg-[var(--rb-text)]/20 data-[selected=true]:border-transparent',
+      },
     ],
     defaultVariants: {
       variant: 'solid',
@@ -181,19 +311,47 @@ const thumbVariants = cva(
       { variant: 'ghost', color: 'primary', className: 'data-[selected=true]:bg-primary' },
 
       // primary-negative
-      { variant: 'solid', color: 'primary-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'outline', color: 'primary-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'ghost', color: 'primary-negative', className: 'data-[selected=true]:bg-[var(--rb-text)]' },
+      {
+        variant: 'solid',
+        color: 'primary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'outline',
+        color: 'primary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'ghost',
+        color: 'primary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-text)]',
+      },
 
       // secondary
       { variant: 'solid', color: 'secondary', className: 'data-[selected=true]:bg-secondary-text' },
-      { variant: 'outline', color: 'secondary', className: 'data-[selected=true]:bg-secondary-text' },
+      {
+        variant: 'outline',
+        color: 'secondary',
+        className: 'data-[selected=true]:bg-secondary-text',
+      },
       { variant: 'ghost', color: 'secondary', className: 'data-[selected=true]:bg-secondary' },
 
       // secondary-negative
-      { variant: 'solid', color: 'secondary-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'outline', color: 'secondary-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'ghost', color: 'secondary-negative', className: 'data-[selected=true]:bg-[var(--rb-text)]' },
+      {
+        variant: 'solid',
+        color: 'secondary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'outline',
+        color: 'secondary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'ghost',
+        color: 'secondary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-text)]',
+      },
 
       // tertiary
       { variant: 'solid', color: 'tertiary', className: 'data-[selected=true]:bg-tertiary-text' },
@@ -201,9 +359,21 @@ const thumbVariants = cva(
       { variant: 'ghost', color: 'tertiary', className: 'data-[selected=true]:bg-tertiary' },
 
       // tertiary-negative
-      { variant: 'solid', color: 'tertiary-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'outline', color: 'tertiary-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'ghost', color: 'tertiary-negative', className: 'data-[selected=true]:bg-[var(--rb-text)]' },
+      {
+        variant: 'solid',
+        color: 'tertiary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'outline',
+        color: 'tertiary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'ghost',
+        color: 'tertiary-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-text)]',
+      },
 
       // error
       { variant: 'solid', color: 'error', className: 'data-[selected=true]:bg-error-text' },
@@ -211,19 +381,47 @@ const thumbVariants = cva(
       { variant: 'ghost', color: 'error', className: 'data-[selected=true]:bg-error' },
 
       // error-negative
-      { variant: 'solid', color: 'error-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'outline', color: 'error-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'ghost', color: 'error-negative', className: 'data-[selected=true]:bg-[var(--rb-text)]' },
+      {
+        variant: 'solid',
+        color: 'error-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'outline',
+        color: 'error-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'ghost',
+        color: 'error-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-text)]',
+      },
 
       // neutral
       { variant: 'solid', color: 'neutral', className: 'data-[selected=true]:bg-[var(--rb-text)]' },
-      { variant: 'outline', color: 'neutral', className: 'data-[selected=true]:bg-[var(--rb-text)]' },
+      {
+        variant: 'outline',
+        color: 'neutral',
+        className: 'data-[selected=true]:bg-[var(--rb-text)]',
+      },
       { variant: 'ghost', color: 'neutral', className: 'data-[selected=true]:bg-muted' },
 
       // neutral-negative
-      { variant: 'solid', color: 'neutral-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'outline', color: 'neutral-negative', className: 'data-[selected=true]:bg-[var(--rb-base)]' },
-      { variant: 'ghost', color: 'neutral-negative', className: 'data-[selected=true]:bg-[var(--rb-text)]' },
+      {
+        variant: 'solid',
+        color: 'neutral-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'outline',
+        color: 'neutral-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-base)]',
+      },
+      {
+        variant: 'ghost',
+        color: 'neutral-negative',
+        className: 'data-[selected=true]:bg-[var(--rb-text)]',
+      },
     ],
     defaultVariants: {
       variant: 'solid',
@@ -274,10 +472,7 @@ export function Switch(props: SwitchProps): React.JSX.Element {
         )}
         data-selected={state.isSelected}
       >
-        <div
-          className={thumbVariants({ variant, size, color })}
-          data-selected={state.isSelected}
-        />
+        <div className={thumbVariants({ variant, size, color })} data-selected={state.isSelected} />
       </div>
       {children && (
         <Text

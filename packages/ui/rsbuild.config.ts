@@ -26,7 +26,11 @@ export default definePackageConfig({
   },
   tools: {
     rspack: {
+      // Each public entry must load without an HTML page adding shared initial chunks.
+      optimization: { splitChunks: { chunks: 'async' } },
       output: {
+        chunkFormat: 'module',
+        chunkLoading: 'import',
         library: {
           type: 'module',
         },
@@ -37,6 +41,8 @@ export default definePackageConfig({
       externals: [
         'react',
         'react-dom',
+        'react-dom/client',
+        'react-dom/test-utils',
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         'tailwindcss',

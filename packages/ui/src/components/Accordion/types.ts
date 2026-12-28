@@ -2,7 +2,6 @@ import type { HeaderProps } from '../Header/Header';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 import type { ReactNode } from 'react';
 
-
 /**
  * Type of accordion behavior.
  * - 'single': Only one item can be open at a time.
@@ -69,7 +68,9 @@ export interface AccordionItemProps extends ClassNameProps {
 /**
  * Props for the AccordionTrigger component.
  */
-export interface AccordionTriggerProps extends ClassNameProps, Omit<HeaderProps, 'children' | 'level'> {
+export interface AccordionTriggerProps
+  extends ClassNameProps,
+    Omit<HeaderProps, 'children' | 'level'> {
   /** Content of the trigger (usually text) */
   children: ReactNode;
   /**

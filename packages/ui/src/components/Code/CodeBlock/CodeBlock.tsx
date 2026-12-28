@@ -97,33 +97,32 @@ export const CodeBlock = memo(function CodeBlock({
   const preRef = useRef<HTMLPreElement>(null);
 
   const handleCopy = useCallback(async () => {
-    try {
-      let textToCopy = copyValue;
-      if (!textToCopy && preRef.current) {
-        textToCopy = preRef.current.innerText;
-        if (!textToCopy) {
-          textToCopy = preRef.current.textContent ?? undefined;
-        }
+    let textToCopy = copyValue;
+    if (!textToCopy && preRef.current) {
+      textToCopy = preRef.current.innerText;
+      if (!textToCopy) {
+        textToCopy = preRef.current.textContent ?? undefined;
       }
+    }
 
-      if (textToCopy) {
-        await navigator.clipboard.writeText(textToCopy);
-        setIsCopied(true);
-      }
-    } catch (err) {
-      console.error('Failed to copy code:', err);
+    if (textToCopy) {
+      await navigator.clipboard.writeText(textToCopy);
+      setIsCopied(true);
     }
   }, [copyValue]);
 
   const onCopyPress = useCallback(() => {
-    void handleCopy();
+    handleCopy().catch((error: unknown) => {
+      console.error('Failed to copy code:', error);
+    });
   }, [handleCopy]);
 
   useEffect(() => {
-    if (isCopied) {
-      const timer = setTimeout(() => setIsCopied(false), 2000);
-      return () => clearTimeout(timer);
+    if (!isCopied) {
+      return undefined;
     }
+    const timer = setTimeout(() => setIsCopied(false), 2000);
+    return () => clearTimeout(timer);
   }, [isCopied]);
 
   const contextValue = useMemo<CodeContextValue>(

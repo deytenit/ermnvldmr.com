@@ -31,9 +31,7 @@ export const Default: Story = {
     <Accordion {...args}>
       <Accordion.Item value="item-1">
         <Accordion.Trigger level={2}>Is it accessible?</Accordion.Trigger>
-        <Accordion.Content>
-          Yes. It adheres to the WAI-ARIA design pattern.
-        </Accordion.Content>
+        <Accordion.Content>Yes. It adheres to the WAI-ARIA design pattern.</Accordion.Content>
       </Accordion.Item>
       <Accordion.Item value="item-2">
         <Accordion.Trigger level={2}>Is it styled?</Accordion.Trigger>
@@ -59,9 +57,7 @@ export const Multiple: Story = {
     <Accordion {...args}>
       <Accordion.Item value="item-1">
         <Accordion.Trigger level={3}>Section One</Accordion.Trigger>
-        <Accordion.Content>
-          This section can be open alongside others.
-        </Accordion.Content>
+        <Accordion.Content>This section can be open alongside others.</Accordion.Content>
       </Accordion.Item>
       <Accordion.Item value="item-2">
         <Accordion.Trigger level={3}>Section Two</Accordion.Trigger>

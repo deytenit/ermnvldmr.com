@@ -9,7 +9,7 @@ import type { CliConfig } from './types.js';
 
 /**
  * Registers commands from the configuration into a Commander program.
- * 
+ *
  * @param program - The Commander program instance.
  * @param config - The CLI configuration containing the commands to register.
  * @example
@@ -22,7 +22,7 @@ import type { CliConfig } from './types.js';
 export function registerCommands(program: Command, config: CliConfig): void {
   for (const cmd of config.commands) {
     const command = program.command(cmd.name).description(cmd.description);
-    
+
     if (cmd.options) {
       for (const opt of cmd.options) {
         command.option(opt.flags, opt.description, opt.defaultValue);
@@ -36,7 +36,12 @@ export function registerCommands(program: Command, config: CliConfig): void {
             await execaCommand(cmd.script, { stdio: 'inherit', shell: true });
           } catch (err: unknown) {
             const isErrorWithExitCode = (e: unknown): e is { exitCode: number } => {
-              return typeof e === 'object' && e !== null && 'exitCode' in e && typeof Reflect.get(e, 'exitCode') === 'number';
+              return (
+                typeof e === 'object' &&
+                e !== null &&
+                'exitCode' in e &&
+                typeof Reflect.get(e, 'exitCode') === 'number'
+              );
             };
             process.exit(isErrorWithExitCode(err) ? err.exitCode : 1);
           }
@@ -77,7 +82,7 @@ export function registerCommands(program: Command, config: CliConfig): void {
 
 /**
  * Main entry point function that loads the CLI configuration and executes the runner.
- * 
+ *
  * @param cwd - Current working directory (defaults to process.cwd()).
  * @param argv - Process arguments (defaults to process.argv).
  * @example
@@ -85,9 +90,12 @@ export function registerCommands(program: Command, config: CliConfig): void {
  * await runCli();
  * ```
  */
-export async function runCli(cwd: string = process.cwd(), argv: string[] = process.argv): Promise<void> {
+export async function runCli(
+  cwd: string = process.cwd(),
+  argv: string[] = process.argv
+): Promise<void> {
   const configPath = path.join(cwd, '.config/cli.ts');
-  
+
   if (!fs.existsSync(configPath)) {
     console.error(`Error: No .config/cli.ts found in ${cwd}`);
     process.exit(1);
@@ -95,7 +103,7 @@ export async function runCli(cwd: string = process.cwd(), argv: string[] = proce
 
   const jiti = createJiti(import.meta.url);
   const rawModule = await jiti.import(configPath);
-  
+
   const isCliConfigModule = (mod: unknown): mod is { default: CliConfig } => {
     return typeof mod === 'object' && mod !== null && 'default' in mod;
   };
@@ -108,12 +116,9 @@ export async function runCli(cwd: string = process.cwd(), argv: string[] = proce
   const config = rawModule.default;
 
   const program = new Command();
-  program
-    .name('ermnvldmr-cli')
-    .description('Extensible CLI runner')
-    .version('1.0.0');
+  program.name('ermnvldmr-cli').description('Extensible CLI runner').version('1.0.0');
 
   registerCommands(program, config);
-  
+
   program.parse(argv);
 }

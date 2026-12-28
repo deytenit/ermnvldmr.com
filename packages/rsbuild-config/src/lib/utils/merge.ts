@@ -1,35 +1,55 @@
-/**
- * Minimal deep merge utility for Rsbuild configurations.
- * Concatenates arrays and recursively merges objects.
- *
- * @param source - The source object
- * @param target - The target object to merge into source
- * @returns The merged object
- */
-export function mergeConfig<T>(source: any, target: any): T {
-  if (target === undefined) return source;
-  if (source === undefined) return target;
+import type { RsbuildConfig } from '@rsbuild/core';
 
-  if (Array.isArray(source) && Array.isArray(target)) {
-    return [...source, ...target] as any;
+const isArray = (value: unknown): value is unknown[] => Array.isArray(value);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * Concatenates lists and merges nested settings, retaining defaults for omitted values.
+ *
+ * @example
+ * mergeValue([1], [2]) // [1, 2]
+ */
+function mergeValue(source: unknown, target: unknown): unknown {
+  if (target === undefined) {
+    return source;
+  }
+  if (source === undefined) {
+    return target;
   }
 
-  if (
-    source !== null &&
-    typeof source === 'object' &&
-    !Array.isArray(source) &&
-    target !== null &&
-    typeof target === 'object' &&
-    !Array.isArray(target)
-  ) {
-    const result = { ...source };
-    for (const key in target) {
-      if (Object.prototype.hasOwnProperty.call(target, key)) {
-        result[key] = mergeConfig(source[key], target[key]);
-      }
-    }
-    return result as any;
+  if (isArray(source) && isArray(target)) {
+    return [...source, ...target];
+  }
+  if (isRecord(source) && isRecord(target)) {
+    const overrides = Object.entries(target).map(
+      ([key, value]) =>
+        [
+          key,
+          Object.prototype.hasOwnProperty.call(source, key)
+            ? mergeValue(source[key], value)
+            : value,
+        ] as const
+    );
+    return { ...source, ...Object.fromEntries(overrides) };
   }
 
   return target;
+}
+
+/**
+ * Combines Rsbuild defaults with service-specific overrides without mutating either.
+ *
+ * @example
+ * const config = mergeConfig(defaults, { output: { target: 'web' } });
+ */
+export function mergeConfig<T extends RsbuildConfig>(
+  source: RsbuildConfig,
+  target: T
+): RsbuildConfig {
+  const merged = mergeValue(source, target);
+  if (!isRecord(merged)) {
+    throw new TypeError('Expected an Rsbuild configuration object');
+  }
+  return merged;
 }

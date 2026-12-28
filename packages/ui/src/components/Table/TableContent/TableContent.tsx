@@ -119,8 +119,11 @@ export const TableContent = genericMemo(
   ) {
     // Determine default alignment based on variant if not explicitly provided
     let defaultAlign: NonNullable<TableContentProps['align']> = 'start';
-    if (variant === 'numeric') defaultAlign = 'end';
-    else if (variant === 'icon' || variant === 'checkbox') defaultAlign = 'center';
+    if (variant === 'numeric') {
+      defaultAlign = 'end';
+    } else if (variant === 'icon' || variant === 'checkbox') {
+      defaultAlign = 'center';
+    }
 
     const finalAlign = align ?? defaultAlign;
 

@@ -3,7 +3,7 @@ import React from 'react';
 import { Stack } from './Stack';
 import { render, screen } from '../../lib/testing';
 
-describe('components/Stack', () => {
+describe('components/Stack/Stack', () => {
   it('renders children correctly', () => {
     render(
       <Stack>

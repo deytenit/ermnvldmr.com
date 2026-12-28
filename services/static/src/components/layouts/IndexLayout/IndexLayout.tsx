@@ -1,5 +1,5 @@
 import { PageRoot, ThemeSwitch } from '@ermnvldmr/kits';
-import { trackEvent } from '@ermnvldmr/ssg';
+import { trackEvent } from '@ermnvldmr/render';
 import { Container, HStack, Icon, LogProvider, Separator, Text, VStack } from '@ermnvldmr/ui';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import React from 'react';

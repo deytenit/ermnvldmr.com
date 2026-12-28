@@ -1,7 +1,6 @@
 import { Link } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 import type { LinkProps } from '@ermnvldmr/ui';
 
 /**

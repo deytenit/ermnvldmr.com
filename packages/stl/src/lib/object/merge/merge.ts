@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unnecessary-type-assertion */
 /**
  * Options for the merge utility.
  */
@@ -10,6 +9,10 @@ export interface MergeOptions {
    */
   force?: boolean;
 }
+
+const isArray = (value: unknown): value is unknown[] => Array.isArray(value);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /**
  * Deeply merges two values (objects, arrays, or primitives).
@@ -33,44 +36,29 @@ export interface MergeOptions {
  * merge({ a: { b: 1 } }, { a: { c: 2 } }) // { a: { b: 1, c: 2 } }
  * ```
  */
-export function merge<T = any>(source: any, target: any, options: MergeOptions = {}): T {
-  const { force = false } = options;
-
-  // If target is undefined, source wins
+export function merge(source: unknown, target: unknown, options: MergeOptions = {}): unknown {
   if (target === undefined) {
     return source;
   }
-  // If source is undefined, target wins
   if (source === undefined) {
     return target;
   }
 
-  const sourceIsArray = Array.isArray(source);
-  const targetIsArray = Array.isArray(target);
-
-  // If both are arrays, concatenate
-  if (sourceIsArray && targetIsArray) {
-    return [...source, ...target] as any;
+  if (isArray(source) && isArray(target)) {
+    return [...source, ...target];
+  }
+  if (isRecord(source) && isRecord(target)) {
+    const overrides = Object.entries(target).map(
+      ([key, value]) =>
+        [
+          key,
+          Object.prototype.hasOwnProperty.call(source, key)
+            ? merge(source[key], value, options)
+            : value,
+        ] as const
+    );
+    return { ...source, ...Object.fromEntries(overrides) };
   }
 
-  const sourceIsObject = source !== null && typeof source === 'object' && !sourceIsArray;
-  const targetIsObject = target !== null && typeof target === 'object' && !targetIsArray;
-
-  // If both are objects, deep merge
-  if (sourceIsObject && targetIsObject) {
-    const result = { ...source };
-    for (const key in target) {
-      if (Object.prototype.hasOwnProperty.call(target, key)) {
-        if (key in source) {
-          result[key] = merge(source[key], target[key], options);
-        } else {
-          result[key] = target[key];
-        }
-      }
-    }
-    return result as any;
-  }
-
-  // If we encounter primitive values or mixed types, override only if force is true
-  return force ? target : source;
+  return options.force ? target : source;
 }

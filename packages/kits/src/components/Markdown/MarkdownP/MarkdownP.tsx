@@ -1,7 +1,6 @@
 import { Paragraph } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 import type { ParagraphProps } from '@ermnvldmr/ui';
 
 /**

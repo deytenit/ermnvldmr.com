@@ -255,7 +255,7 @@ jobs:
     - name: Build UI Storybook
       run: pnpm --filter @ermnvldmr/ui build-storybook
     - name: Test Storybook
-      run: pnpm --filter @ermnvldmr/ui test:storybook:ci
+      run: flock -w 600 /var/lib/gitea-runner/.playwright.lock pnpm --filter @ermnvldmr/ui test:storybook:ci
   build-ui:
     name: Build - UI
     needs: build-configs

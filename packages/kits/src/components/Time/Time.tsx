@@ -32,7 +32,9 @@ export const Time = genericMemo(
     const isoString = useMemo(() => dateTime ?? dateObj.toISOString(), [dateTime, dateObj]);
 
     const formattedDate = useMemo(() => {
-      if (children) return children;
+      if (children) {
+        return children;
+      }
 
       const hasStyle =
         formatOptions && ('dateStyle' in formatOptions || 'timeStyle' in formatOptions);

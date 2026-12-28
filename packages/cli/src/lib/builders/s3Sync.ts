@@ -14,9 +14,7 @@ import type { S3SyncCommandConfig } from '../types.js';
  * });
  * ```
  */
-export function s3SyncCommand(
-  config: Omit<S3SyncCommandConfig, 'type'>
-): S3SyncCommandConfig {
+export function s3SyncCommand(config: Omit<S3SyncCommandConfig, 'type'>): S3SyncCommandConfig {
   return {
     ...config,
     type: 's3-sync',

@@ -3,8 +3,8 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { useResizeObserver } from './useResizeObserver';
 
-describe('useResizeObserver', () => {
-  let observerCallback: ResizeObserverCallback;
+describe('lib/react/useResizeObserver/useResizeObserver', () => {
+  let observerCallback: (entries: ResizeObserverEntry[]) => void;
   const observeMock = vi.fn();
   const unobserveMock = vi.fn();
   const disconnectMock = vi.fn();
@@ -12,7 +12,7 @@ describe('useResizeObserver', () => {
   beforeEach(() => {
     class MockResizeObserver {
       constructor(callback: ResizeObserverCallback) {
-        observerCallback = callback;
+        observerCallback = (entries) => callback(entries, this);
       }
       observe = observeMock;
       unobserve = unobserveMock;
@@ -48,13 +48,16 @@ describe('useResizeObserver', () => {
 
     const entries = [
       {
-        contentRect: { width: 100, height: 200 },
+        contentRect: new DOMRect(0, 0, 100, 200),
+        borderBoxSize: [],
+        contentBoxSize: [],
+        devicePixelContentBoxSize: [],
         target: element,
       },
-    ] as unknown as ResizeObserverEntry[];
+    ];
 
     act(() => {
-      observerCallback(entries, {} as ResizeObserver);
+      observerCallback(entries);
     });
 
     expect(result.current).toEqual({ width: 100, height: 200 });

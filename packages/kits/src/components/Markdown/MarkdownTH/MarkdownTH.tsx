@@ -1,7 +1,6 @@
 import { Table } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 /**
  * A Markdown table header cell (th) component.
  */

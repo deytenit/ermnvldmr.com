@@ -164,10 +164,7 @@ const stackVariants = cva('flex', {
  * </Stack>
  * ```
  */
-const StackComponent = forwardRef<HTMLElement, StackProps>(function Stack(
-  props,
-  ref
-) {
+const StackComponent = forwardRef<HTMLElement, StackProps>(function Stack(props, ref) {
   const {
     children,
     direction = 'row',
@@ -187,10 +184,7 @@ const StackComponent = forwardRef<HTMLElement, StackProps>(function Stack(
     <Component
       {...dataAttributes}
       ref={castRef<HTMLElement>(ref)}
-      className={cn(
-        stackVariants({ direction, justify, align, wrap, gap, scrollable }),
-        className
-      )}
+      className={cn(stackVariants({ direction, justify, align, wrap, gap, scrollable }), className)}
       data-testid={testId}
     >
       {children}

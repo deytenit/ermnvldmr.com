@@ -9,6 +9,8 @@ export function previewDefinitions(
   flags: Readonly<Record<string, boolean>> = {}
 ): Record<string, boolean> {
   const target = process.env.PLATFORM ?? 'desktop';
-  if (target !== 'mobile' && target !== 'desktop') throw new TypeError('Invalid preview platform');
+  if (target !== 'mobile' && target !== 'desktop') {
+    throw new TypeError('Invalid preview platform');
+  }
   return buildDefinitions(flags, target);
 }

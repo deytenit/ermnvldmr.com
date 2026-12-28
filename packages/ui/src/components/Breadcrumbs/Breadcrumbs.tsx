@@ -164,9 +164,7 @@ const BreadcrumbsSeparator = memo(function BreadcrumbsSeparator({
       className={cn('text-[var(--rb-muted-text)]', className)}
       data-testid={testId}
     >
-      <Text color="muted">
-        {content[variant]}
-      </Text>
+      <Text color="muted">{content[variant]}</Text>
     </li>
   );
 });

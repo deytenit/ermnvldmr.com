@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { bashCommand } from './bash.js';
 
-describe('bashCommand builder', () => {
+describe('lib/builders/bash', () => {
   it('should return a properly formatted bash command config', () => {
     const config = bashCommand({
       name: 'hello',

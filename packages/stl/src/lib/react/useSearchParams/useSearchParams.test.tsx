@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useSearchParams } from './useSearchParams';
 
-describe('useSearchParams', () => {
+describe('lib/react/useSearchParams/useSearchParams', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
   });
@@ -55,9 +55,7 @@ describe('useSearchParams', () => {
     window.history.replaceState(null, '', '/?href=https://example.com&extra=1');
     const callback = vi.fn();
 
-    renderHook(() =>
-      useSearchParams(['href', 'text'] as const, callback, { strictMatch: false })
-    );
+    renderHook(() => useSearchParams(['href', 'text'] as const, callback, { strictMatch: false }));
 
     expect(callback).toHaveBeenCalledTimes(1);
     expect(callback).toHaveBeenCalledWith({

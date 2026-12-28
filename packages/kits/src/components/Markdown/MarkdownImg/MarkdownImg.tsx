@@ -1,7 +1,6 @@
 import { Image } from '@ermnvldmr/ui';
 import React, { memo } from 'react';
 
-
 import type { ImageProps } from '@ermnvldmr/ui';
 
 /**

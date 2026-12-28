@@ -1,6 +1,6 @@
 import { LOCALE, localePath } from '@ermnvldmr/i18n';
 import { BentoGrid, InfoCard, Time } from '@ermnvldmr/kits';
-import { createPage } from '@ermnvldmr/ssg';
+import { createPage } from '@ermnvldmr/render/ssg';
 import { Breadcrumbs, HStack, Separator, Text, VStack } from '@ermnvldmr/ui';
 import React from 'react';
 

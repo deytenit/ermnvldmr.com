@@ -1,6 +1,6 @@
 import { PageRoot } from '@ermnvldmr/kits';
-import { trackEvent } from '@ermnvldmr/ssg';
-import { LogProvider } from '@ermnvldmr/ui';
+import { trackEvent } from '@ermnvldmr/render';
+import { LogProvider, VStack } from '@ermnvldmr/ui';
 import React from 'react';
 
 /**
@@ -31,7 +31,9 @@ export function IndexLayout({ children, footer }: IndexLayoutProps): React.JSX.E
   return (
     <LogProvider logger={trackEvent}>
       <PageRoot>
-        <div className="min-h-[calc(100vh-4px)] flex flex-col pb-24 max-sm:pb-12">{children}</div>
+        <VStack align="stretch" className="min-h-[calc(100vh-4px)] pb-24 max-sm:pb-12" gap={0}>
+          {children}
+        </VStack>
         {footer}
       </PageRoot>
     </LogProvider>

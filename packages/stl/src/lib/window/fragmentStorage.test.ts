@@ -1,16 +1,24 @@
 import { waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { createFragmentStorage } from './fragmentStorage';
 import { StorageCapacityError } from '../storage';
 
 const fallback = { count: 0 };
 
+const decode = (value: unknown) => {
+  if (value && typeof value === 'object' && 'count' in value && typeof value.count === 'number') {
+    return { count: value.count };
+  }
+  return undefined;
+};
+const decodeString = (value: unknown) => (typeof value === 'string' ? value : undefined);
+
 function createManager() {
-  return createFragmentStorage('counter', fallback);
+  return createFragmentStorage('counter', fallback, { decode });
 }
 
-describe('fragment storage', () => {
+describe('lib/window/fragmentStorage', () => {
   beforeEach(() => {
     window.history.replaceState({ existing: true }, '', '/doc?keep=%20#section');
   });
@@ -18,6 +26,13 @@ describe('fragment storage', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it('round trips the documented string filter without a decoder', () => {
+    const manager = createFragmentStorage('filter', '');
+    expectTypeOf(manager.get()).toEqualTypeOf<string>();
+    expect(manager.set('sample')).toBe(true);
+    expect(createFragmentStorage('filter', '').get()).toBe('sample');
   });
 
   it('replaces the namespace and preserves the query, anchor, and history state', () => {
@@ -38,7 +53,10 @@ describe('fragment storage', () => {
 
   it('omits only configured query keys from share URLs and browser writes', () => {
     window.history.replaceState(null, '', '/doc?old=one&keep=yes&old=two#section');
-    const manager = createFragmentStorage('counter', fallback, { omitSearchParams: ['old'] });
+    const manager = createFragmentStorage('counter', fallback, {
+      decode,
+      omitSearchParams: ['old'],
+    });
 
     const shareUrl = manager.buildUrl({ count: 4 });
     expect(shareUrl).toBe(
@@ -53,6 +71,15 @@ describe('fragment storage', () => {
     window.history.replaceState(null, '', '#counter?%7B');
     expect(manager.get()).toBe(fallback);
     window.history.replaceState(null, '', '#counter?~_w');
+    expect(manager.get()).toBe(fallback);
+  });
+
+  it('rejects JSON with an invalid counter shape in both encodings', () => {
+    const manager = createManager();
+    const json = JSON.stringify({ count: 'invalid' });
+    window.history.replaceState(null, '', '#counter?' + encodeURIComponent(json));
+    expect(manager.get()).toBe(fallback);
+    window.history.replaceState(null, '', '#counter?~' + btoa(json));
     expect(manager.get()).toBe(fallback);
   });
 
@@ -82,7 +109,7 @@ describe('fragment storage', () => {
 
   it('limits the encoded fragment size before writing or copying it', () => {
     window.history.replaceState(null, '', '/doc?keep=%20');
-    const manager = createFragmentStorage('settings0', '');
+    const manager = createFragmentStorage('settings0', '', { decode: decodeString });
     const prefix = '#settings0?~';
     const atLimit = 'a'.repeat(((8 * 1024 - prefix.length) * 3) / 4 - 2);
     expect(manager.set(atLimit)).toBe(true);
@@ -106,8 +133,8 @@ describe('fragment storage', () => {
   });
 
   it('counts the preserved fragment when another namespace writes', () => {
-    const first = createFragmentStorage('first', '');
-    const second = createFragmentStorage('second', '');
+    const first = createFragmentStorage('first', '', { decode: decodeString });
+    const second = createFragmentStorage('second', '', { decode: decodeString });
     const value = 'a'.repeat(4400);
     expect(first.set(value)).toBe(true);
     const savedUrl = window.location.href;

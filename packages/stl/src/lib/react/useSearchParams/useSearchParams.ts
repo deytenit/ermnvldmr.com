@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * Options for {@link useSearchParams}.
@@ -179,10 +179,11 @@ export function useSearchParams<T extends string>(
   const paramSignature = watchedKeys.join('\0');
 
   const callbackRef = useRef(callback);
-  callbackRef.current = callback;
-
   const watchedKeysRef = useRef(watchedKeys);
-  watchedKeysRef.current = watchedKeys;
+  useLayoutEffect(() => {
+    callbackRef.current = callback;
+    watchedKeysRef.current = watchedKeys;
+  }, [callback, watchedKeys]);
 
   useEffect(() => {
     const processSearchParams = (): void => {

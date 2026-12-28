@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { InfoCard } from './InfoCard';
 
-describe('InfoCard', () => {
+describe('components/InfoCard/InfoCard', () => {
   it('renders header, body, and footer content', () => {
     render(
       <InfoCard data-testid="info-card">
@@ -69,6 +69,7 @@ describe('InfoCard', () => {
     render(
       <InfoCard>
         <InfoCard.List
+          defaultValue={['sec1']}
           sections={[
             {
               value: 'sec1',
@@ -77,7 +78,6 @@ describe('InfoCard', () => {
                 { key: 'obj-item-key', node: 'Object Item Content' },
                 { node: 'Object Item Without Key' },
                 <span key="jsx-key">JSX Item Content</span>,
-                <span>JSX Element Without Key</span>,
               ],
             },
           ]}
@@ -85,7 +85,9 @@ describe('InfoCard', () => {
       </InfoCard>
     );
 
-    expect(screen.getByText('Section 1')).toBeInTheDocument();
+    expect(screen.getByText('Object Item Content')).toBeInTheDocument();
+    expect(screen.getByText('Object Item Without Key')).toBeInTheDocument();
+    expect(screen.getByText('JSX Item Content')).toBeInTheDocument();
   });
 
   it('forwards ref to underlying DOM element', () => {
@@ -96,4 +98,3 @@ describe('InfoCard', () => {
     expect(ref.current?.textContent).toBe('Card Content');
   });
 });
-

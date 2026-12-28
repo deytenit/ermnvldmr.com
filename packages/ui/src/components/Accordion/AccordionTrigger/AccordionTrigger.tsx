@@ -80,11 +80,7 @@ export const AccordionTrigger = ({
 
   return (
     <Header level={level} {...headerProps}>
-      <button
-        {...buttonProps}
-        ref={ref}
-        className={cn(triggerVariants({ isDisabled }), className)}
-      >
+      <button {...buttonProps} ref={ref} className={cn(triggerVariants({ isDisabled }), className)}>
         <HStack align="center" className="w-full" gap={2}>
           <ChevronRight className={cn(iconVariants({ isOpen }))} />
           <span className="flex-1">{children}</span>

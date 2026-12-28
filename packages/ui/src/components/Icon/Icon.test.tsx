@@ -8,7 +8,7 @@ const DummySvg = ({ className }: { className?: string }) => (
   <svg className={className} data-testid="dummy-svg" />
 );
 
-describe('components/Icon', () => {
+describe('components/Icon/Icon', () => {
   it('renders icon component with inline-icon class', () => {
     render(<Icon icon={DummySvg} />);
     const el = screen.getByTestId('dummy-svg');

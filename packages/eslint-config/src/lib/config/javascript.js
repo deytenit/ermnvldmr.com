@@ -1,6 +1,5 @@
 // @ts-check
 import eslint from '@eslint/js';
-import prettier from 'eslint-config-prettier/flat';
 import globals from 'globals';
 
 /**
@@ -20,6 +19,13 @@ export const javascriptConfig = [
     },
   },
 
-  // Prettier integration (must be last in the assembler)
-  prettier,
+  {
+    rules: {
+      'array-callback-return': 'error',
+      'no-promise-executor-return': 'error',
+      'no-void': ['error', { allowAsStatement: true }],
+      'preserve-caught-error': ['error', { requireCatchParameter: true }],
+    },
+  },
+  { files: ['**/*.{js,jsx,mjs,cjs}'], rules: { 'consistent-return': 'error' } },
 ];

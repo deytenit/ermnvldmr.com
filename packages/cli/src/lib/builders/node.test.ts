@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { nodeCommand } from './node.js';
 
-describe('nodeCommand builder', () => {
+describe('lib/builders/node', () => {
   it('should return a properly formatted node command config', () => {
     const action = async () => {};
     const config = nodeCommand({
