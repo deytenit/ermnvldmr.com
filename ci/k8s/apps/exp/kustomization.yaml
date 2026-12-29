@@ -9,4 +9,4 @@ resources:
 images:
 - name: git.ermnvldmr.com/deytenit/ermnvldmr.com/exp
   newName: git.ermnvldmr.com/deytenit/ermnvldmr.com/exp
-  newTag: sha-7263255
+  newTag: sha-0336a3e
