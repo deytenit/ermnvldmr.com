@@ -2,7 +2,11 @@ import { cn, castRef, filterDataAttributes, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../LogProvider';
+import { useLayoutHost } from '../LogProvider/polymorphic';
+
 import type { SpacingScale } from '../../lib/scale';
+import type { PolymorphicLogProps } from '../LogProvider/polymorphic';
 import type { ClassNameProps, DataAttributes, TestIdProps } from '@ermnvldmr/stl';
 
 /**
@@ -28,7 +32,7 @@ type FlexWrap = 'nowrap' | 'wrap' | 'wrap-reverse';
 /**
  * Props for the flexible Stack layout component.
  */
-export interface StackProps extends ClassNameProps, TestIdProps, DataAttributes {
+interface StackLayoutProps extends ClassNameProps, TestIdProps, DataAttributes {
   /** Content to be arranged in the stack */
   children: React.ReactNode;
   /** Flexbox direction (row, column, or their reverse variants) */
@@ -43,9 +47,10 @@ export interface StackProps extends ClassNameProps, TestIdProps, DataAttributes 
   gap?: SpacingScale;
   /** Whether to enable scrolling when content overflows */
   scrollable?: boolean;
-  /** The HTML element to use for rendering */
-  as?: React.ElementType;
 }
+
+/** Stack layout with logging requirements determined by the chosen host. */
+export type StackProps = StackLayoutProps & PolymorphicLogProps;
 
 const stackVariants = cva('flex', {
   variants: {
@@ -146,25 +151,26 @@ const stackVariants = cva('flex', {
  * @example
  * ```tsx
  * // Horizontal stack with center alignment
- * <Stack direction="row" align="center" gap={4}>
+ * <Stack logNode="stack" direction="row" align="center" gap={4}>
  *   <button>First</button>
  *   <button>Second</button>
  * </Stack>
  *
  * // Vertical stack with space between items
- * <Stack direction="col" justify="between" gap={2}>
+ * <Stack logNode="stack" direction="col" justify="between" gap={2}>
  *   <div>Header</div>
  *   <div>Content</div>
  *   <div>Footer</div>
  * </Stack>
  *
  * // Scrollable row
- * <Stack direction="row" scrollable gap={4}>
+ * <Stack logNode="stack" direction="row" scrollable gap={4}>
  *   {items.map(item => <Item key={item.id} {...item} />)}
  * </Stack>
  * ```
  */
 const StackComponent = forwardRef<HTMLElement, StackProps>(function Stack(props, ref) {
+  const { logNode, attributes, onClick } = useLayoutHost(props);
   const {
     children,
     direction = 'row',
@@ -181,14 +187,21 @@ const StackComponent = forwardRef<HTMLElement, StackProps>(function Stack(props,
   const dataAttributes = filterDataAttributes(props);
 
   return (
-    <Component
-      {...dataAttributes}
-      ref={castRef<HTMLElement>(ref)}
-      className={cn(stackVariants({ direction, justify, align, wrap, gap, scrollable }), className)}
-      data-testid={testId}
-    >
-      {children}
-    </Component>
+    <LogProvider logNode={logNode}>
+      <Component
+        {...dataAttributes}
+        ref={castRef<HTMLElement>(ref)}
+        className={cn(
+          stackVariants({ direction, justify, align, wrap, gap, scrollable }),
+          className
+        )}
+        data-testid={testId}
+        onClick={onClick}
+        {...attributes}
+      >
+        {children}
+      </Component>
+    </LogProvider>
   );
 });
 

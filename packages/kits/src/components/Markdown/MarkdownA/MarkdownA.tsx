@@ -6,6 +6,6 @@ import type { LinkProps } from '@ermnvldmr/ui';
 /**
  * A Markdown link component that wraps the design system Link.
  */
-export const MarkdownA = memo(function MarkdownA(props: LinkProps) {
-  return <Link {...props} />;
+export const MarkdownA = memo(function MarkdownA(props: Omit<LinkProps, 'logNode' | 'logMeta'>) {
+  return <Link {...props} logMeta={undefined} logNode="link" />;
 });

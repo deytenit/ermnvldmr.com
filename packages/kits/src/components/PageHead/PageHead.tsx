@@ -87,9 +87,10 @@ export function PageHead({
             className="min-h-[60px] py-2.5"
             gap={4}
             justify="between"
+            logNode="expanded"
             wrap="wrap"
           >
-            <HStack align="center" className="flex-1" gap={4}>
+            <HStack align="center" className="flex-1" gap={4} logNode="metadata">
               {addonLeft && <div className="flex-shrink-0 whitespace-nowrap">{addonLeft}</div>}
               {breadcrumbs && (
                 <div className="hidden sm:block text-label-l [&_ol]:text-label-l">
@@ -104,12 +105,16 @@ export function PageHead({
       <PageContainer
         className={cn(hasTopBar ? 'pt-2.5 pb-8 sm:pt-3.5 sm:pb-12' : 'pt-5 pb-8 sm:pt-9 sm:pb-12')}
       >
-        <VStack gap={4}>
-          <Header className="[overflow-wrap:anywhere] max-sm:text-display-m" level={1}>
+        <VStack gap={4} logNode="heading">
+          <Header
+            className="[overflow-wrap:anywhere] max-sm:text-display-m"
+            level={1}
+            logNode="title"
+          >
             {heading}
           </Header>
           {typeof caption === 'string' ? (
-            <Text color="muted" size="l" type="body">
+            <Text color="muted" logNode="caption" size="l" type="body">
               {caption}
             </Text>
           ) : (
@@ -122,8 +127,15 @@ export function PageHead({
 
   const collapsedContent = (
     <PageContainer paddingY="none">
-      <HStack align="center" className="min-h-[60px] py-2.5" gap={4} justify="between" wrap="wrap">
-        <HStack align="center" className="flex-1" gap={4}>
+      <HStack
+        align="center"
+        className="min-h-[60px] py-2.5"
+        gap={4}
+        justify="between"
+        logNode="collapsed"
+        wrap="wrap"
+      >
+        <HStack align="center" className="flex-1" gap={4} logNode="metadata">
           {addonLeft && <div className="flex-shrink-0 whitespace-nowrap">{addonLeft}</div>}
           {breadcrumbs && (
             <div className="hidden sm:block text-label-l [&_ol]:text-label-l">{breadcrumbs}</div>
@@ -131,6 +143,7 @@ export function PageHead({
           <Header
             className={cn('min-w-0', breadcrumbs && 'sm:hidden')}
             level={4}
+            logNode="title"
             overflow="ellipsis"
           >
             {heading}

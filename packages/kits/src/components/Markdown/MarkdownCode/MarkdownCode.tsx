@@ -20,7 +20,9 @@ function isCodeLanguage(lang: string): lang is CodeLanguage {
 /**
  * A Markdown code component for inline snippets.
  */
-export const MarkdownCode = memo(function MarkdownCode(props: CodeProps) {
+export const MarkdownCode = memo(function MarkdownCode(
+  props: Omit<CodeProps, 'logNode' | 'logMeta'>
+) {
   const { className, ...rest } = props;
 
   const language = useMemo(() => {
@@ -36,5 +38,5 @@ export const MarkdownCode = memo(function MarkdownCode(props: CodeProps) {
     return undefined;
   }, [className]);
 
-  return <Code language={language} {...rest} />;
+  return <Code language={language} {...rest} logMeta={undefined} logNode="code" />;
 });

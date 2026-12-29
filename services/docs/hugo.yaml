@@ -61,6 +61,8 @@ params:
       websiteID: '6e65136b-48c2-4519-816f-023932ceb775'
       domains: 'docs.ermnvldmr.com'
       doNotTrack: 'true'
+      excludeSearch: 'true'
+      excludeHash: 'true'
       errors: 'true'
 
   # Search configuration

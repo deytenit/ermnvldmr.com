@@ -2,10 +2,23 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: com-ermnvldmr
 resources:
-  - configmap.yaml
   - secret.sops.yaml
   - deployment.yaml
   - service.yaml
+  - retention-cronjob.yaml
+configMapGenerator:
+  - name: umami-config
+    envs:
+      - config.env
+    files:
+      # Generated with github.com/maxmind/mmdbwriter@v1.2.0, no Insert calls:
+      # tree, err := mmdbwriter.New(mmdbwriter.Options{BuildEpoch: 1, DatabaseType: "Empty",
+      #   RecordSize: 24, IncludeReservedNetworks: true, DisableIPv4Aliasing: true})
+      # _, err = tree.WriteTo(os.Stdout)
+      - empty.mmdb
+  - name: umami-retention
+    files:
+      - retention.sql
 images:
   - name: ghcr.io/umami-software/umami
     newTag: 3.5.1

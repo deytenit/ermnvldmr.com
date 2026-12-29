@@ -15,8 +15,8 @@ export const MarkdownTD = memo(function MarkdownTD({
     align === 'left' || align === 'center' || align === 'right' ? align : undefined;
 
   return (
-    <Table.Cell {...props} align={effectiveAlign}>
-      <Table.Content>{children}</Table.Content>
+    <Table.Cell {...props} align={effectiveAlign} logNode="cell">
+      <Table.Content logNode="content">{children}</Table.Content>
     </Table.Cell>
   );
 });

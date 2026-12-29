@@ -19,6 +19,7 @@ const analytics = umamiAnalytics({
   domains: 'static.ermnvldmr.com',
   doNotTrack: true,
   errors: true,
+  performance: true,
 });
 
 export default defineCSRServiceConfig({
@@ -32,7 +33,9 @@ export default defineCSRServiceConfig({
     // The UI package reads the i18n locale at module load in the browser.
     define: { 'process.env.LOCALE': JSON.stringify(process.env.LOCALE ?? 'en') },
   },
-  output: { assetPrefix: '/' },
+  output: {
+    assetPrefix: '/',
+  },
   html: {
     title: ({ entryName }) => (entryName === 'error' ? ERROR_TITLE : SITE_TITLE),
     meta: ({ entryName }) => ({

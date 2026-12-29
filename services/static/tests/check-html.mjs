@@ -32,6 +32,11 @@ try {
   const build = await builder.build();
   await build.close();
 
+  // The policy is published separately. A Static deploy must never replace it.
+  for (const prefix of ['', 'www', 'docs']) {
+    await assert.rejects(stat(join(root, prefix, 'privacy-policy.txt')), { code: 'ENOENT' });
+  }
+
   for (const [entry, [title, description]] of Object.entries(pages)) {
     const html = await readFile(join(root, entry + '.html'), 'utf8');
     const dom = new JSDOM(html);
@@ -43,6 +48,7 @@ try {
     assert.equal(descriptions[0].content, description);
     assert.equal(doc.querySelector('#root')?.innerHTML.trim(), '');
 
+    assert.equal(doc.querySelector('meta[name="referrer"]')?.content, 'origin');
     const scripts = [...doc.querySelectorAll('script')];
     const theme = [...doc.head.querySelectorAll('script:not([src])')].filter((script) =>
       script.textContent.includes('ermnvldmr/ui/lib/theme')
@@ -53,10 +59,7 @@ try {
     const styles = [...doc.head.querySelectorAll('style')].map((style) => style.textContent);
     assert.ok(styles.some((css) => css.includes('--rb-background') && css.includes('.dark')));
 
-    const trackers = scripts.filter(
-      (script) =>
-        script.hasAttribute('data-website-id') || script.src.includes('umami.ermnvldmr.com')
-    );
+    const trackers = scripts.filter((script) => script.src.includes('umami.ermnvldmr.com'));
     assert.equal(trackers.length, mode === 'production' ? 1 : 0);
     const bootstraps = scripts.filter((script) => script.src.includes('umami-errors.'));
     assert.equal(bootstraps.length, trackers.length);
@@ -64,9 +67,14 @@ try {
       const [tracker] = trackers;
       assert.equal(tracker.getAttribute('src'), 'https://umami.ermnvldmr.com/trace.js');
       assert.ok(tracker.hasAttribute('defer'));
-      assert.equal(tracker.dataset.websiteId, 'de274e99-9e1e-41bb-981a-9a4fd21d39c5');
+      assert.equal(tracker.dataset.websiteId, undefined);
+      assert.equal(bootstraps[0].dataset.websiteId, 'de274e99-9e1e-41bb-981a-9a4fd21d39c5');
       assert.equal(tracker.dataset.domains, 'static.ermnvldmr.com');
+      assert.equal(tracker.dataset.saltRotation, 'hourly');
+      assert.equal(tracker.dataset.performance, 'true');
       assert.equal(tracker.dataset.doNotTrack, 'true');
+      assert.equal(tracker.dataset.excludeSearch, 'true');
+      assert.equal(tracker.dataset.excludeHash, 'true');
       assert.equal(tracker.dataset.errors, undefined);
       assert.equal(tracker.dataset.beforeSend, undefined);
       assert.ok(scripts.indexOf(bootstraps[0]) < scripts.indexOf(tracker));

@@ -12,9 +12,11 @@
     "lint": "eslint src \"*.config.{ts,js,mjs,cjs}\" .config tests --max-warnings 0",
     "format": "prettier --write src .config *.config.*",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist .turbo node_modules"
+    "clean": "rm -rf dist .turbo node_modules",
+    "test": "vitest run src"
   },
   "dependencies": {
+    "@ermnvldmr/error": "workspace:*",
     "@ermnvldmr/kits": "workspace:*",
     "@ermnvldmr/render": "workspace:*",
     "@ermnvldmr/stl": "workspace:^",
@@ -30,13 +32,17 @@
     "@ermnvldmr/rsbuild-config": "workspace:*",
     "@rsbuild/core": "^1.2.11",
     "@tailwindcss/postcss": "^4.1.18",
+    "@testing-library/react": "^16.3.1",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "*",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "eslint": "^9.25.1",
+    "jsdom": "^28.0.0",
     "postcss": "^8.5.23",
     "prettier": "^3.5.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.11"
   }
 }

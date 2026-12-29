@@ -1,9 +1,14 @@
 import { castRef, cn, filterDataAttributes, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import { usePress } from 'react-aria';
 
+import { LogProvider } from '../LogProvider';
+import { ownsPress } from '../LogProvider/ownsPress';
+import { useLogHost } from '../LogProvider/useLogHost';
+
 import type { SpacingScale } from '../../lib/scale';
+import type { LogProps, InteractionLogProps } from '../LogProvider';
 import type { ClassNameProps, DataAttributes, TestIdProps } from '@ermnvldmr/stl';
 import type { PressEvents } from 'react-aria';
 
@@ -32,7 +37,7 @@ export type ContainerRounded = 'none' | 'sm' | 'md' | 'lg' | 'full';
 /**
  * Props for the Container component.
  */
-export interface ContainerProps extends ClassNameProps, TestIdProps, DataAttributes {
+interface BaseContainerProps extends ClassNameProps, TestIdProps, DataAttributes {
   /** Content to be rendered inside the container */
   children: React.ReactNode;
   /** Background color variant */
@@ -60,6 +65,43 @@ export interface ContainerProps extends ClassNameProps, TestIdProps, DataAttribu
   /** The HTML element to use for rendering. Overridden to `a` if `href` is provided. */
   as?: React.ElementType;
 }
+
+/** A surface without a built-in action. */
+interface PassiveContainerProps extends BaseContainerProps, LogProps {
+  /** Native control hosts have their own variant. */
+  as?: Exclude<React.ElementType, 'button' | 'a'>;
+  /** A destination makes this a link. */
+  href?: never;
+  /** A handler makes this a pressable container. */
+  onPress?: never;
+  /** Passive containers do not record interactions. */
+  logMeta?: never;
+}
+
+/** A container that navigates when activated. */
+interface LinkedContainerProps extends BaseContainerProps, InteractionLogProps {
+  /** Takes precedence over an explicit press handler. */
+  href: string;
+}
+
+/** A container with a React Aria press handler. */
+interface PressableContainerProps extends BaseContainerProps, InteractionLogProps {
+  /** Receives the original press event. */
+  onPress: NonNullable<PressEvents['onPress']>;
+}
+
+/** An explicit interactive host can be used without a press handler. */
+interface ControlContainerProps extends BaseContainerProps, InteractionLogProps {
+  /** Host requested through the polymorphic API. */
+  as: 'button' | 'a';
+}
+
+/** Only interactive containers require metadata for their automatic action. */
+export type ContainerProps =
+  | PassiveContainerProps
+  | LinkedContainerProps
+  | PressableContainerProps
+  | ControlContainerProps;
 
 const containerVariants = cva('overflow-hidden', {
   variants: {
@@ -154,6 +196,8 @@ const containerVariants = cva('overflow-hidden', {
  */
 const ContainerComponent = forwardRef<HTMLElement, ContainerProps>(function Container(props, ref) {
   const {
+    logNode: input,
+    logMeta,
     children,
     bg = 'base',
     padding = 0,
@@ -172,40 +216,77 @@ const ContainerComponent = forwardRef<HTMLElement, ContainerProps>(function Cont
     console.warn('[@ermnvldmr/ui] Container cannot have both `onPress` and `href` props.');
   }
 
+  const { logNode, attributes, record } = useLogHost({ logNode: input, logMeta });
   const isLink = href != null;
   const isPressable = !!onPress && !isLink;
 
+  // React Aria's PressEvent.target is always the surface, even for bubbling activations.
+  const surfaceOwnsPress = useRef(true);
   const { pressProps } = usePress({
-    onPress,
+    onPress(event) {
+      if (surfaceOwnsPress.current) {
+        record('press');
+      }
+      return onPress?.(event);
+    },
     isDisabled: !isPressable,
   });
 
-  const interactionProps = isPressable ? pressProps : {};
+  const handleClick: React.MouseEventHandler<HTMLElement> = (event) => {
+    if (isPressable) {
+      surfaceOwnsPress.current = ownsPress(event);
+      pressProps.onClick?.(event);
+    } else if (ownsPress(event)) {
+      record('press');
+    }
+  };
+
+  const handleKeyDown: React.KeyboardEventHandler<HTMLElement> = (event) => {
+    // Let nested native controls perform their own Enter and Space activation.
+    if (ownsPress(event)) {
+      surfaceOwnsPress.current = true;
+      pressProps.onKeyDown?.(event);
+    }
+  };
+
+  const handleTouchEnd: React.TouchEventHandler<HTMLElement> = (event) => {
+    surfaceOwnsPress.current = ownsPress(event);
+    pressProps.onTouchEnd?.(event);
+  };
+
   const FinalComponent = isLink ? 'a' : Component;
+  const interactionProps = isPressable
+    ? { ...pressProps, onClick: handleClick, onKeyDown: handleKeyDown, onTouchEnd: handleTouchEnd }
+    : FinalComponent === 'a' || FinalComponent === 'button'
+      ? { onClick: handleClick }
+      : {};
   const dataAttributes = filterDataAttributes(props);
 
   return (
-    <FinalComponent
-      {...interactionProps}
-      {...dataAttributes}
-      ref={castRef<HTMLElement>(ref)}
-      className={cn(
-        containerVariants({
-          bg,
-          maxWidth,
-          rounded,
-          padding,
-          shadow,
-          border,
-          interactive: isPressable || isLink,
-        }),
-        className
-      )}
-      data-testid={testId}
-      href={href}
-    >
-      {children}
-    </FinalComponent>
+    <LogProvider logNode={logNode}>
+      <FinalComponent
+        {...interactionProps}
+        {...dataAttributes}
+        ref={castRef<HTMLElement>(ref)}
+        className={cn(
+          containerVariants({
+            bg,
+            maxWidth,
+            rounded,
+            padding,
+            shadow,
+            border,
+            interactive: isPressable || isLink,
+          }),
+          className
+        )}
+        data-testid={testId}
+        href={href}
+        {...attributes}
+      >
+        {children}
+      </FinalComponent>
+    </LogProvider>
   );
 });
 

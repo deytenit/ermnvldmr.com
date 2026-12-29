@@ -8,9 +8,12 @@ import type { ListItemProps } from '@ermnvldmr/ui';
 /**
  * A Markdown list item component.
  */
-export const MarkdownLI = memo(function MarkdownLI({ children, ...props }: ListItemProps) {
+export const MarkdownLI = memo(function MarkdownLI({
+  children,
+  ...props
+}: Omit<ListItemProps, 'logNode'>) {
   return (
-    <List.Item {...props}>
+    <List.Item {...props} logNode="item">
       <MarkdownP>{children}</MarkdownP>
     </List.Item>
   );

@@ -8,6 +8,7 @@ const valid = `
 import { BaseError, InvalidArgumentError, InvariantError, isError } from '@ermnvldmr/error';
 import { captureException } from '@ermnvldmr/error/browser';
 
+import { useErrorEffect } from '@ermnvldmr/error/react';
 interface Entry { kind: 'A' | 'B' }
 interface PageMetadata {
   entries: readonly Entry[];
@@ -42,10 +43,13 @@ if (BaseError.is(caught)) {
 if (isError(caught)) {
   const native: Error = caught;
 }
+useErrorEffect(true, () => error);
 captureException(error, { tags: { feature: 'page' } });
 `;
 
 const invalid = [
+  'useErrorEffect(true, () => new Error());',
+  'useErrorEffect(false, error);',
   'if (RequestError.is(caught)) { caught.notReal.xyz; }',
   'if (RequestError.is(caught)) { caught.metadata.page; }',
   'if (PageError.is(caught)) { caught.metadata.invariant; }',

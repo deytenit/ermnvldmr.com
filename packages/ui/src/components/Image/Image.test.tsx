@@ -6,6 +6,7 @@ import { render, screen, fireEvent } from '../../lib/testing';
 
 describe('components/Image/Image', () => {
   const defaultProps = {
+    logNode: 'image',
     src: 'https://example.com/image.jpg',
     alt: 'Example image',
     width: '300px',
@@ -20,7 +21,10 @@ describe('components/Image/Image', () => {
     );
     const doc = new DOMParser().parseFromString(markup, 'text/html');
     expect(doc.querySelectorAll('p')).toHaveLength(1);
-    expect(doc.querySelector('p img')).not.toBeNull();
+    expect(doc.querySelector('p img')?.getAttribute('data-log-name')).toBe('image');
+    expect(doc.querySelector('[data-testid="stub"]')?.getAttribute('data-log-name')).toBe(
+      'placeholder'
+    );
     expect(doc.querySelector('p [data-testid="stub"]')).not.toBeNull();
   });
 
@@ -31,7 +35,7 @@ describe('components/Image/Image', () => {
   });
 
   it('renders with aspect ratio when provided', () => {
-    render(<Image alt="test" ratio="16/9" src="test.jpg" width="100%" />);
+    render(<Image alt="test" logNode="image" ratio="16/9" src="test.jpg" width="100%" />);
     const wrapper = screen.getByTestId('image-wrapper');
     expect(wrapper).toHaveStyle({ width: '100%', aspectRatio: '16/9' });
   });

@@ -9,6 +9,7 @@ const meta: Meta<typeof Button> = {
   title: 'components/Button',
   component: Button,
   tags: ['autodocs'],
+  args: { logNode: 'button', logMeta: undefined },
   argTypes: {
     onPress: { action: 'pressed' },
     variant: {
@@ -67,15 +68,23 @@ export const Variants: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex gap-4 items-center">
-        <Button variant="solid">Solid</Button>
-        <Button variant="outline">Outline</Button>
+        <Button logMeta={undefined} logNode="button" variant="solid">
+          Solid
+        </Button>
+        <Button logMeta={undefined} logNode="button" variant="outline">
+          Outline
+        </Button>
         <Button
+          logMeta={undefined}
+          logNode="button"
           renderStartIcon={(className) => <Plus aria-hidden className={className} />}
           variant="ghost"
         >
           Ghost
         </Button>
-        <Button variant="link">Link Variant</Button>
+        <Button logMeta={undefined} logNode="button" variant="link">
+          Link Variant
+        </Button>
       </div>
     </div>
   ),
@@ -88,18 +97,38 @@ export const Colors: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex gap-4 flex-wrap">
-        <Button color="primary">Primary</Button>
-        <Button color="secondary">Secondary</Button>
-        <Button color="tertiary">Tertiary</Button>
-        <Button color="error">Error</Button>
-        <Button color="neutral">Neutral</Button>
+        <Button color="primary" logMeta={undefined} logNode="button">
+          Primary
+        </Button>
+        <Button color="secondary" logMeta={undefined} logNode="button">
+          Secondary
+        </Button>
+        <Button color="tertiary" logMeta={undefined} logNode="button">
+          Tertiary
+        </Button>
+        <Button color="error" logMeta={undefined} logNode="button">
+          Error
+        </Button>
+        <Button color="neutral" logMeta={undefined} logNode="button">
+          Neutral
+        </Button>
       </div>
       <div className="flex gap-4 flex-wrap p-4 bg-slate-900 rounded">
-        <Button color="primary-negative">Primary Neg</Button>
-        <Button color="secondary-negative">Secondary Neg</Button>
-        <Button color="tertiary-negative">Tertiary Neg</Button>
-        <Button color="error-negative">Error Neg</Button>
-        <Button color="neutral-negative">Neutral Neg</Button>
+        <Button color="primary-negative" logMeta={undefined} logNode="button">
+          Primary Neg
+        </Button>
+        <Button color="secondary-negative" logMeta={undefined} logNode="button">
+          Secondary Neg
+        </Button>
+        <Button color="tertiary-negative" logMeta={undefined} logNode="button">
+          Tertiary Neg
+        </Button>
+        <Button color="error-negative" logMeta={undefined} logNode="button">
+          Error Neg
+        </Button>
+        <Button color="neutral-negative" logMeta={undefined} logNode="button">
+          Neutral Neg
+        </Button>
       </div>
     </div>
   ),
@@ -111,9 +140,15 @@ export const Colors: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex gap-4 items-end">
-      <Button size="s">Small</Button>
-      <Button size="m">Medium</Button>
-      <Button size="l">Large</Button>
+      <Button logMeta={undefined} logNode="button" size="s">
+        Small
+      </Button>
+      <Button logMeta={undefined} logNode="button" size="m">
+        Medium
+      </Button>
+      <Button logMeta={undefined} logNode="button" size="l">
+        Large
+      </Button>
     </div>
   ),
 };
@@ -124,9 +159,15 @@ export const Sizes: Story = {
 export const Rounded: Story = {
   render: () => (
     <div className="flex gap-4 items-center">
-      <Button rounded="none">None</Button>
-      <Button rounded="md">Medium (Default)</Button>
-      <Button rounded="full">Full (Pill)</Button>
+      <Button logMeta={undefined} logNode="button" rounded="none">
+        None
+      </Button>
+      <Button logMeta={undefined} logNode="button" rounded="md">
+        Medium (Default)
+      </Button>
+      <Button logMeta={undefined} logNode="button" rounded="full">
+        Full (Pill)
+      </Button>
     </div>
   ),
 };
@@ -155,12 +196,16 @@ const Icon = (className: string): React.ReactNode => (
 export const WithIcons: Story = {
   render: () => (
     <div className="flex gap-4">
-      <Button renderStartIcon={Icon}>Start Icon</Button>
-      <Button renderEndIcon={Icon}>End Icon</Button>
-      <Button renderEndIcon={Icon} renderStartIcon={Icon}>
+      <Button logMeta={undefined} logNode="button" renderStartIcon={Icon}>
+        Start Icon
+      </Button>
+      <Button logMeta={undefined} logNode="button" renderEndIcon={Icon}>
+        End Icon
+      </Button>
+      <Button logMeta={undefined} logNode="button" renderEndIcon={Icon} renderStartIcon={Icon}>
         Both Icons
       </Button>
-      <Button renderStartIcon={Icon} />
+      <Button logMeta={undefined} logNode="button" renderStartIcon={Icon} />
     </div>
   ),
 };

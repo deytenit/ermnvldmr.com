@@ -6,6 +6,7 @@ const meta: Meta<typeof Link> = {
   title: 'components/Link',
   component: Link,
   tags: ['autodocs'],
+  args: { logNode: 'link', logMeta: undefined },
   argTypes: {
     onPress: { action: 'pressed' },
   },

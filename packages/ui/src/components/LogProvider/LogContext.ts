@@ -1,30 +1,17 @@
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext } from 'react';
+
+import { LogNode, unscoped } from './LogNode';
+
+import type { LogFn } from './types';
+
+export const LogContext = createContext(unscoped);
 
 /**
- * Function signature for telemetry and event logging.
- */
-export type LogFn = (event: string, data?: Record<string, string | number | boolean>) => void;
-
-const noopLogger: LogFn = () => undefined;
-
-/**
- * React context holding the active logging function.
- */
-export const LogContext = createContext<LogFn>(noopLogger);
-
-/**
- * Hook to access the logging function from the nearest LogProvider.
- *
- * Defaults to a safe no-op if rendered outside a LogProvider.
- *
- * @returns The active logging function.
- *
+ * Compatibility entry for existing manually instrumented controls.
  * @example
- * ```tsx
- * const log = useLogger();
- * log('button-click', { buttonId: 'submit' });
- * ```
+ * const report = useLogger();
  */
 export function useLogger(): LogFn {
-  return useContext(LogContext);
+  const node = useContext(LogContext);
+  return useCallback((...args: Parameters<LogFn>) => LogNode.legacy(node, ...args), [node]);
 }

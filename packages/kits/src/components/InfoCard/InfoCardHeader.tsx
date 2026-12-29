@@ -18,9 +18,9 @@ export function InfoCardHeader({
   className,
 }: InfoCardHeaderProps): React.JSX.Element {
   return (
-    <HStack align="center" gap={3}>
+    <HStack align="center" gap={3} logNode="heading">
       {icon && <div>{icon}</div>}
-      <Header className={className} level={level}>
+      <Header className={className} level={level} logNode="title">
         {children}
       </Header>
     </HStack>

@@ -24,7 +24,7 @@ describe('components/LogProvider/LogProvider', () => {
   it('calls the provided logger on event dispatch', () => {
     const loggerMock = vi.fn();
     render(
-      <LogProvider logger={loggerMock}>
+      <LogProvider logNode="app" logger={loggerMock}>
         <ConsumerComponent />
       </LogProvider>
     );

@@ -2,7 +2,11 @@ import { cn } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { useState } from 'react';
 
+import { LogProvider } from '../LogProvider';
+import { useLogHost } from '../LogProvider/useLogHost';
 import { Stub } from '../Stub/Stub';
+
+import type { LogProps } from '../LogProvider';
 
 /**
  * Image dimension constraints to ensure CLS safety.
@@ -34,10 +38,11 @@ interface ImageBaseProps {
   className?: string;
 }
 
-/**
- * Unified Image props.
- */
-export type ImageProps = ImageBaseProps & ImageDimensions;
+/** Image content and dimensions supplied by a Markdown renderer or other adapter. */
+export type ImageContentProps = ImageBaseProps & ImageDimensions;
+
+/** Props for a rendered image with a required logging node. */
+export type ImageProps = ImageContentProps & LogProps;
 
 const imageWrapperVariants = cva('relative block overflow-hidden', {
   variants: {
@@ -81,10 +86,11 @@ const imageVariants = cva('w-full h-full transition-opacity duration-300', {
  * @param props - Component properties
  * @returns A styled image component with loading skeleton
  * @example
- * <Image src="path/to/img.jpg" alt="Description" width={300} ratio="16/9" />
+ * <Image logNode="image" src="path/to/img.jpg" alt="Description" width={300} ratio="16/9" />
  */
 export const Image: React.FC<ImageProps> = (props) => {
   const { src, alt, rounded = 'none', shadow = 'none', objectFit = 'cover', className } = props;
+  const { logNode, attributes } = useLogHost({ logNode: props.logNode });
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
@@ -95,24 +101,32 @@ export const Image: React.FC<ImageProps> = (props) => {
   };
 
   return (
-    <span
-      className={cn(imageWrapperVariants({ rounded, shadow }), className)}
-      data-testid="image-wrapper"
-      style={wrapperStyle}
-    >
-      {!isLoaded && (
-        <Stub animate={!hasError} className="absolute inset-0 z-10" rounded={rounded} />
-      )}
-      <img
-        alt={alt}
-        className={cn(imageVariants({ objectFit }), isLoaded ? 'opacity-100' : 'opacity-0')}
-        data-testid="image-element"
-        decoding="async"
-        loading="lazy"
-        src={src}
-        onError={() => setHasError(true)}
-        onLoad={() => setIsLoaded(true)}
-      />
-    </span>
+    <LogProvider logNode={logNode}>
+      <span
+        className={cn(imageWrapperVariants({ rounded, shadow }), className)}
+        data-testid="image-wrapper"
+        style={wrapperStyle}
+      >
+        {!isLoaded && (
+          <Stub
+            animate={!hasError}
+            className="absolute inset-0 z-10"
+            logNode="placeholder"
+            rounded={rounded}
+          />
+        )}
+        <img
+          alt={alt}
+          className={cn(imageVariants({ objectFit }), isLoaded ? 'opacity-100' : 'opacity-0')}
+          data-testid="image-element"
+          decoding="async"
+          loading="lazy"
+          src={src}
+          onError={() => setHasError(true)}
+          onLoad={() => setIsLoaded(true)}
+          {...attributes}
+        />
+      </span>
+    </LogProvider>
   );
 };

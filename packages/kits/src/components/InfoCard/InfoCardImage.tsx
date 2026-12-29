@@ -26,6 +26,7 @@ export function InfoCardImage({
         alt={alt}
         className="h-full w-full object-cover"
         height="100%"
+        logNode="image"
         ratio="auto"
         src={src}
       />
@@ -34,15 +35,16 @@ export function InfoCardImage({
           align="stretch"
           className="absolute inset-0 bg-linear-to-t from-image-scrim/80 via-image-scrim/40 to-transparent p-6 text-on-image"
           justify="end"
+          logNode="overlay"
         >
-          <VStack gap={1}>
+          <VStack gap={1} logNode="caption">
             {overlayTitle && (
-              <Header color="inherit" level={3}>
+              <Header color="inherit" level={3} logNode="title">
                 {overlayTitle}
               </Header>
             )}
             {overlayDescription && (
-              <Text className="text-on-image/90" size="s">
+              <Text className="text-on-image/90" logNode="description" size="s">
                 {overlayDescription}
               </Text>
             )}

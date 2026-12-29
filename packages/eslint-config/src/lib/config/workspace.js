@@ -3,6 +3,7 @@ import { effectRules } from '../effects/index.js';
 import { noDirectErrorReporting, preferStlHooks } from '../rules/browser.js';
 import { preserveErrorCause } from '../rules/error-cause.js';
 import { namedProps } from '../rules/named-props.js';
+import { staticLogNames } from '../rules/static-log-names.js';
 import { testDiscipline } from '../rules/suite-policy.js';
 import { topLevelDescribe } from '../rules/top-level-describe.js';
 
@@ -21,6 +22,7 @@ export const workspaceConfig = [
           'test-discipline': testDiscipline,
           'top-level-describe': topLevelDescribe,
           'named-props': namedProps,
+          'static-log-names': staticLogNames,
           'prefer-stl-hooks': preferStlHooks,
           'no-direct-error-reporting': noDirectErrorReporting,
         },
@@ -40,6 +42,11 @@ export const workspaceConfig = [
     files: ['{packages,services}/*/src/**/*.{js,jsx,ts,tsx}'],
     ignores: testFiles,
     rules: errors(effectRules),
+  },
+  {
+    files: ['{packages,services}/*/src/**/*.{ts,tsx}'],
+    ignores: testFiles,
+    rules: { 'ermnvldmr.com/static-log-names': 'error' },
   },
   {
     files: ['{packages,services}/*/src/**/*.tsx'],

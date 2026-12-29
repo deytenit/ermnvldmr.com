@@ -8,6 +8,8 @@ import type { BlockquoteProps } from '@ermnvldmr/ui';
  *
  * Automatically applies gutterBottom and indentation.
  */
-export const MarkdownBlockquote = memo(function MarkdownBlockquote(props: BlockquoteProps) {
-  return <Blockquote gutterBottom indent {...props} />;
+export const MarkdownBlockquote = memo(function MarkdownBlockquote(
+  props: Omit<BlockquoteProps, 'logNode'>
+) {
+  return <Blockquote gutterBottom indent {...props} logNode="quote" />;
 });

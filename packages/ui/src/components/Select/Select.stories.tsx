@@ -7,6 +7,8 @@ const meta: Meta<typeof Select> = {
   component: Select,
   tags: ['autodocs'],
   args: {
+    logNode: 'size',
+    logMeta: undefined,
     'aria-label': 'Size',
     defaultValue: 'm',
     children: (

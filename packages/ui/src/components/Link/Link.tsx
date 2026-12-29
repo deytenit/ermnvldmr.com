@@ -4,8 +4,10 @@ import React, { memo, useCallback, useRef, useState } from 'react';
 import { mergeProps, useLink } from 'react-aria';
 
 import { LinkContext } from './LinkContext';
-import { Text } from '../Text/Text';
+import { useLogHost } from '../LogProvider/useLogHost';
+import { TextHost } from '../Text/TextHost';
 
+import type { InteractionLogProps } from '../LogProvider';
 import type { TextColor, TextSize, TextType } from '../Text/Text';
 import type { ClassNameProps, DataAttributes } from '@ermnvldmr/stl';
 import type { AriaLinkOptions } from 'react-aria';
@@ -13,7 +15,11 @@ import type { AriaLinkOptions } from 'react-aria';
 /**
  * Props for the Link component.
  */
-export interface LinkProps extends AriaLinkOptions, ClassNameProps, DataAttributes {
+export interface LinkProps
+  extends InteractionLogProps,
+    AriaLinkOptions,
+    ClassNameProps,
+    DataAttributes {
   /** The destination URL. Renders as an <a> tag if provided. */
   href?: string;
   /** Set to false for internal routes served without a locale prefix. */
@@ -52,9 +58,13 @@ export const Link = memo(function Link(props: LinkProps) {
     color,
     delay,
     isObfuscated = false,
+    logNode: input,
+    logMeta,
+    onPress,
     ...otherProps
   } = props;
 
+  const { logNode, record } = useLogHost({ logNode: input, logMeta });
   const [isActivated, setIsActivated] = useState(false);
   const isMailto = Boolean(isObfuscated && href?.startsWith('mailto:'));
   const rawEmail = isMailto && href ? href.slice(7) : '';
@@ -78,7 +88,16 @@ export const Link = memo(function Link(props: LinkProps) {
   );
 
   const ref = useRef<HTMLAnchorElement>(null);
-  const { linkProps } = useLink(otherProps, ref);
+  const { linkProps } = useLink(
+    {
+      ...otherProps,
+      onPress(event) {
+        record('press');
+        return onPress?.(event);
+      },
+    },
+    ref
+  );
 
   const sharedClasses = cn(
     !color && 'text-[var(--rb-ring)]',
@@ -87,7 +106,7 @@ export const Link = memo(function Link(props: LinkProps) {
     className
   );
 
-  const dataAttributes = filterDataAttributes(props);
+  const dataAttributes = filterDataAttributes(otherProps);
 
   if (href) {
     const isAutoExternal = isExternal ?? href.startsWith('http');
@@ -123,7 +142,8 @@ export const Link = memo(function Link(props: LinkProps) {
       : linkProps;
 
     return (
-      <Text
+      <TextHost
+        logNode={logNode}
         {...interaction}
         {...externalProps}
         {...dataAttributes}
@@ -138,12 +158,13 @@ export const Link = memo(function Link(props: LinkProps) {
         type={type}
       >
         <LinkContext value>{displayedContent}</LinkContext>
-      </Text>
+      </TextHost>
     );
   }
 
   return (
-    <Text
+    <TextHost
+      logNode={logNode}
       {...linkProps}
       {...dataAttributes}
       ref={castRef<HTMLSpanElement>(ref)}
@@ -155,6 +176,6 @@ export const Link = memo(function Link(props: LinkProps) {
       type={type}
     >
       <LinkContext value>{children}</LinkContext>
-    </Text>
+    </TextHost>
   );
 });

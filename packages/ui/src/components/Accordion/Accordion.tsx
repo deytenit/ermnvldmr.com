@@ -1,9 +1,11 @@
 import { cn } from '@ermnvldmr/stl';
 import React, { useState, useCallback, useMemo } from 'react';
 
+import { LogProvider } from '../LogProvider';
 import { AccordionContent } from './AccordionContent/AccordionContent';
 import { AccordionItem } from './AccordionItem/AccordionItem';
 import { AccordionTrigger } from './AccordionTrigger/AccordionTrigger';
+import { useLogHost } from '../LogProvider/useLogHost';
 import { AccordionContext } from './contexts/AccordionContext/AccordionContext';
 
 import type { AccordionProps } from './types';
@@ -15,6 +17,7 @@ import type { AccordionProps } from './types';
  * @example Basic usage:
  */
 const AccordionRoot = ({
+  logNode: input,
   type = 'single',
   value: controlledValue,
   defaultValue = [],
@@ -24,6 +27,7 @@ const AccordionRoot = ({
   className,
   'data-testid': testId,
 }: AccordionProps) => {
+  const { logNode, attributes } = useLogHost({ logNode: input });
   const [internalValue, setInternalValue] = useState<string[]>(defaultValue);
 
   const isControlled = controlledValue !== undefined;
@@ -67,11 +71,13 @@ const AccordionRoot = ({
   );
 
   return (
-    <AccordionContext.Provider value={contextValue}>
-      <div className={cn('w-full', className)} data-testid={testId}>
-        {children}
-      </div>
-    </AccordionContext.Provider>
+    <LogProvider logNode={logNode}>
+      <AccordionContext.Provider value={contextValue}>
+        <div className={cn('w-full', className)} data-testid={testId} {...attributes}>
+          {children}
+        </div>
+      </AccordionContext.Provider>
+    </LogProvider>
   );
 };
 
@@ -80,10 +86,10 @@ const AccordionRoot = ({
  *
  * @example
  * ```tsx
- * <Accordion type="single" collapsible>
- *   <Accordion.Item value="item-1">
- *     <Accordion.Trigger level={2}>Is it accessible?</Accordion.Trigger>
- *     <Accordion.Content>Yes. It adheres to the WAI-ARIA design pattern.</Accordion.Content>
+ * <Accordion logNode="questions" type="single" collapsible>
+ *   <Accordion.Item logNode="question" value="item-1">
+ *     <Accordion.Trigger logNode="toggle" logMeta={undefined} level={2}>Is it accessible?</Accordion.Trigger>
+ *     <Accordion.Content logNode="answer">Yes. It adheres to the WAI-ARIA design pattern.</Accordion.Content>
  *   </Accordion.Item>
  * </Accordion>
  * ```

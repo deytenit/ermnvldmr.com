@@ -7,6 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta: Meta<typeof List> = {
   title: 'Components/List',
   component: List,
+  args: { logNode: 'list' },
   tags: ['autodocs'],
 };
 
@@ -19,9 +20,9 @@ export const Unordered: Story = {
     spacing: 's',
     children: (
       <>
-        <List.Item>First item</List.Item>
-        <List.Item>Second item</List.Item>
-        <List.Item>Third item</List.Item>
+        <List.Item logNode="item">First item</List.Item>
+        <List.Item logNode="item">Second item</List.Item>
+        <List.Item logNode="item">Third item</List.Item>
       </>
     ),
   },
@@ -33,9 +34,9 @@ export const Ordered: Story = {
     spacing: 's',
     children: (
       <>
-        <List.Item>First item</List.Item>
-        <List.Item>Second item</List.Item>
-        <List.Item>Third item</List.Item>
+        <List.Item logNode="item">First item</List.Item>
+        <List.Item logNode="item">Second item</List.Item>
+        <List.Item logNode="item">Third item</List.Item>
       </>
     ),
   },
@@ -44,13 +45,13 @@ export const Ordered: Story = {
 export const ExplicitUsage: Story = {
   render: () => (
     <div className="space-y-4">
-      <List spacing="s" variant="unordered">
-        <List.Item>Unordered Item 1</List.Item>
-        <List.Item>Unordered Item 2</List.Item>
+      <List logNode="list" spacing="s" variant="unordered">
+        <List.Item logNode="item">Unordered Item 1</List.Item>
+        <List.Item logNode="item">Unordered Item 2</List.Item>
       </List>
-      <List spacing="s" variant="ordered">
-        <List.Item>Ordered Item 1</List.Item>
-        <List.Item>Ordered Item 2</List.Item>
+      <List logNode="list" spacing="s" variant="ordered">
+        <List.Item logNode="item">Ordered Item 1</List.Item>
+        <List.Item logNode="item">Ordered Item 2</List.Item>
       </List>
     </div>
   ),
@@ -58,15 +59,15 @@ export const ExplicitUsage: Story = {
 
 export const Nested: Story = {
   render: () => (
-    <List spacing="m" variant="unordered">
-      <List.Item>
+    <List logNode="list" spacing="m" variant="unordered">
+      <List.Item logNode="item">
         Parent Item 1
-        <List className="mt-2" spacing="s" variant="unordered">
-          <List.Item>Child Item 1</List.Item>
-          <List.Item>Child Item 2</List.Item>
+        <List className="mt-2" logNode="list" spacing="s" variant="unordered">
+          <List.Item logNode="item">Child Item 1</List.Item>
+          <List.Item logNode="item">Child Item 2</List.Item>
         </List>
       </List.Item>
-      <List.Item>Parent Item 2</List.Item>
+      <List.Item logNode="item">Parent Item 2</List.Item>
     </List>
   ),
 };

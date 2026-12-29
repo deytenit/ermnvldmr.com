@@ -2,10 +2,17 @@ import userEvent from '@testing-library/user-event';
 
 import { Switch } from './Switch';
 import { render, screen } from '../../lib/testing';
+import { LogProvider } from '../LogProvider';
+
+import type { LogSink } from '../LogProvider';
 
 describe('components/Switch/Switch', () => {
   it('renders correctly with label', () => {
-    render(<Switch>Toggle Label</Switch>);
+    render(
+      <Switch logMeta={undefined} logNode="switch">
+        Toggle Label
+      </Switch>
+    );
     expect(screen.getByLabelText('Toggle Label')).toBeInTheDocument();
     expect(screen.getByText('Toggle Label')).toBeInTheDocument();
   });
@@ -13,17 +20,26 @@ describe('components/Switch/Switch', () => {
   it('handles change events', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
-    render(<Switch onChange={handleChange}>Switch</Switch>);
+    const emit = vi.fn<LogSink['emit']>();
+    render(
+      <LogProvider logNode="page" logger={{ emit }}>
+        <Switch logMeta={undefined} logNode="switch" onChange={handleChange}>
+          Switch
+        </Switch>
+      </LogProvider>
+    );
 
     const checkbox = screen.getByRole('switch');
     await user.click(checkbox);
 
     expect(handleChange).toHaveBeenCalledWith(true);
+    expect(emit).toHaveBeenCalledOnce();
+    expect(emit.mock.calls[0]?.[0].data).toEqual({ name: 'switch', type: 'change' });
   });
 
   it('respects isSelected prop', () => {
     render(
-      <Switch isSelected onChange={() => {}}>
+      <Switch isSelected logMeta={undefined} logNode="switch" onChange={() => {}}>
         Switch
       </Switch>
     );
@@ -34,10 +50,13 @@ describe('components/Switch/Switch', () => {
   it('respects isDisabled prop', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
+    const emit = vi.fn<LogSink['emit']>();
     render(
-      <Switch isDisabled onChange={handleChange}>
-        Switch
-      </Switch>
+      <LogProvider logNode="page" logger={{ emit }}>
+        <Switch isDisabled logMeta={undefined} logNode="switch" onChange={handleChange}>
+          Switch
+        </Switch>
+      </LogProvider>
     );
 
     const checkbox = screen.getByRole('switch');
@@ -45,12 +64,13 @@ describe('components/Switch/Switch', () => {
 
     await user.click(checkbox);
     expect(handleChange).not.toHaveBeenCalled();
+    expect(emit).not.toHaveBeenCalled();
   });
 
   it('applies correct Tailwind classes to track and thumb when selected/unselected', async () => {
     const user = userEvent.setup();
     const { container } = render(
-      <Switch color="primary" variant="solid">
+      <Switch color="primary" logMeta={undefined} logNode="switch" variant="solid">
         Switch
       </Switch>
     );
@@ -72,14 +92,22 @@ describe('components/Switch/Switch', () => {
   });
 
   it('applies size variant classes to track and thumb', () => {
-    const { container, rerender } = render(<Switch size="s">Small</Switch>);
+    const { container, rerender } = render(
+      <Switch logMeta={undefined} logNode="switch" size="s">
+        Small
+      </Switch>
+    );
     const track = container.querySelector('[aria-hidden="true"]');
     const thumb = track?.firstElementChild;
 
     expect(track).toHaveClass('w-7', 'h-4');
     expect(thumb).toHaveClass('w-2.5', 'h-2.5');
 
-    rerender(<Switch size="l">Large</Switch>);
+    rerender(
+      <Switch logMeta={undefined} logNode="switch" size="l">
+        Large
+      </Switch>
+    );
     expect(track).toHaveClass('w-14', 'h-8');
     expect(thumb).toHaveClass('w-6', 'h-6');
   });

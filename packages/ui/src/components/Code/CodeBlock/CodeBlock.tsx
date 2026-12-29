@@ -7,6 +7,7 @@ import { Button } from '../../Button/Button';
 import { Container } from '../../Container/Container';
 import { CodeContext, type CodeContextValue } from '../contexts/CodeContext/CodeContext';
 
+import type { InteractionLogProps } from '../../LogProvider';
 import type { CodeLanguage } from '../lib/highlighter/highlighter';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 
@@ -43,7 +44,7 @@ const preVariants = cva(
 /**
  * Props for the CodeBlock component.
  */
-export interface CodeBlockProps extends ClassNameProps, TestIdProps {
+export interface CodeBlockProps extends InteractionLogProps, ClassNameProps, TestIdProps {
   /** The content to display, typically a Code component. */
   children: React.ReactNode;
 
@@ -84,6 +85,8 @@ export interface CodeBlockProps extends ClassNameProps, TestIdProps {
  * and line numbering support for its children.
  */
 export const CodeBlock = memo(function CodeBlock({
+  logNode,
+  logMeta,
   children,
   label,
   language,
@@ -140,6 +143,7 @@ export const CodeBlock = memo(function CodeBlock({
       bg="base"
       className={cn('relative group overflow-hidden', className)}
       data-testid={testId}
+      logNode={logNode}
       rounded="md"
     >
       {/* Header Controls */}
@@ -154,6 +158,8 @@ export const CodeBlock = memo(function CodeBlock({
             aria-label="Copy code"
             className={cn(copyButtonVariants({ isCopied }))}
             color="neutral"
+            logMeta={logMeta}
+            logNode="copy"
             size="s"
             variant="ghost"
             onPress={onCopyPress}

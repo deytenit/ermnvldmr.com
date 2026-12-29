@@ -4,8 +4,11 @@ import React, { useRef } from 'react';
 import { useSwitch, useFocusRing, VisuallyHidden } from 'react-aria';
 import { useToggleState } from 'react-stately';
 
+import { LogProvider } from '../LogProvider';
+import { useLogHost } from '../LogProvider/useLogHost';
 import { Text } from '../Text/Text';
 
+import type { InteractionLogProps } from '../LogProvider';
 import type { ClassNameProps, DataAttributes } from '@ermnvldmr/stl';
 import type { AriaSwitchProps } from 'react-aria';
 
@@ -37,7 +40,11 @@ export type SwitchColor =
 /**
  * Props for the Switch component.
  */
-export interface SwitchProps extends AriaSwitchProps, ClassNameProps, DataAttributes {
+export interface SwitchProps
+  extends InteractionLogProps,
+    AriaSwitchProps,
+    ClassNameProps,
+    DataAttributes {
   /** Optional class name for the outer container */
   className?: string;
   /** Optional label for the switch */
@@ -438,52 +445,71 @@ const thumbVariants = cva(
  * @returns A React element representing the switch.
  * @example
  * ```tsx
- * <Switch onChange={(isSelected) => console.log(isSelected)}>
+ * <Switch logNode="setting" logMeta={undefined} onChange={(isSelected) => console.log(isSelected)}>
  *   Toggle Me
  * </Switch>
  * ```
  */
-export function Switch(props: SwitchProps): React.JSX.Element {
+export function Switch({
+  logNode: input,
+  logMeta,
+  onChange,
+  ...props
+}: SwitchProps): React.JSX.Element {
   const { children, className, variant = 'solid', size = 'm', color = 'primary' } = props;
-  const state = useToggleState(props);
+  const { logNode, attributes, record } = useLogHost({ logNode: input, logMeta });
+  const state = useToggleState({
+    ...props,
+    onChange(selected) {
+      record('change');
+      return onChange?.(selected);
+    },
+  });
   const ref = useRef<HTMLInputElement>(null);
   const { inputProps } = useSwitch(props, state, ref);
   const { isFocusVisible, focusProps } = useFocusRing();
   const dataAttributes = filterDataAttributes(props);
 
   return (
-    <label
-      {...dataAttributes}
-      className={cn(
-        'group inline-flex items-center cursor-pointer select-none gap-3',
-        props.isDisabled && 'opacity-50 cursor-not-allowed',
-        className
-      )}
-    >
-      <VisuallyHidden>
-        <input {...inputProps} {...focusProps} ref={ref} />
-      </VisuallyHidden>
-      <div
-        aria-hidden="true"
+    <LogProvider logNode={logNode}>
+      <label
+        {...dataAttributes}
         className={cn(
-          trackVariants({ variant, size, color }),
-          isFocusVisible && 'ring-2 ring-offset-2 ring-[var(--rb-ring)]',
-          props.isDisabled && 'grayscale-[0.5]'
+          'group inline-flex items-center cursor-pointer select-none gap-3',
+          props.isDisabled && 'opacity-50 cursor-not-allowed',
+          className
         )}
-        data-selected={state.isSelected}
+        {...attributes}
       >
-        <div className={thumbVariants({ variant, size, color })} data-selected={state.isSelected} />
-      </div>
-      {children && (
-        <Text
-          bold={state.isSelected}
-          color={state.isSelected ? 'default' : 'muted'}
-          size={size}
-          type="label"
+        <VisuallyHidden>
+          <input {...inputProps} {...focusProps} ref={ref} />
+        </VisuallyHidden>
+        <div
+          aria-hidden="true"
+          className={cn(
+            trackVariants({ variant, size, color }),
+            isFocusVisible && 'ring-2 ring-offset-2 ring-[var(--rb-ring)]',
+            props.isDisabled && 'grayscale-[0.5]'
+          )}
+          data-selected={state.isSelected}
         >
-          {children}
-        </Text>
-      )}
-    </label>
+          <div
+            className={thumbVariants({ variant, size, color })}
+            data-selected={state.isSelected}
+          />
+        </div>
+        {children && (
+          <Text
+            bold={state.isSelected}
+            color={state.isSelected ? 'default' : 'muted'}
+            logNode="label"
+            size={size}
+            type="label"
+          >
+            {children}
+          </Text>
+        )}
+      </label>
+    </LogProvider>
   );
 }

@@ -6,7 +6,7 @@ import { ExpLayout } from '../components/ExpLayout';
 /** Renders the link generator inside the experiments layout. */
 function AnchorerPage() {
   return (
-    <ExpLayout>
+    <ExpLayout logNode="anchorer">
       <Anchorer />
     </ExpLayout>
   );

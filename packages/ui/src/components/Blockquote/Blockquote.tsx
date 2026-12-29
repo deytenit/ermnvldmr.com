@@ -2,15 +2,19 @@ import { cn, castRef, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../LogProvider';
+import { stripLogProps, useLogHost } from '../LogProvider/useLogHost';
 import { Text } from '../Text/Text';
 
+import type { LogProps } from '../LogProvider';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 
 /**
  * Controls the appearance and spacing of a quotation.
  */
 export interface BlockquoteProps
-  extends ClassNameProps,
+  extends LogProps,
+    ClassNameProps,
     TestIdProps,
     React.BlockquoteHTMLAttributes<HTMLQuoteElement> {
   /** Quoted content and an optional Blockquote.Citation. */
@@ -60,15 +64,19 @@ const BlockquoteComponent = forwardRef<HTMLQuoteElement, BlockquoteProps>(functi
   },
   ref
 ) {
+  const { logNode, attributes } = useLogHost({ logNode: props.logNode });
   return (
-    <blockquote
-      {...props}
-      ref={ref}
-      className={cn(blockquoteVariants({ variant, indent, gutterBottom }), className)}
-      data-testid={testId}
-    >
-      {children}
-    </blockquote>
+    <LogProvider logNode={logNode}>
+      <blockquote
+        {...stripLogProps(props)}
+        ref={ref}
+        className={cn(blockquoteVariants({ variant, indent, gutterBottom }), className)}
+        data-testid={testId}
+        {...attributes}
+      >
+        {children}
+      </blockquote>
+    </LogProvider>
   );
 });
 
@@ -76,7 +84,8 @@ const BlockquoteComponent = forwardRef<HTMLQuoteElement, BlockquoteProps>(functi
  * Identifies the source displayed below a quotation.
  */
 export interface BlockquoteCitationProps
-  extends ClassNameProps,
+  extends LogProps,
+    ClassNameProps,
     TestIdProps,
     Omit<React.HTMLAttributes<HTMLElement>, 'prefix'> {
   /** Author or source of the quotation. */
@@ -89,18 +98,22 @@ const CitationComponent = forwardRef<HTMLElement, BlockquoteCitationProps>(funct
   { children, prefix = '— ', className, 'data-testid': testId, ...props },
   ref
 ) {
+  const { logNode, attributes } = useLogHost({ logNode: props.logNode });
   return (
-    <footer
-      {...props}
-      ref={castRef<HTMLElement>(ref)}
-      className={cn('mt-4 flex items-center', className)}
-      data-testid={testId}
-    >
-      <Text color="muted" size="m" type="label">
-        {prefix}
-        {children}
-      </Text>
-    </footer>
+    <LogProvider logNode={logNode}>
+      <footer
+        {...stripLogProps(props)}
+        ref={castRef<HTMLElement>(ref)}
+        className={cn('mt-4 flex items-center', className)}
+        data-testid={testId}
+        {...attributes}
+      >
+        <Text color="muted" logNode="attribution" size="m" type="label">
+          {prefix}
+          {children}
+        </Text>
+      </footer>
+    </LogProvider>
   );
 });
 

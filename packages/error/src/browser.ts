@@ -1,10 +1,8 @@
-import { isError } from './isError.js';
-
-import { toError } from './index.js';
+import { isError } from './index.js';
 
 declare const process: { env: { NODE_ENV?: string } };
 
-/** Extra reporting context. Only include non-sensitive string tags. */
+/** Legacy reporting options. Free-form values are ignored for privacy. */
 export interface CaptureExceptionOptions {
   tags?: Readonly<Record<string, string>> & { source?: never; level?: never; phase?: never };
   release?: string;
@@ -35,14 +33,50 @@ const isTracker = (value: unknown): value is Tracker =>
   'captureException' in value &&
   typeof value.captureException === 'function';
 
+/**
+ * Check preferences at dispatch time, failing closed when storage is unavailable.
+ * @example
+ * if (isReportingAllowed()) {
+ *   send();
+ * }
+ */
+export function isReportingAllowed(): boolean {
+  try {
+    const navigator = window.navigator;
+    const flags: unknown[] = [
+      navigator.doNotTrack,
+      'msDoNotTrack' in navigator ? navigator.msDoNotTrack : undefined,
+      'doNotTrack' in window ? window.doNotTrack : undefined,
+    ];
+    return (
+      !flags.some((flag) => flag === '1' || flag === 1 || flag === 'yes') &&
+      !window.document.documentElement.hasAttribute('data-telemetry-disabled') &&
+      window.localStorage.getItem('umami.disabled') === null
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Check eligibility before creating a potentially expensive application error.
+ * @example
+ * if (canCaptureException()) {
+ *   captureException(createError());
+ * }
+ */
+export function canCaptureException(): boolean {
+  try {
+    return isReportingAllowed() && 'umami' in window && isTracker(window.umami);
+  } catch {
+    return false;
+  }
+}
+
 let reporting = false;
 
-const report = (
-  getError: () => Report,
-  tags: Record<string, string>,
-  options?: CaptureExceptionOptions
-): void => {
-  if (reporting || typeof window === 'undefined') {
+const report = (getError: () => Report, tags: Record<string, string>): void => {
+  if (reporting || !isReportingAllowed()) {
     return;
   }
   reporting = true;
@@ -52,16 +86,7 @@ const report = (
       return;
     }
 
-    for (const [key, value] of Object.entries(options?.tags ?? {})) {
-      if (key !== 'phase' && !(key in tags) && typeof value === 'string') {
-        tags[key] = value;
-      }
-    }
-    const result: unknown = tracker.captureException(getError(), {
-      release: options?.release,
-      environment: options?.environment,
-      tags,
-    });
+    const result: unknown = tracker.captureException(getError(), { tags });
     Promise.resolve(result).catch(() => undefined);
   } catch {
     // Tracking failures must not replace the original application error.
@@ -70,13 +95,17 @@ const report = (
   }
 };
 
+const exceptionReport = (error: unknown): Report =>
+  isError(error) ? error : { name: 'Error', message: 'Handled exception', stack: '' };
+
 /**
  * Report a handled failure without changing the original error or its stack.
  * @example
- * captureException(error, { tags: { feature: 'search' } });
+ * captureException(error);
  */
 export function captureException(error: unknown, options?: CaptureExceptionOptions): void {
-  report(() => toError(error), { source: 'manual', level: 'error' }, options);
+  void options;
+  report(() => exceptionReport(error), { source: 'manual', level: 'error' });
 }
 
 const consoleReport = (level: 'error' | 'warn', args: unknown[]): Report => {
@@ -85,18 +114,9 @@ const consoleReport = (level: 'error' | 'warn', args: unknown[]): Report => {
     return error;
   }
 
-  const name = level === 'warn' ? 'ConsoleWarning' : 'ConsoleError';
-  const message = args
-    .slice(0, 20)
-    .map((arg) => {
-      if (arg !== null && (typeof arg === 'object' || typeof arg === 'function')) {
-        return '[object]';
-      }
-      return String(arg);
-    })
-    .join(' ')
-    .slice(0, 500);
-  return { name, message: message || name, stack: '' };
+  return level === 'warn'
+    ? { name: 'ConsoleWarning', message: 'Console warning', stack: '' }
+    : { name: 'ConsoleError', message: 'Console error', stack: '' };
 };
 
 const isProduction = (): boolean => {
@@ -134,7 +154,7 @@ export function captureReactException(
   phase: 'caught' | 'recoverable',
   info?: { componentStack?: string }
 ): void {
-  report(() => toError(error), { source: 'react', level: 'error', phase });
+  report(() => exceptionReport(error), { source: 'react', level: 'error', phase });
   if (info) {
     const stack = info.componentStack ? [info.componentStack] : [];
     logLocally(`[React] ${phase} error:`, error, ...stack);

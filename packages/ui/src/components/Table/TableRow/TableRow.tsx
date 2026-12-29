@@ -2,13 +2,17 @@ import { cn, castRef, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../../LogProvider';
+import { stripLogProps, useLogHost } from '../../LogProvider/useLogHost';
 import { useTableContext } from '../contexts/TableContext/TableContext';
 import { TableRowContext } from '../contexts/TableRowContext/TableRowContext';
+
+import type { LogProps } from '../../LogProvider';
 
 /**
  * Props for the TableRow component.
  */
-export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
+export interface TableRowProps extends LogProps, React.HTMLAttributes<HTMLTableRowElement> {
   /**
    * Removes the bottom border.
    * @default false
@@ -56,8 +60,8 @@ const rowVariants = cva('transition-colors', {
  *
  * @example
  * ```tsx
- * <Table.Row selected hoverable>
- *   <Table.Cell>Row Data</Table.Cell>
+ * <Table.Row logNode="row" selected hoverable>
+ *   <Table.Cell logNode="cell">Row Data</Table.Cell>
  * </Table.Row>
  * ```
  */
@@ -66,24 +70,28 @@ export const TableRow = genericMemo(
     { className, children, noBorder, hoverable, selected, ...props },
     ref
   ) {
+    const { logNode, attributes } = useLogHost({ logNode: props.logNode });
     const context = useTableContext();
     const isHoverable = hoverable ?? context.hoverable;
     const isNoBorder = noBorder ?? context.variant === 'ghost';
     const rowContext = React.useMemo(() => ({ noBorder: isNoBorder }), [isNoBorder]);
 
     return (
-      <TableRowContext.Provider value={rowContext}>
-        <tr
-          {...props}
-          ref={castRef<HTMLTableRowElement>(ref)}
-          className={cn(
-            rowVariants({ hoverable: isHoverable, striped: context.striped, selected }),
-            className
-          )}
-        >
-          {children}
-        </tr>
-      </TableRowContext.Provider>
+      <LogProvider logNode={logNode}>
+        <TableRowContext.Provider value={rowContext}>
+          <tr
+            {...stripLogProps(props)}
+            ref={castRef<HTMLTableRowElement>(ref)}
+            className={cn(
+              rowVariants({ hoverable: isHoverable, striped: context.striped, selected }),
+              className
+            )}
+            {...attributes}
+          >
+            {children}
+          </tr>
+        </TableRowContext.Provider>
+      </LogProvider>
     );
   })
 );

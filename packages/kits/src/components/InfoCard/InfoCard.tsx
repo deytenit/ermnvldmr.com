@@ -42,13 +42,20 @@ const InfoCardRoot = forwardRef<HTMLElement, InfoCardProps>(function InfoCard(
   { children, className, variant, colSpan, rowSpan, href, onPress, ...props },
   ref
 ) {
+  const interaction =
+    href !== undefined
+      ? { href, logMeta: undefined }
+      : onPress
+        ? { onPress, logMeta: undefined }
+        : {};
+
   return (
     <Container
       {...props}
       ref={castRef<HTMLElement>(ref)}
       className={cn(infoCardVariants({ variant, colSpan, rowSpan }), className)}
-      href={href}
-      onPress={onPress}
+      {...interaction}
+      logNode="card"
     >
       {children}
     </Container>

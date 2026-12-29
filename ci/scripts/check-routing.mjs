@@ -16,7 +16,13 @@ if (service === 'docs') {
   }
 
   const home = await checkDocsRoute('/en/');
-  await checkDocsRoute('/ru/');
+  const russianHome = await checkDocsRoute('/ru/');
+  for (const page of [home, russianHome]) {
+    assert.match(
+      page.toString(),
+      /href=["']?https:\/\/static\.ermnvldmr\.com\/privacy-policy\.txt(?=["'\s>])/
+    );
+  }
   await checkDocsRoute('/en/apex/');
 
   // Hextra embeds the fingerprinted index URL in the locale's search script.

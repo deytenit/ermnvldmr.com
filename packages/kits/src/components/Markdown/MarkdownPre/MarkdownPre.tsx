@@ -22,7 +22,9 @@ function isCodeLanguage(lang: string): lang is CodeLanguage {
  *
  * Wraps content in the design system CodeBlock.
  */
-export const MarkdownPre = memo(function MarkdownPre(props: CodeBlockProps) {
+export const MarkdownPre = memo(function MarkdownPre(
+  props: Omit<CodeBlockProps, 'logNode' | 'logMeta'>
+) {
   const { children, ...rest } = props;
 
   // MDX often passes a <code> element as the only child of <pre>.
@@ -42,7 +44,7 @@ export const MarkdownPre = memo(function MarkdownPre(props: CodeBlockProps) {
   }, [children]);
 
   return (
-    <CodeBlock language={language} {...rest}>
+    <CodeBlock language={language} {...rest} logMeta={undefined} logNode="code-block">
       {children}
     </CodeBlock>
   );

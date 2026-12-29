@@ -4,5 +4,6 @@ export * from './components/Markdown/Markdown';
 export * from './components/Page/index';
 export * from './components/PageHead/index';
 export * from './components/Snow/Snow';
+export * from './components/TelemetrySwitch/TelemetrySwitch';
 export * from './components/ThemeSwitch/index';
 export * from './components/Time/index';

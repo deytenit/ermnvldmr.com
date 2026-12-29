@@ -48,13 +48,14 @@ export function ThemeSwitch({
   };
 
   return (
-    <HStack align="center" gap={2}>
-      <HStack align="center" gap={1.5}>
+    <HStack align="center" gap={2} logNode="theme">
+      <HStack align="center" gap={1.5} logNode="modes">
         {lightIcon}
         <Switch
           aria-label="Toggle dark mode"
-          data-umami-event="theme-toggle"
           isSelected={isDark}
+          logMeta={undefined}
+          logNode="toggle"
           size={size}
           variant="outline"
           onChange={handleToggle}
@@ -64,7 +65,8 @@ export function ThemeSwitch({
       <Button
         aria-label="Follow system theme"
         color={preference === 'system' ? 'primary' : 'neutral'}
-        data-umami-event="theme-system"
+        logMeta={undefined}
+        logNode="system"
         renderStartIcon={systemIcon ? () => systemIcon : undefined}
         size="s"
         variant={preference === 'system' ? 'solid' : 'ghost'}

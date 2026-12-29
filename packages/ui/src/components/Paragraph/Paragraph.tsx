@@ -9,7 +9,7 @@ import type { TextProps } from '../Text/Text';
 /**
  * Props for the Paragraph component.
  */
-export interface ParagraphProps extends Omit<TextProps, 'as'> {
+export interface ParagraphProps extends Omit<TextProps, 'as' | 'logMeta'> {
   /** Whether to add a bottom margin (standard vertical rhythm) */
   gutterBottom?: boolean;
   /** Whether to indent the first line */

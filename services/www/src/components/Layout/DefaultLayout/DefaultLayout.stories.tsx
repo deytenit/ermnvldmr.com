@@ -19,10 +19,12 @@ export default meta;
 type Story = StoryObj<typeof DefaultLayout>;
 
 const StoryPage = () => (
-  <VStack className="py-12" gap={8}>
-    <VStack gap={4}>
-      <Header level={1}>Default Layout Shell</Header>
-      <Paragraph size="l">
+  <VStack className="py-12" gap={8} logNode="page">
+    <VStack gap={4} logNode="introduction">
+      <Header level={1} logNode="title">
+        Default Layout Shell
+      </Header>
+      <Paragraph logNode="description" size="l">
         This is the standard site shell used for most pages in the www service. It includes the
         common Header, a constrained PageContainer for content, and the persistent Footer with the
         rainbow peek.
@@ -31,13 +33,15 @@ const StoryPage = () => (
 
     <PageColumns gap={8}>
       <PageColumn size="full">
-        <VStack gap={4}>
-          <Header level={2}>Main Content Area</Header>
-          <Paragraph>
+        <VStack gap={4} logNode="content">
+          <Header level={2} logNode="title">
+            Main Content Area
+          </Header>
+          <Paragraph logNode="details">
             The main content area is automatically wrapped in a PageContainer, ensuring it stays
             centered and follows the site&apos;s width constraints.
           </Paragraph>
-          <Paragraph>
+          <Paragraph logNode="paragraph">
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
             incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
             exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
@@ -45,9 +49,15 @@ const StoryPage = () => (
         </VStack>
       </PageColumn>
       <PageColumn size="small">
-        <VStack className="p-4 bg-slate-50 dark:bg-slate-900 border rounded-lg" gap={4}>
-          <Header level={3}>Sidebar</Header>
-          <Paragraph size="s">
+        <VStack
+          className="p-4 bg-slate-50 dark:bg-slate-900 border rounded-lg"
+          gap={4}
+          logNode="sidebar"
+        >
+          <Header level={3} logNode="title">
+            Sidebar
+          </Header>
+          <Paragraph logNode="summary" size="s">
             This sidebar is placed inside a PageColumn with size=&quot;small&quot;.
           </Paragraph>
         </VStack>
@@ -82,9 +92,11 @@ export const Slim: Story = {
 export const Centered: Story = {
   args: {
     children: (
-      <VStack align="center" className="text-center" gap={6}>
-        <Header level={1}>Welcome Home</Header>
-        <Paragraph size="l">
+      <VStack align="center" className="text-center" gap={6} logNode="welcome">
+        <Header level={1} logNode="title">
+          Welcome Home
+        </Header>
+        <Paragraph logNode="description" size="l">
           This content is perfectly centered vertically in the viewport. The footer is still peeking
           at the bottom.
         </Paragraph>
@@ -100,10 +112,12 @@ export const Centered: Story = {
 export const LongPage: Story = {
   args: {
     children: (
-      <VStack className="py-12" gap={8}>
-        <Header level={1}>Scroll Down to see the Footer</Header>
+      <VStack className="py-12" gap={8} logNode="scroll">
+        <Header level={1} logNode="title">
+          Scroll Down to see the Footer
+        </Header>
         {Array.from({ length: 10 }, (_, index) => index + 1).map((number) => (
-          <Paragraph key={number}>
+          <Paragraph key={number} logNode="paragraph">
             Scrollable block {number}: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
             do eiusmod tempor incididunt ut labore et dolore magna aliqua.
           </Paragraph>

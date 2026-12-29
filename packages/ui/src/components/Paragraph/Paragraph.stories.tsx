@@ -7,6 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta: Meta<typeof Paragraph> = {
   title: 'components/Paragraph',
   component: Paragraph,
+  args: { logNode: 'paragraph' },
   tags: ['autodocs'],
   argTypes: {
     align: { control: 'select', options: ['left', 'center', 'right', 'justify'] },
@@ -60,15 +61,15 @@ export const Editorial: Story = {
 export const VerticalRhythm: Story = {
   render: () => (
     <div className="max-w-md border p-4">
-      <Paragraph gutterBottom>
+      <Paragraph gutterBottom logNode="paragraph">
         This is the first paragraph with <code>gutterBottom</code> enabled. It adds a margin at the
         bottom to separate it from the next block of text, establishing a clear vertical rhythm.
       </Paragraph>
-      <Paragraph gutterBottom>
+      <Paragraph gutterBottom logNode="paragraph">
         The second paragraph also has <code>gutterBottom</code>. Notice the consistent spacing
         between these blocks.
       </Paragraph>
-      <Paragraph>
+      <Paragraph logNode="paragraph">
         This final paragraph does not have <code>gutterBottom</code>, so any subsequent elements
         would be placed immediately after it without the extra spacing.
       </Paragraph>

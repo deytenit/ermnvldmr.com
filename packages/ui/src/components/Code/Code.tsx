@@ -4,9 +4,12 @@ import React, { memo, useCallback, useContext, useEffect, useRef, useState } fro
 import { usePress } from 'react-aria';
 
 import { LinkContext } from '../Link/LinkContext';
+import { LogProvider } from '../LogProvider';
+import { useLogHost } from '../LogProvider/useLogHost';
 import { useCodeContext } from './contexts/CodeContext/CodeContext';
 import { codeHighlighter, SUPPORTED_LANGUAGES } from './lib/highlighter/highlighter';
 
+import type { InteractionLogProps } from '../LogProvider';
 import type { CodeLanguage } from './lib/highlighter/highlighter';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 
@@ -58,7 +61,7 @@ const inlineVariants = cva(
 /**
  * Props for the Code component.
  */
-export interface CodeProps extends ClassNameProps, TestIdProps {
+export interface CodeProps extends InteractionLogProps, ClassNameProps, TestIdProps {
   /** The content to display. Can be a string or pre-highlighted HTML elements. */
   children: React.ReactNode;
 
@@ -83,12 +86,15 @@ export interface CodeProps extends ClassNameProps, TestIdProps {
  * When used standalone, it renders an inline snippet that is clickable to copy.
  */
 export const Code = memo(function Code({
+  logNode: input,
+  logMeta,
   children,
   copyValue,
   language: propsLanguage,
   className,
   'data-testid': testId,
 }: CodeProps) {
+  const { logNode, attributes, record } = useLogHost({ logNode: input, logMeta });
   const context = useCodeContext();
   const isLinkLabel = useContext(LinkContext);
   const [isCopied, setIsCopied] = useState(false);
@@ -121,10 +127,11 @@ export const Code = memo(function Code({
   }, [copyValue]);
 
   const onCopyPress = useCallback(() => {
+    record('press');
     handleCopy().catch((error: unknown) => {
       console.error('Failed to copy code:', error);
     });
-  }, [handleCopy]);
+  }, [handleCopy, record]);
 
   useEffect(() => {
     if (!isCopied) {
@@ -172,6 +179,7 @@ export const Code = memo(function Code({
           ref={divRef}
           className={cn(highlightedVariants({ showLineNumbers }), className)}
           data-testid={testId}
+          {...attributes}
         />
       );
     }
@@ -189,33 +197,41 @@ export const Code = memo(function Code({
     }
 
     return (
-      <code
-        ref={codeRef}
-        className={cn(blockVariants({ showLineNumbers }), className)}
-        data-testid={testId}
-      >
-        {content}
-      </code>
+      <LogProvider logNode={logNode}>
+        <code
+          ref={codeRef}
+          className={cn(blockVariants({ showLineNumbers }), className)}
+          data-testid={testId}
+          {...attributes}
+        >
+          {content}
+        </code>
+      </LogProvider>
     );
   }
 
   if (isLinkLabel) {
     return (
-      <code className={cn(inlineVariants(), className)} data-testid={testId}>
-        {children}
-      </code>
+      <LogProvider logNode={logNode}>
+        <code className={cn(inlineVariants(), className)} data-testid={testId} {...attributes}>
+          {children}
+        </code>
+      </LogProvider>
     );
   }
 
   return (
-    <button
-      {...pressProps}
-      aria-label="Copy code snippet"
-      className={cn(inlineVariants({ isCopied }), className)}
-      data-testid={testId}
-      type="button"
-    >
-      <code ref={codeRef}>{children}</code>
-    </button>
+    <LogProvider logNode={logNode}>
+      <button
+        {...pressProps}
+        aria-label="Copy code snippet"
+        className={cn(inlineVariants({ isCopied }), className)}
+        data-testid={testId}
+        type="button"
+        {...attributes}
+      >
+        <code ref={codeRef}>{children}</code>
+      </button>
+    </LogProvider>
   );
 });

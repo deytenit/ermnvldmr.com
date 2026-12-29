@@ -24,28 +24,39 @@ function ErrorPage() {
 
   return (
     <IndexLayout>
-      <VStack align="center" className="h-screen w-screen" justify="center">
-        <VStack align="start" gap={8}>
-          <Header level={1}>
+      <VStack align="center" className="h-screen w-screen" justify="center" logNode="error">
+        <VStack align="start" gap={8} logNode="content">
+          <Header level={1} logNode="title">
             Exceptional Situation
             {status > 0 && (
               <>
                 {' '}
-                <Link href={getHttpStatusUrl(status)} size="l" type="display">
+                <Link
+                  href={getHttpStatusUrl(status)}
+                  logMeta={undefined}
+                  logNode="status"
+                  size="l"
+                  type="display"
+                >
                   #{status}
                 </Link>
               </>
             )}
           </Header>{' '}
-          <Paragraph>
+          <Paragraph logNode="description">
             This location is unavailable at the moment — static content does not dwell here
           </Paragraph>
-          <HStack className="w-full" justify="between">
+          <HStack className="w-full" justify="between" logNode="links">
             <span>
-              <Link href={`mailto:${AUTHOR_EMAIL}`}>{AUTHOR_NAME}</Link>, {getCurrentYear()}
+              <Link href={`mailto:${AUTHOR_EMAIL}`} logMeta={undefined} logNode="author">
+                {AUTHOR_NAME}
+              </Link>
+              , {getCurrentYear()}
             </span>
             <span>
-              <Link href={SITE_URL}>ermnvldmr.com</Link>
+              <Link href={SITE_URL} logMeta={undefined} logNode="website">
+                ermnvldmr.com
+              </Link>
             </span>
           </HStack>
         </VStack>

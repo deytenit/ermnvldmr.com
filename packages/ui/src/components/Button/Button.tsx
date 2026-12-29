@@ -3,6 +3,10 @@ import { cva } from 'class-variance-authority';
 import React, { forwardRef, useCallback } from 'react';
 import { useButton, useLink, useFocusRing, useHover, useObjectRef } from 'react-aria';
 
+import { LogProvider } from '../LogProvider';
+import { useLogHost } from '../LogProvider/useLogHost';
+
+import type { InteractionLogProps } from '../LogProvider';
 import type { ClassNameProps, DataAttributes, TestIdProps } from '@ermnvldmr/stl';
 import type { AriaButtonProps, AriaLinkOptions } from 'react-aria';
 
@@ -34,7 +38,7 @@ export type ButtonSize = 's' | 'm' | 'l';
 /**
  * Props shared by both action and link button variants.
  */
-interface BaseButtonProps extends ClassNameProps, TestIdProps, DataAttributes {
+interface BaseButtonProps extends InteractionLogProps, ClassNameProps, TestIdProps, DataAttributes {
   /** Content to be rendered inside the button */
   children?: React.ReactNode;
   /** Visual style variant */
@@ -316,7 +320,17 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
     isDisabled = false,
     isIconOnly: isIconOnlyProp,
     href,
+    logNode: input,
+    logMeta,
+    onPress,
+    ...control
   } = props;
+
+  const { logNode, attributes, record } = useLogHost({ logNode: input, logMeta });
+  const handlePress: NonNullable<AriaButtonProps['onPress']> = (event) => {
+    record('press');
+    return onPress?.(event);
+  };
 
   const targetRef = useObjectRef<HTMLElement>(ref);
   const setTarget = useCallback(
@@ -331,7 +345,8 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
   // Hooks for interactions
   // We explicitly construct the props object to avoid unsafe casting of the Union type.
   const buttonHookProps = {
-    ...props,
+    ...control,
+    onPress: handlePress,
     isDisabled,
     elementType: href ? ('a' as const) : ('button' as const),
   };
@@ -339,7 +354,8 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
   const { buttonProps } = useButton(buttonHookProps, targetRef);
 
   const linkHookProps: AriaLinkOptions = {
-    ...props,
+    ...control,
+    onPress: handlePress,
     isDisabled,
     elementType: 'a',
     href: typeof href === 'string' ? href : undefined,
@@ -377,36 +393,38 @@ const ButtonComponent = forwardRef<HTMLElement, ButtonProps>(function Button(pro
     </>
   );
 
-  const dataAttributes = filterDataAttributes(props);
-
-  if (href) {
-    return (
-      <a
-        {...linkProps}
-        {...focusProps}
-        {...hoverProps}
-        {...dataAttributes}
-        ref={setTarget}
-        className={sharedClasses}
-        data-testid={testId}
-      >
-        {content}
-      </a>
-    );
-  }
+  const dataAttributes = filterDataAttributes(control);
 
   return (
-    <button
-      {...buttonProps}
-      {...focusProps}
-      {...hoverProps}
-      {...dataAttributes}
-      ref={setTarget}
-      className={sharedClasses}
-      data-testid={testId}
-    >
-      {content}
-    </button>
+    <LogProvider logNode={logNode}>
+      {href ? (
+        <a
+          {...linkProps}
+          {...focusProps}
+          {...hoverProps}
+          {...dataAttributes}
+          ref={setTarget}
+          className={sharedClasses}
+          data-testid={testId}
+          {...attributes}
+        >
+          {content}
+        </a>
+      ) : (
+        <button
+          {...buttonProps}
+          {...focusProps}
+          {...hoverProps}
+          {...dataAttributes}
+          ref={setTarget}
+          className={sharedClasses}
+          data-testid={testId}
+          {...attributes}
+        >
+          {content}
+        </button>
+      )}
+    </LogProvider>
   );
 });
 

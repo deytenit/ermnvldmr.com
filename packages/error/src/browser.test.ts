@@ -21,14 +21,19 @@ const captured = (index: number) => {
   return call;
 };
 
-const tracker = () => {
+const storage = { getItem: vi.fn<(key: string) => string | null>(() => null) };
+const tracker = (localStorage: Pick<Storage, 'getItem'> = storage) => {
   const config = {
     domains: 'example.com',
     errors: false,
     beforeSend: (type: string, payload: Record<string, unknown>) => payload,
   };
-  const page = { umamiConfig: config };
-  runInNewContext(script, { window: page });
+  const page = {
+    umamiConfig: config,
+    localStorage,
+    location: { origin: 'https://exp.ermnvldmr.com' },
+  };
+  runInNewContext(script, { window: page, URL });
   return page.umamiConfig;
 };
 
@@ -36,7 +41,12 @@ describe('browser', () => {
   beforeEach(() => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubGlobal('console', { ...output });
-    vi.stubGlobal('window', { umami: { captureException: send } });
+    vi.stubGlobal('window', {
+      navigator: {},
+      document: { documentElement: { hasAttribute: () => false } },
+      localStorage: storage,
+      umami: { captureException: send },
+    });
   });
 
   afterEach(() => {
@@ -47,94 +57,371 @@ describe('browser', () => {
     vi.resetAllMocks();
   });
 
-  it('enables errors with the hook, preserves other configuration and passes events through', () => {
+  it('keeps only the public page section, coarse context and hourly salt', () => {
     const config = tracker();
     expect(config.errors).toBe(true);
     expect(config.domains).toBe('example.com');
-    const event = { name: 'click' };
-    expect(config.beforeSend('event', event)).toBe(event);
-    expect(config.beforeSend('identify', event)).toBe(event);
+    const page = config.beforeSend('event', {
+      website: 'site',
+      url: 'https://exp.ermnvldmr.com/qriosity?href=secret#secret',
+      id: 'secret',
+      title: 'secret',
+      referrer: 'https://private.example/',
+      screen: '393x855',
+      language: 'ru-RU',
+      data: { text: 'secret' },
+      salt: '2026-12-28T13',
+    });
+    expect(page).toEqual({
+      website: 'site',
+      url: '/qriosity',
+      screen: '0-599',
+      language: 'ru',
+      salt: '2026-12-28T13',
+    });
   });
 
-  it.each(['TypeError', 'Error', '/orders/123', 'User42Error', 'a'.repeat(201), 'ConsoleWarning'])(
-    'normalizes automatic reports for %s and preserves tracker context',
+  it('permits only known event names and locale targets', () => {
+    const { beforeSend } = tracker();
+    expect(beforeSend('event', { name: 'theme-toggle', data: { input: 'secret' } })).toEqual({
+      name: 'theme-toggle',
+      url: '/',
+    });
+    expect(
+      beforeSend('event', { name: 'locale-switch', data: { target: 'en', input: 'secret' } })
+    ).toEqual({ name: 'locale-switch', url: '/', data: { target: 'en' } });
+    expect(beforeSend('event', { name: 'locale-switch', data: { target: 'secret' } })).toEqual({
+      name: 'locale-switch',
+      url: '/',
+    });
+    expect(beforeSend('event', { name: 'secret' })).toBeNull();
+    expect(beforeSend('identify', { id: 'secret' })).toBeNull();
+    expect(beforeSend('replay', { data: 'secret' })).toBeNull();
+  });
+
+  it('limits performance measurements and preserves rotation on all reports', () => {
+    const { beforeSend } = tracker();
+    const salt = '2026-12-28T13';
+    expect(
+      beforeSend('performance', {
+        salt,
+        url: '/ru/apex/secret',
+        lcp: 123,
+        cls: 0.2,
+        inp: 45,
+        ttfb: 2,
+        fcp: 46,
+        duration: 567,
+        extra: 'secret',
+        screen: '1366x768',
+      })
+    ).toEqual({
+      salt,
+      url: '/ru/apex',
+      lcp: 123,
+      cls: 0.2,
+      inp: 45,
+      ttfb: 2,
+      fcp: 46,
+      screen: '1200+',
+    });
+    expect(beforeSend('performance', { lcp: -1, inp: Infinity, cls: 101, ttfb: 90000 })).toBeNull();
+    expect(beforeSend('error', { salt })).toMatchObject({ salt });
+    expect(
+      beforeSend('event', {
+        salt: 'secret',
+        url: 'https://other.invalid/private',
+        language: 'secret',
+      })
+    ).toEqual({ url: '/' });
+  });
+
+  it.each(['event', 'identify', 'performance', 'error'])(
+    'blocks %s when opted out or storage is inaccessible',
+    (type) => {
+      const optedOut = tracker({ getItem: (key) => (key === 'umami.disabled' ? '1' : null) });
+      const unavailable = tracker({
+        getItem: () => {
+          throw new Error('Storage disabled');
+        },
+      });
+      expect(optedOut.beforeSend(type, {})).toBeNull();
+      expect(unavailable.beforeSend(type, {})).toBeNull();
+    }
+  );
+
+  it.each(['TypeError', 'Error', '/orders/123', 'PrivateNameError', 'ConsoleWarning'])(
+    'serializes only safe automatic report fields for %s',
     (name) => {
       const payload = {
         name,
         handled: false,
-        message: ' ',
+        message: 'Entered text, https://example.com/orders/123?email=user@example.com#private',
+        stack: 'Error: private\n    at private (https://example.com/static/js/index.js:2:3)',
         cause: 'private',
         metadata: { id: 1 },
-        tags: { source: 'console', level: 'warn', phase: 'caught' },
-        fingerprint: ['bad'],
-        eventId: 'original',
-        release: '1',
-        environment: 'prod',
-        url: '/page',
-        timestamp: 123,
+        tags: { source: 'console', level: 'warn', phase: 'caught', user: 'private' },
+        fingerprint: ['private'],
+        release: 'private',
+        environment: 'private',
+        url: '/orders/123?private#private',
+        id: 'private',
+        salt: 'private',
+        extra: { toJSON: () => 'private' },
       };
-      expect(tracker().beforeSend('error', payload)).toEqual({
+      const report = tracker().beforeSend('error', payload);
+      expect(JSON.parse(JSON.stringify(report))).toEqual({
         name: name === 'TypeError' ? name : 'Error',
         handled: false,
-        message: 'Non-Error exception',
+        message: 'Unhandled exception',
         stack: '',
         tags: { source: 'browser', level: 'error' },
-        eventId: 'original',
-        release: '1',
-        environment: 'prod',
-        url: '/page',
-        timestamp: 123,
+        url: '/',
       });
     }
   );
 
-  it('keeps identity and stacks and limits manual tags without exposing local context', () => {
-    const error = new InvariantError('Missing root', {
+  it('keeps bounded same-origin bundle locations without function names, paths or hashes', () => {
+    const stack = [
+      'TypeError: form value',
+      '    at private (https://exp.ermnvldmr.com/desktop/static/js/anchorer.abcde123.js:2:321)',
+      'private@https://exp.ermnvldmr.com/mobile/static/js/lib-react.abcde123.js:3:42',
+      '    at /en/desktop/static/js/async/1234.abcdef12.js:1:12345',
+      '    at https://exp.ermnvldmr.com/private/index.js:4:5',
+      '    at /static/js/private.abcde123.js:3:5',
+      '    at /static/js/index.abcde123.js?input=private:1:2',
+      '    at /static/js/index.abcde123.js:1:123456789012',
+      '    at private (file:///private.js:1:2)',
+    ].join('\n');
+    const config = tracker();
+    const report = config.beforeSend('error', { stack, url: '/anchorer?input=private#private' });
+    expect(report.url).toBe('/anchorer');
+    expect(report.stack).toBe('at /anchorer.js:2:321\nat /lib-react.js:3:42\nat /chunk.js:1:12345');
+    const repeated = config.beforeSend('error', { stack: stack.repeat(20) });
+    expect(String(repeated.stack).split('\n')).toHaveLength(10);
+  });
+
+  it('honors an existing asynchronous hook and removes any extra fields it returns', async () => {
+    const previous = vi.fn((_type: string, payload: object) =>
+      Promise.resolve({ ...payload, id: 'private' })
+    );
+    const page = { umamiConfig: { beforeSend: previous }, localStorage: storage };
+    runInNewContext(script, { window: page, URL });
+    const report = await page.umamiConfig.beforeSend('error', { name: 'RangeError' });
+    expect(previous).toHaveBeenCalledOnce();
+    expect(report).toMatchObject({ name: 'RangeError' });
+    expect(JSON.stringify(report)).not.toContain('private');
+  });
+
+  it('rechecks opt-out after an asynchronous hook and respects browser DNT', async () => {
+    const previous = vi.fn((_type: string, payload: object) => Promise.resolve(payload));
+    const page = {
+      umamiConfig: { beforeSend: previous },
+      localStorage: storage,
+      navigator: { doNotTrack: '0' },
+    };
+    runInNewContext(script, { window: page, URL });
+    const pending = page.umamiConfig.beforeSend('error', { name: 'Error' });
+    storage.getItem.mockReturnValueOnce('1');
+    expect(await pending).toBeNull();
+    page.navigator.doNotTrack = '1';
+    expect(page.umamiConfig.beforeSend('event', {})).toBeNull();
+    expect(previous).toHaveBeenCalledOnce();
+  });
+
+  it('drops buffered timings across preference changes until the next document', () => {
+    const events = new EventTarget();
+    const page = {
+      umamiConfig: { beforeSend: (_type: string, payload: object) => payload },
+      location: { hostname: 'example.com' },
+      localStorage: storage,
+      addEventListener: events.addEventListener.bind(events),
+    };
+    runInNewContext(script, { window: page, URL });
+    const { beforeSend } = page.umamiConfig;
+    events.dispatchEvent(Object.assign(new Event('storage'), { key: 'theme' }));
+    expect(beforeSend('performance', { ttfb: 45 })).toMatchObject({ ttfb: 45 });
+    for (const newValue of ['1', null]) {
+      storage.getItem.mockReturnValue(newValue);
+      events.dispatchEvent(
+        Object.assign(new Event('storage'), { key: 'umami.disabled', newValue })
+      );
+    }
+    expect(beforeSend('performance', { inp: 456 })).toBeNull();
+    expect(beforeSend('event', { name: 'theme-toggle' })).toMatchObject({ name: 'theme-toggle' });
+    expect(tracker().beforeSend('performance', { inp: 25 })).toMatchObject({ inp: 25 });
+  });
+
+  it('discards document timings when reporting was disabled on initial load', () => {
+    storage.getItem.mockReturnValueOnce('1');
+    const { beforeSend } = tracker();
+    expect(beforeSend('performance', { lcp: 100 })).toBeNull();
+    expect(beforeSend('error', { name: 'TypeError' })).toMatchObject({ name: 'TypeError' });
+  });
+
+  it('blocks automatic reports and console forwarding when opt-out cannot be saved', () => {
+    cleanup = installConsoleErrorTracking();
+    const page = {
+      document: window.document,
+      umamiConfig: { beforeSend: (_type: string, payload: object) => payload },
+      localStorage: storage,
+    };
+    runInNewContext(script, { window: page, URL });
+    vi.spyOn(window.document.documentElement, 'hasAttribute').mockImplementation(
+      (attribute) => attribute === 'data-telemetry-disabled'
+    );
+    console.error('Failed to write the preference');
+    expect(output.error).toHaveBeenCalledOnce();
+    expect(send).not.toHaveBeenCalled();
+    const { beforeSend } = page.umamiConfig;
+    expect(beforeSend('event', { name: 'theme-toggle' })).toBeNull();
+    expect(beforeSend('performance', { lcp: 100 })).toBeNull();
+    expect(beforeSend('error', { name: 'TypeError' })).toBeNull();
+  });
+
+  it('checks the current Do Not Track signal before retrying an error', async () => {
+    const post = vi.fn<typeof fetch>(() => Promise.resolve(new Response('{}')));
+    const page = {
+      umamiConfig: {
+        websiteId: 'site',
+        hostUrl: '/trace',
+        beforeSend: (_type: string, payload: object) => payload,
+      },
+      navigator: { doNotTrack: '0' },
+      localStorage: storage,
+      fetch: post,
+    };
+    runInNewContext(script, { window: page, URL, Response });
+    const data = page.umamiConfig.beforeSend('error', { eventId: 'retry' });
+    const body = JSON.stringify({
+      type: 'error',
+      payload: { ...data, website: 'site', eventId: 'retry' },
+    });
+    await page.fetch('/trace/api/send', { body });
+    page.navigator.doNotTrack = '1';
+    expect((await page.fetch('/trace/api/send', { body })).status).toBe(403);
+    expect(post).toHaveBeenCalledOnce();
+    await page.fetch('/application', { body });
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
+  it('revokes queued and retrying Umami error bodies across a quick opt-out and opt-in', async () => {
+    const post = vi.fn<typeof fetch>(() => Promise.resolve(new Response('{}')));
+    const events = new EventTarget();
+    const page = {
+      umamiConfig: {
+        websiteId: 'site',
+        hostUrl: '/trace',
+        beforeSend: (_type: string, payload: object) => payload,
+      },
+      localStorage: storage,
+      addEventListener: events.addEventListener.bind(events),
+      fetch: post,
+    };
+    runInNewContext(script, { window: page, URL, Response });
+    const envelope = (eventId: string) => {
+      const fields = { name: 'TypeError', eventId };
+      const data = page.umamiConfig.beforeSend('error', fields);
+      return {
+        method: 'POST',
+        body: JSON.stringify({ type: 'error', payload: { ...data, website: 'site', eventId } }),
+      };
+    };
+    const endpoint = '/trace/api/send';
+    const retry = envelope('first');
+    const queued = envelope('queued');
+    await page.fetch(endpoint, retry);
+    for (const newValue of ['1', null]) {
+      events.dispatchEvent(
+        Object.assign(new Event('storage'), { key: 'umami.disabled', newValue })
+      );
+    }
+    expect((await page.fetch(endpoint, retry)).status).toBe(403);
+    expect((await page.fetch(endpoint, queued)).status).toBe(403);
+    expect(post).toHaveBeenCalledOnce();
+    await page.fetch(endpoint, envelope('current'));
+    await page.fetch('/application', retry);
+    await page.fetch(endpoint, {
+      body: JSON.stringify({ type: 'event', payload: { website: 'site' } }),
+    });
+    expect(post).toHaveBeenCalledTimes(4);
+  });
+
+  it('honors a named hook that cancels collection', () => {
+    const page = {
+      umamiConfig: { beforeSend: 'cancel' },
+      cancel: () => null,
+      localStorage: storage,
+    };
+    runInNewContext(script, { window: page, URL });
+    const { beforeSend } = page.umamiConfig;
+    expect(
+      typeof beforeSend === 'function' && Reflect.apply(beforeSend, page, ['error', {}])
+    ).toBeNull();
+  });
+
+  it('keeps manual error identity locally and discards free-form reporting options', () => {
+    const error = new InvariantError('Missing private root', {
       cause: 'secret',
       metadata: { invariant: 'local-only' },
     });
-    const tags = Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['tag' + i, 'value']));
-    const options = {
-      tags,
-      environment: 'prod',
-      release: '2',
-      fingerprint: ['bad'],
-      name: 'OtherError',
-    };
-    Object.assign(tags, { source: 'react', phase: 'caught', level: 'warn' });
+    const options = { tags: { feature: 'private' }, environment: 'private', release: 'private' };
     captureException(error, options);
     captureException(error);
     expect(captured(0)[0]).toBe(error);
     expect(captured(1)[0]).toBe(error);
     const context = captured(0)[1];
-    expect(context.tags).toBeInstanceOf(Object);
-    expect(context).toEqual({ tags: context.tags, environment: 'prod', release: '2' });
+    expect(context).toEqual({ tags: { source: 'manual', level: 'error' } });
     const report = tracker().beforeSend('error', {
       name: error.name,
       message: error.message,
       stack: error.stack,
       handled: true,
+      url: '/ru/articles/private',
       ...context,
     });
-    expect(report).toMatchObject({
+    expect(report).toEqual({
       name: 'InvariantError',
-      message: 'Missing root',
-      stack: error.stack,
+      message: 'Handled exception',
+      stack: '',
       handled: true,
       tags: { source: 'manual', level: 'error' },
+      url: '/ru/articles',
     });
-    expect(Object.keys(report.tags ?? {})).toHaveLength(20);
-    expect(JSON.stringify(report)).not.toMatch(/secret|local-only|phase/);
+    expect(error.message).toBe('Missing private root');
+    expect(error.metadata.invariant).toBe('local-only');
+    expect(error.cause).toBe('secret');
+  });
+
+  it('does not forward a thrown string or rejection object', () => {
+    captureException('private input');
+    captureException({ message: 'private input', toJSON: () => 'private' });
+    for (const [report] of send.mock.calls) {
+      expect(report.message).toBe('Handled exception');
+      expect(report.stack).toBe('');
+    }
+    expect(send).toHaveBeenCalledTimes(2);
   });
 
   it.each(['caught', 'recoverable'] as const)('reports React phase %s', (phase) => {
-    captureReactException(new TypeError('invalid'), phase);
-    expect(output.error).not.toHaveBeenCalled();
+    const failure = new TypeError('private');
+    captureReactException(failure, phase, { componentStack: 'private component' });
+    expect(output.error).toHaveBeenCalledWith(
+      `[React] ${phase} error:`,
+      failure,
+      'private component'
+    );
     const [error, context] = captured(0);
     expect(
-      tracker().beforeSend('error', { name: error.name, handled: true, ...context })
+      tracker().beforeSend('error', {
+        name: error.name,
+        message: error.message,
+        handled: true,
+        ...context,
+      })
     ).toMatchObject({
       name: 'TypeError',
+      message: 'React exception',
       tags: { source: 'react', level: 'error', phase },
     });
   });
@@ -156,7 +443,7 @@ describe('browser', () => {
     expect(send).toHaveBeenCalledTimes(mode === 'missing' ? 0 : 1);
   });
 
-  it('preserves both console methods and forwards only primitives or the original error', () => {
+  it('preserves local console arguments while reporting only summaries and safe tags', () => {
     cleanup = installConsoleErrorTracking();
     const privateData = { toJSON: vi.fn(() => 'secret') };
     const error = new TypeError('oops');
@@ -179,13 +466,14 @@ describe('browser', () => {
     ).toMatchObject({
       name: 'ConsoleWarning',
       stack: '',
-      message: 'status 404 [object]',
+      message: 'Console warning',
       tags: { source: 'console', level: 'warn' },
     });
     expect(captured(1)[0]).toBe(error);
     expect(captured(1)[1].tags).toEqual({ source: 'console', level: 'error' });
     expect(captured(2)[0].name).toBe('ConsoleError');
-    expect(captured(2)[0].message.length).toBeLessThanOrEqual(500);
+    expect(captured(2)[0].message).toBe('Console error');
+    expect(warning.message).toBe('Console warning');
   });
 
   it('isolates recursive, throwing, rejected and missing trackers', async () => {

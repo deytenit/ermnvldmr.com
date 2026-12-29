@@ -1,28 +1,65 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import { vi } from 'vitest';
 
 import { Table } from './Table';
+import { LogProvider, type LogSink } from '../LogProvider';
+import { TableRow } from './TableRow/TableRow';
+import { Text } from '../Text/Text';
 import { TableContainer } from './testing/TableContainer/TableContainer';
 
 describe('components/Table/Table', () => {
+  it('retains the ancestry of controls inside compound and standalone parts', () => {
+    const emit = vi.fn<LogSink['emit']>();
+    const extra = { logMeta: { key: 'secret' }, 'data-log-name': 'spoofed' };
+    const { container } = render(
+      <LogProvider logNode="page" logger={{ emit }}>
+        <TableContainer logNode="transactions">
+          <Table logNode="table">
+            <Table.Body logNode="items">
+              <TableRow logNode="invoice">
+                <Table.Cell {...extra} logNode="actions">
+                  <Table.Content logNode="tools">
+                    <Text as="button" logMeta={undefined} logNode="open">
+                      Open
+                    </Text>
+                  </Table.Content>
+                </Table.Cell>
+              </TableRow>
+            </Table.Body>
+          </Table>
+        </TableContainer>
+      </LogProvider>
+    );
+
+    expect(screen.getByRole('cell')).toHaveAttribute('data-log-name', 'actions');
+    expect(container.innerHTML).not.toMatch(/logmeta|lognode|spoofed|secret/i);
+    fireEvent.click(screen.getByRole('button'));
+    expect(emit).toHaveBeenCalledTimes(1);
+    const record = emit.mock.calls[0]?.[0];
+    expect(record?.source).toBe('interaction');
+    expect(record?.node?.path).toBe('page/transactions/table/items/invoice/actions/tools/open');
+    expect(record?.data).toEqual({ name: 'open', type: 'press' });
+  });
+
   it('renders correctly with all sub-components', () => {
     render(
-      <TableContainer>
-        <Table>
-          <Table.Caption>Caption</Table.Caption>
-          <Table.Header>
-            <Table.Row>
-              <Table.Head>Head</Table.Head>
+      <TableContainer logNode="table-container">
+        <Table logNode="table">
+          <Table.Caption logNode="caption">Caption</Table.Caption>
+          <Table.Header logNode="header">
+            <Table.Row logNode="row">
+              <Table.Head logNode="head">Head</Table.Head>
             </Table.Row>
           </Table.Header>
-          <Table.Body>
-            <Table.Row>
-              <Table.Cell>Cell</Table.Cell>
+          <Table.Body logNode="body">
+            <Table.Row logNode="row">
+              <Table.Cell logNode="cell">Cell</Table.Cell>
             </Table.Row>
           </Table.Body>
-          <Table.Footer>
-            <Table.Row>
-              <Table.Cell>Foot</Table.Cell>
+          <Table.Footer logNode="footer">
+            <Table.Row logNode="row">
+              <Table.Cell logNode="cell">Foot</Table.Cell>
             </Table.Row>
           </Table.Footer>
         </Table>
@@ -38,10 +75,10 @@ describe('components/Table/Table', () => {
 
   it('applies density classes from context to cells', () => {
     render(
-      <Table density="s">
-        <Table.Body>
-          <Table.Row>
-            <Table.Cell>Small</Table.Cell>
+      <Table density="s" logNode="table">
+        <Table.Body logNode="body">
+          <Table.Row logNode="row">
+            <Table.Cell logNode="cell">Small</Table.Cell>
           </Table.Row>
         </Table.Body>
       </Table>
@@ -52,10 +89,12 @@ describe('components/Table/Table', () => {
 
   it('allows cell-level density overrides', () => {
     render(
-      <Table density="s">
-        <Table.Body>
-          <Table.Row>
-            <Table.Cell padding="l">Large</Table.Cell>
+      <Table density="s" logNode="table">
+        <Table.Body logNode="body">
+          <Table.Row logNode="row">
+            <Table.Cell logNode="cell" padding="l">
+              Large
+            </Table.Cell>
           </Table.Row>
         </Table.Body>
       </Table>
@@ -67,10 +106,12 @@ describe('components/Table/Table', () => {
 
   it('allows row-level border overrides', () => {
     render(
-      <Table>
-        <Table.Body>
-          <Table.Row noBorder>
-            <Table.Cell data-testid="no-border-cell">No Border</Table.Cell>
+      <Table logNode="table">
+        <Table.Body logNode="body">
+          <Table.Row noBorder logNode="row">
+            <Table.Cell data-testid="no-border-cell" logNode="cell">
+              No Border
+            </Table.Cell>
           </Table.Row>
         </Table.Body>
       </Table>
@@ -81,7 +122,7 @@ describe('components/Table/Table', () => {
 
   it('renders Table.Content with correct layout', () => {
     render(
-      <Table.Content data-testid="numeric-content" variant="numeric">
+      <Table.Content data-testid="numeric-content" logNode="content" variant="numeric">
         123
       </Table.Content>
     );
@@ -91,8 +132,8 @@ describe('components/Table/Table', () => {
 
   it('TableContainer has accessibility attributes', () => {
     render(
-      <TableContainer data-testid="container">
-        <Table />
+      <TableContainer data-testid="container" logNode="table-container">
+        <Table logNode="table" />
       </TableContainer>
     );
     const container = screen.getByTestId('container');
@@ -102,10 +143,10 @@ describe('components/Table/Table', () => {
 
   it('TableCell applies border classes', () => {
     render(
-      <Table>
-        <Table.Body>
-          <Table.Row>
-            <Table.Cell border="all" data-testid="bordered-cell">
+      <Table logNode="table">
+        <Table.Body logNode="body">
+          <Table.Row logNode="row">
+            <Table.Cell border="all" data-testid="bordered-cell" logNode="cell">
               Bordered
             </Table.Cell>
           </Table.Row>

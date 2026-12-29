@@ -21,6 +21,7 @@ export default defineSSGServiceConfig({
       excludeSearch: true,
       excludeHash: true,
       errors: true,
+      performance: true,
     }),
   ],
   source: {

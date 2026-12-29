@@ -55,6 +55,7 @@ const meta: Meta<typeof Stack> = {
     },
   },
   args: {
+    logNode: 'stack',
     direction: 'row',
     justify: 'start',
     align: 'start',
@@ -65,7 +66,7 @@ const meta: Meta<typeof Stack> = {
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof Stack>;
 
 // Sample content components for demonstrations
 const SampleBox = ({
@@ -184,7 +185,7 @@ export const Reversed: Story = {
     <div className="space-y-8">
       <div>
         <h3 className="text-sm font-semibold mb-2">Row Reverse</h3>
-        <Stack direction="row-reverse" gap={3}>
+        <Stack direction="row-reverse" gap={3} logNode="stack">
           <SampleBox>1</SampleBox>
           <SampleBox color="bg-secondary">2</SampleBox>
           <SampleBox color="bg-accent">3</SampleBox>
@@ -193,7 +194,7 @@ export const Reversed: Story = {
 
       <div>
         <h3 className="text-sm font-semibold mb-2">Column Reverse</h3>
-        <Stack direction="col-reverse" gap={3}>
+        <Stack direction="col-reverse" gap={3} logNode="stack">
           <SampleBox>1</SampleBox>
           <SampleBox color="bg-secondary">2</SampleBox>
           <SampleBox color="bg-accent">3</SampleBox>
@@ -211,7 +212,7 @@ export const GapSizes: Story = {
     <div className="space-y-6">
       <div>
         <h3 className="text-sm font-semibold mb-2">Gap: 0.5 (Decimal)</h3>
-        <Stack gap={0.5}>
+        <Stack gap={0.5} logNode="stack">
           <SampleBox>A</SampleBox>
           <SampleBox color="bg-secondary">B</SampleBox>
           <SampleBox color="bg-accent">C</SampleBox>
@@ -220,7 +221,7 @@ export const GapSizes: Story = {
 
       <div>
         <h3 className="text-sm font-semibold mb-2">Gap: 1.5 (Decimal)</h3>
-        <Stack gap={1.5}>
+        <Stack gap={1.5} logNode="stack">
           <SampleBox>A</SampleBox>
           <SampleBox color="bg-secondary">B</SampleBox>
           <SampleBox color="bg-accent">C</SampleBox>
@@ -229,7 +230,7 @@ export const GapSizes: Story = {
 
       <div>
         <h3 className="text-sm font-semibold mb-2">Gap: 2.5 (Decimal)</h3>
-        <Stack gap={2.5}>
+        <Stack gap={2.5} logNode="stack">
           <SampleBox>A</SampleBox>
           <SampleBox color="bg-secondary">B</SampleBox>
           <SampleBox color="bg-accent">C</SampleBox>
@@ -238,7 +239,7 @@ export const GapSizes: Story = {
 
       <div>
         <h3 className="text-sm font-semibold mb-2">Gap: 3.5 (Decimal)</h3>
-        <Stack gap={3.5}>
+        <Stack gap={3.5} logNode="stack">
           <SampleBox>A</SampleBox>
           <SampleBox color="bg-secondary">B</SampleBox>
           <SampleBox color="bg-accent">C</SampleBox>
@@ -247,7 +248,7 @@ export const GapSizes: Story = {
 
       <div>
         <h3 className="text-sm font-semibold mb-2">Gap: 4 (Integer)</h3>
-        <Stack gap={4}>
+        <Stack gap={4} logNode="stack">
           <SampleBox>A</SampleBox>
           <SampleBox color="bg-secondary">B</SampleBox>
           <SampleBox color="bg-accent">C</SampleBox>
@@ -256,7 +257,7 @@ export const GapSizes: Story = {
 
       <div>
         <h3 className="text-sm font-semibold mb-2">Gap: 8 (Large)</h3>
-        <Stack gap={8}>
+        <Stack gap={8} logNode="stack">
           <SampleBox>A</SampleBox>
           <SampleBox color="bg-secondary">B</SampleBox>
           <SampleBox color="bg-accent">C</SampleBox>
@@ -275,7 +276,7 @@ export const AlignmentVariations: Story = {
       <div>
         <h3 className="text-sm font-semibold mb-2">Align: Start</h3>
         <div className="h-20 border-2 border-dashed border-border">
-          <Stack align="start" className="h-full" gap={2}>
+          <Stack align="start" className="h-full" gap={2} logNode="stack">
             <SampleBox>Short</SampleBox>
             <div className="bg-secondary text-secondary-foreground px-4 py-6 rounded text-sm">
               Tall
@@ -288,7 +289,7 @@ export const AlignmentVariations: Story = {
       <div>
         <h3 className="text-sm font-semibold mb-2">Align: Center</h3>
         <div className="h-20 border-2 border-dashed border-border">
-          <Stack align="center" className="h-full" gap={2}>
+          <Stack align="center" className="h-full" gap={2} logNode="stack">
             <SampleBox>Short</SampleBox>
             <div className="bg-secondary text-secondary-foreground px-4 py-6 rounded text-sm">
               Tall
@@ -301,7 +302,7 @@ export const AlignmentVariations: Story = {
       <div>
         <h3 className="text-sm font-semibold mb-2">Align: Stretch</h3>
         <div className="h-20 border-2 border-dashed border-border">
-          <Stack align="stretch" className="h-full" gap={2}>
+          <Stack align="stretch" className="h-full" gap={2} logNode="stack">
             <SampleBox>Stretched</SampleBox>
             <SampleBox color="bg-secondary">Stretched</SampleBox>
             <SampleBox color="bg-accent">Stretched</SampleBox>
@@ -321,7 +322,7 @@ export const Scrollable: Story = {
       <div>
         <h3 className="text-sm font-semibold mb-2">Horizontal Scroll</h3>
         <div className="w-80 border-2 border-dashed border-border p-2">
-          <Stack scrollable direction="row" gap={4}>
+          <Stack scrollable direction="row" gap={4} logNode="stack">
             {Array.from({ length: 8 }).map((_, i) => (
               <SampleBox key={`SampleBox_${String(i)}`}>Item {i + 1}</SampleBox>
             ))}
@@ -332,7 +333,7 @@ export const Scrollable: Story = {
       <div>
         <h3 className="text-sm font-semibold mb-2">Vertical Scroll</h3>
         <div className="h-40 w-40 border-2 border-dashed border-border p-2">
-          <Stack scrollable className="h-full" direction="col" gap={4}>
+          <Stack scrollable className="h-full" direction="col" gap={4} logNode="stack">
             {Array.from({ length: 8 }).map((_, i) => (
               <SampleBox key={`SampleBox_${String(i)}`}>Item {i + 1}</SampleBox>
             ))}

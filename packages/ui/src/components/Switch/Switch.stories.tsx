@@ -9,6 +9,7 @@ const meta: Meta<typeof Switch> = {
   title: 'Components/Switch',
   component: Switch,
   tags: ['autodocs'],
+  args: { logNode: 'switch', logMeta: undefined },
   argTypes: {
     size: {
       control: 'select',
@@ -32,10 +33,16 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <VStack gap={4}>
-      <Switch size="s">Small Switch</Switch>
-      <Switch size="m">Medium Switch</Switch>
-      <Switch size="l">Large Switch</Switch>
+    <VStack gap={4} logNode="stack">
+      <Switch logMeta={undefined} logNode="switch" size="s">
+        Small Switch
+      </Switch>
+      <Switch logMeta={undefined} logNode="switch" size="m">
+        Medium Switch
+      </Switch>
+      <Switch logMeta={undefined} logNode="switch" size="l">
+        Large Switch
+      </Switch>
     </VStack>
   ),
 };
@@ -58,7 +65,7 @@ export const Controlled: Story = {
   render: function ControlledStory() {
     const [isSelected, setSelected] = useState(false);
     return (
-      <Switch isSelected={isSelected} onChange={setSelected}>
+      <Switch isSelected={isSelected} logMeta={undefined} logNode="switch" onChange={setSelected}>
         {isSelected ? 'On' : 'Off'}
       </Switch>
     );

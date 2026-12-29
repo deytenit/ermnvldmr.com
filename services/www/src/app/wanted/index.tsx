@@ -19,10 +19,14 @@ import { DefaultLayout } from '../../components/Layout/DefaultLayout';
  */
 function WantedPage(): React.JSX.Element {
   const breadcrumbs = (
-    <Breadcrumbs size="l">
-      <Breadcrumbs.Item href={localePath('/')}>{t('Home')}</Breadcrumbs.Item>
-      <Breadcrumbs.Separator />
-      <Breadcrumbs.Item isCurrent>{t('Wanted')}</Breadcrumbs.Item>
+    <Breadcrumbs logNode="breadcrumbs" size="l">
+      <Breadcrumbs.Item href={localePath('/')} logMeta={undefined} logNode="home">
+        {t('Home')}
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" />
+      <Breadcrumbs.Item isCurrent logNode="wanted">
+        {t('Wanted')}
+      </Breadcrumbs.Item>
     </Breadcrumbs>
   );
 
@@ -35,21 +39,23 @@ function WantedPage(): React.JSX.Element {
       )}
       title={t('Wanted')}
     >
-      <VStack gap={8}>
-        <VStack gap={4}>
-          <Header level={3}>{t('How this works')}</Header>
-          <VStack gap={4}>
-            <Paragraph size="m">
+      <VStack gap={8} logNode="collection">
+        <VStack gap={4} logNode="introduction">
+          <Header level={3} logNode="title">
+            {t('How this works')}
+          </Header>
+          <VStack gap={4} logNode="description">
+            <Paragraph logNode="purpose" size="m">
               {t(
                 'Think of this as a living list of things I plan to acquire over time. If you ever feel inspired to contribute, I would be genuinely thrilled, but please know it is never expected.'
               )}
             </Paragraph>
-            <Paragraph size="m">
+            <Paragraph logNode="quality" size="m">
               {t(
                 'When it comes to the items themselves, authenticity and quality matter a lot to me. I would always prefer to have nothing at all rather than a replica or a knock-off.'
               )}
             </Paragraph>
-            <Paragraph size="m">
+            <Paragraph logNode="details" size="m">
               {t(
                 'And of course, if you are ever unsure about a specific edition or detail, we can always just talk about it.'
               )}

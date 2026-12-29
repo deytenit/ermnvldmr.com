@@ -6,7 +6,7 @@ import { QRiosity } from '../components/QRiosity';
 /** Renders the QR generator inside the experiments layout. */
 function QRiosityPage() {
   return (
-    <ExpLayout>
+    <ExpLayout logNode="qriosity">
       <QRiosity />
     </ExpLayout>
   );

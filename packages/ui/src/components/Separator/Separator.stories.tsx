@@ -50,6 +50,7 @@ const meta: Meta<typeof Separator> = {
     },
   },
   args: {
+    logNode: 'separator',
     type: 'single',
     direction: 'horizontal',
     thinned: 'thinned',
@@ -218,15 +219,15 @@ export const AllColors: Story = {
     <div className="space-y-8 w-96">
       <div>
         <h3 className="text-sm font-medium mb-2">Black</h3>
-        <Separator color="black" />
+        <Separator color="black" logNode="separator" />
       </div>
       <div>
         <h3 className="text-sm font-medium mb-2">Outline (Default for Double)</h3>
-        <Separator color="outline" />
+        <Separator color="outline" logNode="separator" />
       </div>
       <div>
         <h3 className="text-sm font-medium mb-2">Outline Light (Default for Single)</h3>
-        <Separator color="outline-light" />
+        <Separator color="outline-light" logNode="separator" />
       </div>
     </div>
   ),
@@ -241,11 +242,11 @@ export const AllTypes: Story = {
     <div className="space-y-8 w-96">
       <div>
         <h3 className="text-sm font-medium mb-2">Single (Default: Outline Light)</h3>
-        <Separator type="single" />
+        <Separator logNode="separator" type="single" />
       </div>
       <div>
         <h3 className="text-sm font-medium mb-2">Double (Default: Outline)</h3>
-        <Separator type="double" />
+        <Separator logNode="separator" type="double" />
       </div>
     </div>
   ),
@@ -260,19 +261,19 @@ export const ThinnedComparison: Story = {
     <div className="space-y-8 w-96">
       <div>
         <h3 className="text-sm font-medium mb-2">Full Thinned (Default)</h3>
-        <Separator thinned="thinned" />
+        <Separator logNode="separator" thinned="thinned" />
       </div>
       <div>
         <h3 className="text-sm font-medium mb-2">Thinned Start Only</h3>
-        <Separator thinned="thinned-start" />
+        <Separator logNode="separator" thinned="thinned-start" />
       </div>
       <div>
         <h3 className="text-sm font-medium mb-2">Thinned End Only</h3>
-        <Separator thinned="thinned-end" />
+        <Separator logNode="separator" thinned="thinned-end" />
       </div>
       <div>
         <h3 className="text-sm font-medium mb-2">No Fading (None)</h3>
-        <Separator thinned="none" />
+        <Separator logNode="separator" thinned="none" />
       </div>
     </div>
   ),
@@ -290,7 +291,7 @@ export const VerticalShowcase: Story = {
           Short
         </div>
         <div className="px-2">
-          <Separator direction="vertical" />
+          <Separator direction="vertical" logNode="separator" />
         </div>
         <div className="flex items-center justify-center w-20 text-xs text-muted-foreground">
           Content
@@ -302,7 +303,7 @@ export const VerticalShowcase: Story = {
           Medium
         </div>
         <div className="px-2">
-          <Separator direction="vertical" type="double" />
+          <Separator direction="vertical" logNode="separator" type="double" />
         </div>
         <div className="flex items-center justify-center w-20 text-xs text-muted-foreground">
           Content
@@ -314,7 +315,7 @@ export const VerticalShowcase: Story = {
           Tall
         </div>
         <div className="px-2">
-          <Separator color="black" direction="vertical" />
+          <Separator color="black" direction="vertical" logNode="separator" />
         </div>
         <div className="flex items-center justify-center w-20 text-xs text-muted-foreground">
           Content

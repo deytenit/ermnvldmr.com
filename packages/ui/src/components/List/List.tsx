@@ -2,6 +2,11 @@ import { cn, castRef, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../LogProvider';
+import { useLayoutHost, type PolymorphicLogProps } from '../LogProvider/polymorphic';
+import { stripLogProps, useLogHost } from '../LogProvider/useLogHost';
+
+import type { LogProps } from '../LogProvider';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 
 /**
@@ -17,7 +22,7 @@ export type ListSpacing = 'none' | 's' | 'm' | 'l';
 /**
  * Props for the List component.
  */
-export interface ListProps extends ClassNameProps, TestIdProps, React.HTMLAttributes<HTMLElement> {
+interface ListLayoutProps extends ClassNameProps, TestIdProps, React.HTMLAttributes<HTMLElement> {
   /** List content, typically List.Item or Li components */
   children: React.ReactNode;
   /** Visual style variant */
@@ -26,9 +31,10 @@ export interface ListProps extends ClassNameProps, TestIdProps, React.HTMLAttrib
   spacing?: ListSpacing;
   /** Global marker override for all items in this list */
   marker?: React.ReactNode;
-  /** Custom HTML element to render (defaults to ul/ol based on variant) */
-  as?: React.ElementType;
 }
+
+/** A list uses ul or ol by default. An explicit control host owns its press. */
+export type ListProps = ListLayoutProps & PolymorphicLogProps;
 
 const listVariants = cva('m-0 flex flex-col', {
   variants: {
@@ -59,8 +65,9 @@ const listVariants = cva('m-0 flex flex-col', {
 
 const ListContext = React.createContext<React.ReactNode>(undefined);
 
-const ListComponent = forwardRef<HTMLElement, ListProps>(function List(
-  {
+const ListComponent = forwardRef<HTMLElement, ListProps>(function List(allProps, ref) {
+  const { logNode, attributes, onClick } = useLayoutHost(allProps);
+  const {
     children,
     variant = 'unordered',
     spacing = 'none',
@@ -69,23 +76,25 @@ const ListComponent = forwardRef<HTMLElement, ListProps>(function List(
     className,
     'data-testid': testId,
     ...props
-  },
-  ref
-) {
+  } = allProps;
   const Component = as ?? (variant === 'ordered' ? 'ol' : 'ul');
   const hasCustomMarker = !!marker;
 
   return (
-    <ListContext.Provider value={marker}>
-      <Component
-        {...props}
-        ref={castRef<HTMLElement>(ref)}
-        className={cn(listVariants({ variant, spacing, hasCustomMarker }), className)}
-        data-testid={testId}
-      >
-        {children}
-      </Component>
-    </ListContext.Provider>
+    <LogProvider logNode={logNode}>
+      <ListContext.Provider value={marker}>
+        <Component
+          {...stripLogProps(props)}
+          ref={castRef<HTMLElement>(ref)}
+          className={cn(listVariants({ variant, spacing, hasCustomMarker }), className)}
+          data-testid={testId}
+          onClick={onClick}
+          {...attributes}
+        >
+          {children}
+        </Component>
+      </ListContext.Provider>
+    </LogProvider>
   );
 });
 
@@ -93,7 +102,8 @@ const ListComponent = forwardRef<HTMLElement, ListProps>(function List(
  * Props for a List item.
  */
 export interface ListItemProps
-  extends ClassNameProps,
+  extends LogProps,
+    ClassNameProps,
     TestIdProps,
     React.HTMLAttributes<HTMLElement> {
   /** Item content */
@@ -106,6 +116,7 @@ const ListItemComponent = forwardRef<HTMLElement, ListItemProps>(function ListIt
   { children, marker: itemMarker, className, 'data-testid': testId, ...props },
   ref
 ) {
+  const { logNode, attributes } = useLogHost({ logNode: props.logNode });
   const listMarker = React.useContext(ListContext);
   const effectiveMarker = itemMarker ?? listMarker;
   const setItem = React.useCallback(
@@ -123,24 +134,35 @@ const ListItemComponent = forwardRef<HTMLElement, ListItemProps>(function ListIt
 
   if (effectiveMarker) {
     return (
-      <li
-        {...props}
-        ref={setItem}
-        className={cn('flex gap-3 items-start', className)}
-        data-testid={testId}
-      >
-        <span className="flex-shrink-0 flex items-center justify-center min-w-[1.25rem] min-h-[1.5rem]">
-          {effectiveMarker}
-        </span>
-        <div className="flex-1">{children}</div>
-      </li>
+      <LogProvider logNode={logNode}>
+        <li
+          {...stripLogProps(props)}
+          ref={setItem}
+          className={cn('flex gap-3 items-start', className)}
+          data-testid={testId}
+          {...attributes}
+        >
+          <span className="flex-shrink-0 flex items-center justify-center min-w-[1.25rem] min-h-[1.5rem]">
+            {effectiveMarker}
+          </span>
+          <div className="flex-1">{children}</div>
+        </li>
+      </LogProvider>
     );
   }
 
   return (
-    <li {...props} ref={setItem} className={cn('relative', className)} data-testid={testId}>
-      {children}
-    </li>
+    <LogProvider logNode={logNode}>
+      <li
+        {...stripLogProps(props)}
+        ref={setItem}
+        className={cn('relative', className)}
+        data-testid={testId}
+        {...attributes}
+      >
+        {children}
+      </li>
+    </LogProvider>
   );
 });
 

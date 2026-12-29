@@ -2,8 +2,11 @@ import { cn } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { memo } from 'react';
 
+import { LogProvider } from '../LogProvider';
+import { useLogHost } from '../LogProvider/useLogHost';
 import { VStack } from '../VStack/VStack';
 
+import type { LogProps } from '../LogProvider';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 
 /**
@@ -14,7 +17,7 @@ export type SeparatorThinnedType = 'thinned' | 'thinned-end' | 'thinned-start' |
 /**
  * Props for the Separator component.
  */
-export interface SeparatorProps extends ClassNameProps, TestIdProps {
+export interface SeparatorProps extends LogProps, ClassNameProps, TestIdProps {
   /** Type of separator line styling */
   type?: 'single' | 'double';
   /** Color variant following newspaper design patterns */
@@ -103,6 +106,7 @@ const separatorLineVariants = cva('border-0 border-solid', {
  * for theme-aware colors. Double separators have 4px spacing between lines.
  */
 export const Separator = memo(function Separator({
+  logNode: input,
   type = 'single',
   color,
   direction = 'horizontal',
@@ -110,6 +114,7 @@ export const Separator = memo(function Separator({
   className,
   'data-testid': testId,
 }: SeparatorProps) {
+  const { logNode, attributes } = useLogHost({ logNode: input });
   // Default color based on type as specified
   const defaultColor = type === 'single' ? 'outline-light' : 'outline';
   const finalColor = color ?? defaultColor;
@@ -127,6 +132,7 @@ export const Separator = memo(function Separator({
         className={lineClasses}
         data-testid={testId}
         role="separator"
+        {...attributes}
       />
     );
   }
@@ -143,11 +149,14 @@ export const Separator = memo(function Separator({
         className={containerClasses}
         data-testid={testId}
         role="separator"
+        {...attributes}
       >
-        <VStack gap={1}>
-          <div aria-hidden="true" className={singleLineClasses} />
-          <div aria-hidden="true" className={singleLineClasses} />
-        </VStack>
+        <LogProvider logNode={logNode}>
+          <VStack gap={1} logNode="lines">
+            <div aria-hidden="true" className={singleLineClasses} />
+            <div aria-hidden="true" className={singleLineClasses} />
+          </VStack>
+        </LogProvider>
       </div>
     );
   } else {
@@ -157,6 +166,7 @@ export const Separator = memo(function Separator({
         className={cn('flex flex-row gap-1', containerClasses)}
         data-testid={testId}
         role="separator"
+        {...attributes}
       >
         <div aria-hidden="true" className={singleLineClasses} />
         <div aria-hidden="true" className={singleLineClasses} />

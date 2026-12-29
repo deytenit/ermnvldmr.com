@@ -1,16 +1,11 @@
-import { ThemeSwitch } from '@ermnvldmr/kits';
-import { createLocalStorage, useStorage } from '@ermnvldmr/stl';
-import { Container, HStack, Icon, Link, Switch, Text, VStack } from '@ermnvldmr/ui';
+import { TelemetrySwitch, ThemeSwitch } from '@ermnvldmr/kits';
+import { Container, HStack, Icon, Link, Text, VStack } from '@ermnvldmr/ui';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import React, { useCallback } from 'react';
+import React from 'react';
 
 import { LocaleSwitch } from '../LocaleSwitch/LocaleSwitch';
 import { RainbowSeparator } from '../RainbowSeparator';
-import { t, tRaw } from './Footer.i18n';
-
-const umamiDisabledStorage = createLocalStorage<number | null>('umami.disabled', null, (value) =>
-  typeof value === 'number' ? value : undefined
-);
+import { t } from './Footer.i18n';
 
 /**
  * Props for the Footer component.
@@ -32,62 +27,32 @@ export interface FooterProps {
  */
 export const Footer = ({ currentPath }: FooterProps) => {
   const currentYear = new Date().getFullYear();
-  const [umamiDisabled, setUmamiDisabled] = useStorage(umamiDisabledStorage);
-  const isTelemetryEnabled = umamiDisabled !== 1;
-
-  const handleTelemetryToggle = useCallback(
-    (isSelected: boolean): void => {
-      if (isSelected) {
-        umamiDisabledStorage.remove();
-      } else {
-        setUmamiDisabled(1);
-      }
-    },
-    [setUmamiDisabled]
-  );
 
   return (
-    <VStack align="stretch" as="footer" gap={0}>
+    <VStack align="stretch" as="footer" gap={0} logNode="footer">
       <RainbowSeparator />
-      <Container bg="transparent" padding={12}>
-        <VStack align="stretch" gap={1}>
-          <HStack align="center" gap={4} justify="between" wrap="wrap">
-            <Text color="muted" size="s">
+      <Container bg="transparent" logNode="content" padding={12}>
+        <VStack align="stretch" gap={1} logNode="details">
+          <HStack align="center" gap={4} justify="between" logNode="attribution" wrap="wrap">
+            <Text color="muted" logNode="copyright" size="s">
               © {currentYear} {t('Vladimir Eremin')} ·{' '}
-              <Link href="https://creativecommons.org/licenses/by/4.0/" size="s">
+              <Link
+                href="https://creativecommons.org/licenses/by/4.0/"
+                logMeta={undefined}
+                logNode="license"
+                size="s"
+              >
                 CC-BY 4.0
               </Link>
             </Text>
             <ThemeSwitch
-              darkIcon={<Icon icon={Moon} />}
-              lightIcon={<Icon icon={Sun} />}
-              systemIcon={<Icon icon={Monitor} />}
+              darkIcon={<Icon icon={Moon} logNode="dark" />}
+              lightIcon={<Icon icon={Sun} logNode="light" />}
+              systemIcon={<Icon icon={Monitor} logNode="system" />}
             />
           </HStack>
-          <HStack align="center" gap={4} justify="between" wrap="wrap">
-            <HStack align="center" gap={2} wrap="wrap">
-              <Text color="muted" size="s" type="label">
-                {tRaw('To make this site better, I collect anonymous analytics · {privacyLink}', {
-                  privacyLink: (
-                    <Link
-                      key="privacy-link"
-                      href="https://static.ermnvldmr.com/www/privacy-policy.txt"
-                      size="s"
-                      type="label"
-                    >
-                      {t('Privacy Policy')}
-                    </Link>
-                  ),
-                })}
-              </Text>
-              <Switch
-                aria-label={t('Toggle anonymous telemetry')}
-                isSelected={isTelemetryEnabled}
-                size="s"
-                variant="outline"
-                onChange={handleTelemetryToggle}
-              />
-            </HStack>
+          <HStack align="center" gap={4} justify="between" logNode="preferences" wrap="wrap">
+            <TelemetrySwitch />
             <LocaleSwitch currentPath={currentPath} />
           </HStack>
         </VStack>

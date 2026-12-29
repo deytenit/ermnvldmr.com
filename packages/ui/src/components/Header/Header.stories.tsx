@@ -8,6 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta: Meta<typeof Header> = {
   title: 'components/Header',
   component: Header,
+  args: { logNode: 'header' },
   tags: ['autodocs'],
   argTypes: {
     level: {
@@ -34,27 +35,39 @@ export const Default: Story = {
 
 export const AllLevels: Story = {
   render: () => (
-    <VStack gap={4}>
-      <Header level={1}>Header Level 1 (Display L)</Header>
-      <Header level={2}>Header Level 2 (Display M)</Header>
-      <Header level={3}>Header Level 3 (Headline L)</Header>
-      <Header level={4}>Header Level 4 (Headline M)</Header>
-      <Header level={5}>Header Level 5 (Title L)</Header>
-      <Header level={6}>Header Level 6 (Title M)</Header>
+    <VStack gap={4} logNode="column">
+      <Header level={1} logNode="header">
+        Header Level 1 (Display L)
+      </Header>
+      <Header level={2} logNode="header">
+        Header Level 2 (Display M)
+      </Header>
+      <Header level={3} logNode="header">
+        Header Level 3 (Headline L)
+      </Header>
+      <Header level={4} logNode="header">
+        Header Level 4 (Headline M)
+      </Header>
+      <Header level={5} logNode="header">
+        Header Level 5 (Title L)
+      </Header>
+      <Header level={6} logNode="header">
+        Header Level 6 (Title M)
+      </Header>
     </VStack>
   ),
 };
 
 export const Overrides: Story = {
   render: () => (
-    <VStack gap={4}>
-      <Header level={1} size="s" type="headline">
+    <VStack gap={4} logNode="column">
+      <Header level={1} logNode="header" size="s" type="headline">
         H1 Tag with Headline Small Style
       </Header>
-      <Header color="primary" level={3} size="l" type="body">
+      <Header color="primary" level={3} logNode="header" size="l" type="body">
         H3 Tag with Body Large Style and Primary Color
       </Header>
-      <Header italic underline level={6}>
+      <Header italic underline level={6} logNode="header">
         H6 with Modifiers
       </Header>
     </VStack>

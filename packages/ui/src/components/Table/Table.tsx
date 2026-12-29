@@ -2,6 +2,8 @@ import { cn, castRef, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../LogProvider';
+import { stripLogProps, useLogHost } from '../LogProvider/useLogHost';
 import { TableContext } from './contexts/TableContext/TableContext';
 import { TableBody } from './TableBody/TableBody';
 import { TableCaption } from './TableCaption/TableCaption';
@@ -12,13 +14,15 @@ import { TableHead } from './TableHead/TableHead';
 import { TableHeader } from './TableHeader/TableHeader';
 import { TableRow } from './TableRow/TableRow';
 
+import type { LogProps } from '../LogProvider';
 import type { TableContextValue } from './types';
 
 /**
  * Props for the root Table component.
  */
 export interface TableProps
-  extends React.TableHTMLAttributes<HTMLTableElement>,
+  extends LogProps,
+    React.TableHTMLAttributes<HTMLTableElement>,
     Partial<TableContextValue> {
   /**
    * Whether the header remains visible during scroll.
@@ -69,21 +73,25 @@ const TableComponent = forwardRef<HTMLTableElement, TableProps>(function Table(
   },
   ref
 ) {
+  const { logNode, attributes } = useLogHost({ logNode: props.logNode });
   const contextValue = React.useMemo<TableContextValue>(
     () => ({ density, variant, striped, hoverable, grid }),
     [density, variant, striped, hoverable, grid]
   );
 
   return (
-    <TableContext.Provider value={contextValue}>
-      <table
-        {...props}
-        ref={castRef<HTMLTableElement>(ref)}
-        className={cn(tableVariants({ variant, stickyHeader }), className)}
-      >
-        {children}
-      </table>
-    </TableContext.Provider>
+    <LogProvider logNode={logNode}>
+      <TableContext.Provider value={contextValue}>
+        <table
+          {...stripLogProps(props)}
+          ref={castRef<HTMLTableElement>(ref)}
+          className={cn(tableVariants({ variant, stickyHeader }), className)}
+          {...attributes}
+        >
+          {children}
+        </table>
+      </TableContext.Provider>
+    </LogProvider>
   );
 });
 
@@ -95,17 +103,17 @@ const TableComponent = forwardRef<HTMLTableElement, TableProps>(function Table(
  *
  * @example
  * ```tsx
- * <Table density="s" striped grid>
- *   <Table.Header>
- *     <Table.Row>
- *       <Table.Head>Name</Table.Head>
- *       <Table.Head>Role</Table.Head>
+ * <Table logNode="table" density="s" striped grid>
+ *   <Table.Header logNode="header">
+ *     <Table.Row logNode="row">
+ *       <Table.Head logNode="head">Name</Table.Head>
+ *       <Table.Head logNode="head">Role</Table.Head>
  *     </Table.Row>
  *   </Table.Header>
- *   <Table.Body>
- *     <Table.Row>
- *       <Table.Cell>Vladimir</Table.Cell>
- *       <Table.Cell>Developer</Table.Cell>
+ *   <Table.Body logNode="body">
+ *     <Table.Row logNode="row">
+ *       <Table.Cell logNode="cell">Vladimir</Table.Cell>
+ *       <Table.Cell logNode="cell">Developer</Table.Cell>
  *     </Table.Row>
  *   </Table.Body>
  * </Table>

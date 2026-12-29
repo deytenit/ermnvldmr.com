@@ -2,16 +2,15 @@ import React, { memo, forwardRef } from 'react';
 
 import { Stack } from '../Stack/Stack';
 
+import type { PolymorphicLogProps } from '../LogProvider/polymorphic';
 import type { StackProps } from '../Stack/Stack';
 
 /**
  * Props for the HStack component (horizontal stack).
  * Omits direction since HStack is always flex-row.
  */
-export interface HStackProps extends Omit<StackProps, 'direction'> {
-  /** Content to be arranged horizontally */
-  children: React.ReactNode;
-}
+export type HStackProps = Omit<StackProps, 'direction' | keyof PolymorphicLogProps> &
+  PolymorphicLogProps;
 
 /**
  * A horizontal stack layout component that arranges children in a row using CSS Flexbox.
@@ -23,14 +22,14 @@ export interface HStackProps extends Omit<StackProps, 'direction'> {
  * @example
  * ```tsx
  * // Simple horizontal stack
- * <HStack gap={4}>
+ * <HStack logNode="row" gap={4}>
  *   <button>First</button>
  *   <button>Second</button>
  *   <button>Third</button>
  * </HStack>
  *
  * // Centered horizontal stack with space between
- * <HStack align="center" justify="between">
+ * <HStack logNode="row" align="center" justify="between">
  *   <div>Logo</div>
  *   <nav>Navigation</nav>
  *   <div>Profile</div>

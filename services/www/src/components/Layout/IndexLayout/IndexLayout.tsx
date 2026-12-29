@@ -1,5 +1,5 @@
 import { PageRoot } from '@ermnvldmr/kits';
-import { trackEvent } from '@ermnvldmr/render';
+import { pageLogger } from '@ermnvldmr/render';
 import { LogProvider, VStack } from '@ermnvldmr/ui';
 import React from 'react';
 
@@ -29,9 +29,14 @@ export interface IndexLayoutProps {
  */
 export function IndexLayout({ children, footer }: IndexLayoutProps): React.JSX.Element {
   return (
-    <LogProvider logger={trackEvent}>
+    <LogProvider logNode="www" logger={pageLogger}>
       <PageRoot>
-        <VStack align="stretch" className="min-h-[calc(100vh-4px)] pb-24 max-sm:pb-12" gap={0}>
+        <VStack
+          align="stretch"
+          className="min-h-[calc(100vh-4px)] pb-24 max-sm:pb-12"
+          gap={0}
+          logNode="page"
+        >
           {children}
         </VStack>
         {footer}

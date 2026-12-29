@@ -18,9 +18,9 @@ export interface UmamiAnalyticsOptions {
   scriptName?: string;
   /** Whether to respect the browser's Do Not Track setting. Defaults to true. */
   doNotTrack?: boolean;
-  /** Omit the query string when tracking page URLs and referrers. */
+  /** Omit the query string when tracking page URLs and referrers. Defaults to true. */
   excludeSearch?: boolean;
-  /** Omit the fragment when tracking page URLs and referrers. */
+  /** Omit the fragment when tracking page URLs and referrers. Defaults to true. */
   excludeHash?: boolean;
   /** Optional data tag for event categorization. */
   tag?: string;
@@ -30,6 +30,8 @@ export interface UmamiAnalyticsOptions {
   autoTrack?: boolean;
   /** Whether to enable automatic client-side error tracking (Umami v3.5+). Defaults to false. */
   errors?: boolean;
+  /** Send supported page performance measurements. */
+  performance?: boolean;
   /** Optional release version tag for error tracking (e.g., '1.2.0'). */
   release?: string;
   /** Optional environment name for error tracking (e.g., 'production'). */
@@ -86,8 +88,13 @@ export function umamiAnalytics(options: UmamiAnalyticsOptions): AnalyticsProvide
       const attrs: Record<string, string | boolean | undefined> = {
         defer: true,
         src: scriptSrc,
-        'data-website-id': options.websiteId,
+        ...(!bootstrap && { 'data-website-id': options.websiteId }),
+        'data-salt-rotation': 'hourly',
       };
+
+      if (options.performance) {
+        attrs['data-performance'] = 'true';
+      }
 
       if (options.domains) {
         attrs['data-domains'] = options.domains;
@@ -97,11 +104,11 @@ export function umamiAnalytics(options: UmamiAnalyticsOptions): AnalyticsProvide
         attrs['data-do-not-track'] = 'true';
       }
 
-      if (options.excludeSearch) {
+      if (options.excludeSearch !== false) {
         attrs['data-exclude-search'] = 'true';
       }
 
-      if (options.excludeHash) {
+      if (options.excludeHash !== false) {
         attrs['data-exclude-hash'] = 'true';
       }
 
@@ -131,7 +138,12 @@ export function umamiAnalytics(options: UmamiAnalyticsOptions): AnalyticsProvide
           tag: 'script',
           head: true,
           append: false,
-          attrs: { defer: true, src: bootstrap.to },
+          attrs: {
+            defer: true,
+            src: bootstrap.to,
+            'data-collector': options.hostUrl ?? serverUrl,
+            'data-website-id': options.websiteId,
+          },
         });
       }
       tags.push({

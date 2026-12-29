@@ -38,7 +38,7 @@ export { MARKDOWN_COMPONENTS } from './components';
 
 const MarkdownComponent = memo(function Markdown({ children, className }: MarkdownProps) {
   return (
-    <VStack align="stretch" className={className} gap={4}>
+    <VStack align="stretch" className={className} gap={4} logNode="markdown">
       {children}
     </VStack>
   );

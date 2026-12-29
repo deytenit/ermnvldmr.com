@@ -10,7 +10,7 @@ import type { ReactElement } from 'react';
  * @returns RenderResult from testing library
  * @example
  * ```tsx
- * render(<Button>Click me</Button>);
+ * render(<Button logNode="submit" logMeta={undefined}>Click me</Button>);
  * ```
  */
 function customRender(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>): RenderResult {

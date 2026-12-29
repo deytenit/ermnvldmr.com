@@ -7,9 +7,9 @@ import { TableRow } from './TableRow';
 describe('components/Table/TableRow/TableRow', () => {
   it('renders correctly', () => {
     render(
-      <Table>
+      <Table logNode="table">
         <tbody>
-          <TableRow>
+          <TableRow logNode="row">
             <td>Row</td>
           </TableRow>
         </tbody>
@@ -20,9 +20,9 @@ describe('components/Table/TableRow/TableRow', () => {
 
   it('applies selected class', () => {
     render(
-      <Table>
+      <Table logNode="table">
         <tbody>
-          <TableRow selected data-testid="row">
+          <TableRow selected data-testid="row" logNode="row">
             <td>Selected</td>
           </TableRow>
         </tbody>

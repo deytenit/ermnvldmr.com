@@ -14,7 +14,7 @@ export default meta;
 
 // Helper to simulate highlighted lines
 const MockHighlightedCode = () => (
-  <Code>
+  <Code logMeta={undefined} logNode="code">
     <span className="block text-[var(--rb-primary-text)]">
       import React from &apos;react&apos;;
     </span>
@@ -30,7 +30,7 @@ const MockHighlightedCode = () => (
 );
 
 const LongHighlightedCode = () => (
-  <Code>
+  <Code logMeta={undefined} logNode="code">
     {Array.from({ length: 50 }).map((_, i) => (
       <span key={`line-${String(i)}`} className="block">
         <span className="text-[var(--rb-tertiary-text)]">line_{i + 1}</span>:{' '}
@@ -47,6 +47,8 @@ export const DefaultBlock: StoryObj<typeof CodeBlock> = {
     </CodeBlock>
   ),
   args: {
+    logNode: 'code-block',
+    logMeta: undefined,
     label: 'MyComponent.tsx',
   },
 };
@@ -58,6 +60,8 @@ export const WithoutLabel: StoryObj<typeof CodeBlock> = {
     </CodeBlock>
   ),
   args: {
+    logNode: 'code-block',
+    logMeta: undefined,
     showLineNumbers: true,
   },
 };
@@ -69,12 +73,15 @@ export const WithoutLineNumbers: StoryObj<typeof CodeBlock> = {
     </CodeBlock>
   ),
   args: {
+    logNode: 'code-block',
+    logMeta: undefined,
     showLineNumbers: false,
     label: 'no-lines.js',
   },
 };
 
 export const Inline: StoryObj<typeof Code> = {
+  args: { logNode: 'code', logMeta: undefined },
   render: (args) => <Code {...args}>npm install @ermnvldmr/ui</Code>,
 };
 
@@ -85,6 +92,8 @@ export const LongWithScroll: StoryObj<typeof CodeBlock> = {
     </CodeBlock>
   ),
   args: {
+    logNode: 'code-block',
+    logMeta: undefined,
     label: 'long-file.ts',
     maxHeight: '300px',
   },
@@ -93,7 +102,7 @@ export const LongWithScroll: StoryObj<typeof CodeBlock> = {
 export const ShikiHighlight: StoryObj<typeof CodeBlock> = {
   render: (args) => (
     <CodeBlock {...args}>
-      <Code>
+      <Code logMeta={undefined} logNode="code">
         {`import React from 'react';
 
 export const MyComponent = () => {
@@ -103,6 +112,8 @@ export const MyComponent = () => {
     </CodeBlock>
   ),
   args: {
+    logNode: 'code-block',
+    logMeta: undefined,
     label: 'ShikiHighlight.tsx',
     language: 'tsx',
   },
@@ -111,13 +122,15 @@ export const MyComponent = () => {
 export const PlainText: StoryObj<typeof CodeBlock> = {
   render: (args) => (
     <CodeBlock {...args}>
-      <Code>
+      <Code logMeta={undefined} logNode="code">
         {`const simple = "string content";
 console.log(simple);`}
       </Code>
     </CodeBlock>
   ),
   args: {
+    logNode: 'code-block',
+    logMeta: undefined,
     label: 'plain-text.js',
     showLineNumbers: false,
   },

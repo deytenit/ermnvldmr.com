@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 
+import { useLog } from '../LogProvider';
 import { Separator } from '../Separator/Separator';
 import { Text } from '../Text/Text';
 import { VStack } from '../VStack/VStack';
@@ -9,7 +10,7 @@ import type { TextProps, TextType, TextSize } from '../Text/Text';
 /**
  * Props for the Header component.
  */
-export interface HeaderProps extends Omit<TextProps, 'as'> {
+export interface HeaderProps extends Omit<TextProps, 'as' | 'logMeta'> {
   /** Inherit typography and omit the separator for headings embedded in a compact layout. */
   plain?: boolean;
   /** The semantic header level (1-6) */
@@ -25,6 +26,7 @@ export interface HeaderProps extends Omit<TextProps, 'as'> {
  */
 export const Header = memo(function Header({
   level,
+  logNode: input,
   plain = false,
   type,
   size,
@@ -32,6 +34,7 @@ export const Header = memo(function Header({
   className,
   ...props
 }: HeaderProps) {
+  const { logNode } = useLog(input);
   // Default mappings from level to type and size
   const levelMapping: Record<HeaderProps['level'], { type: TextType; size: TextSize }> = {
     1: { type: 'display', size: 'l' },
@@ -57,6 +60,7 @@ export const Header = memo(function Header({
     <Text
       as={Tag}
       className={className}
+      logNode={logNode}
       size={size ?? defaultStyles?.size}
       type={type ?? defaultStyles?.type}
       {...props}
@@ -67,9 +71,9 @@ export const Header = memo(function Header({
 
   if (!plain && level <= 2) {
     return (
-      <VStack className="w-fit" gap={0.5}>
+      <VStack className="w-fit" gap={0.5} logNode={logNode}>
         {content}
-        <Separator thinned="thinned-end" />
+        <Separator logNode="separator" thinned="thinned-end" />
       </VStack>
     );
   }

@@ -5,23 +5,28 @@ import { ChevronRight } from 'lucide-react';
 import React, { memo } from 'react';
 
 import { HStack } from '../HStack/HStack';
+import { LogProvider } from '../LogProvider';
+import { useLogHost } from '../LogProvider/useLogHost';
 import { Text } from '../Text/Text';
+import { TextHost } from '../Text/TextHost';
 
 import type { HStackProps } from '../HStack/HStack';
+import type { InteractionLogProps, LogProps } from '../LogProvider';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 
 /**
  * Props for the Breadcrumbs component.
  */
-export interface BreadcrumbsProps extends HStackProps {
-  /** Breadcrumb items and separators */
-  children: React.ReactNode;
+interface BreadcrumbsStyleProps {
   /**
    * Typography size variant for the breadcrumbs trail.
    * @default 'm'
    */
   size?: 's' | 'm' | 'l';
 }
+
+/** The trail forwards its chosen host and logging contract to HStack. */
+export type BreadcrumbsProps = HStackProps & BreadcrumbsStyleProps;
 
 const breadcrumbsVariants = cva('font-sans font-medium', {
   variants: {
@@ -63,7 +68,7 @@ const BreadcrumbsRoot = memo(function Breadcrumbs({
 /**
  * Props for the individual Breadcrumbs item.
  */
-export interface BreadcrumbsItemProps extends TestIdProps {
+interface BaseBreadcrumbsItemProps extends TestIdProps {
   /** Content to be rendered inside the item */
   children: React.ReactNode;
   /** Optional className for the list item */
@@ -75,6 +80,31 @@ export interface BreadcrumbsItemProps extends TestIdProps {
   /** Optional click handler for the item */
   onClick?: React.MouseEventHandler<HTMLElement>;
 }
+
+/** A plain breadcrumb may contain a separately logged Link. */
+interface PassiveItemProps extends BaseBreadcrumbsItemProps, LogProps {
+  /** A destination turns the item into a link. */
+  href?: never;
+  /** A click handler makes the item interactive. */
+  onClick?: never;
+  /** The item owns no interaction. */
+  logMeta?: never;
+}
+
+/** Breadcrumb with its own destination. */
+interface LinkedItemProps extends BaseBreadcrumbsItemProps, InteractionLogProps {
+  /** Navigation target. */
+  href: string;
+}
+
+/** Breadcrumb with a custom action. */
+interface ClickableItemProps extends BaseBreadcrumbsItemProps, InteractionLogProps {
+  /** Receives the original native control's click. */
+  onClick: React.MouseEventHandler<HTMLElement>;
+}
+
+/** Interactive items own their press and its metadata. */
+export type BreadcrumbsItemProps = PassiveItemProps | LinkedItemProps | ClickableItemProps;
 
 const itemVariants = cva('group flex items-center transition-all duration-200', {
   variants: {
@@ -115,10 +145,17 @@ const BreadcrumbsItem = memo(function BreadcrumbsItem({
   isCurrent,
   href,
   onClick,
+  logNode: input,
+  logMeta,
   'data-testid': testId,
 }: BreadcrumbsItemProps) {
+  const { logNode, record } = useLogHost({ logNode: input, logMeta });
   const resolvedHref = localePath(href);
-  const isClickable = !!(resolvedHref ?? onClick);
+  const isClickable = Boolean(resolvedHref) || Boolean(onClick);
+  const handleClick: React.MouseEventHandler<HTMLElement> = (event) => {
+    record('press');
+    return onClick?.(event);
+  };
 
   return (
     <li
@@ -126,15 +163,16 @@ const BreadcrumbsItem = memo(function BreadcrumbsItem({
       className={cn(itemVariants({ isCurrent, isClickable }), className)}
       data-testid={testId}
     >
-      <Text
+      <TextHost
         as={resolvedHref ? 'a' : onClick ? 'button' : 'span'}
         className={cn(itemTextVariants({ isCurrent }))}
         color={isCurrent ? 'default' : 'muted'}
         href={resolvedHref}
-        onClick={onClick}
+        logNode={logNode}
+        onClick={isClickable ? handleClick : undefined}
       >
         {children}
-      </Text>
+      </TextHost>
     </li>
   );
 });
@@ -142,16 +180,18 @@ const BreadcrumbsItem = memo(function BreadcrumbsItem({
 /**
  * Visual divider between breadcrumb items.
  */
-export interface BreadcrumbsSeparatorProps extends ClassNameProps, TestIdProps {
+export interface BreadcrumbsSeparatorProps extends LogProps, ClassNameProps, TestIdProps {
   /** Visual variant of the separator */
   variant?: 'slash' | 'bull' | 'arrow';
 }
 
 const BreadcrumbsSeparator = memo(function BreadcrumbsSeparator({
+  logNode: input,
   variant = 'slash',
   className,
   'data-testid': testId,
 }: BreadcrumbsSeparatorProps) {
+  const { logNode, attributes } = useLogHost({ logNode: input });
   const content = {
     slash: '/',
     bull: '•',
@@ -159,13 +199,18 @@ const BreadcrumbsSeparator = memo(function BreadcrumbsSeparator({
   };
 
   return (
-    <li
-      aria-hidden="true"
-      className={cn('text-[var(--rb-muted-text)]', className)}
-      data-testid={testId}
-    >
-      <Text color="muted">{content[variant]}</Text>
-    </li>
+    <LogProvider logNode={logNode}>
+      <li
+        aria-hidden="true"
+        className={cn('text-[var(--rb-muted-text)]', className)}
+        data-testid={testId}
+        {...attributes}
+      >
+        <Text color="muted" logNode="label">
+          {content[variant]}
+        </Text>
+      </li>
+    </LogProvider>
   );
 });
 
@@ -177,10 +222,10 @@ const BreadcrumbsSeparator = memo(function BreadcrumbsSeparator({
  *
  * @example
  * ```tsx
- * <Breadcrumbs>
- *   <Breadcrumbs.Item><Link href="/">Home</Link></Breadcrumbs.Item>
- *   <Breadcrumbs.Separator variant="arrow" />
- *   <Breadcrumbs.Item>Current Page</Breadcrumbs.Item>
+ * <Breadcrumbs logNode="trail">
+ *   <Breadcrumbs.Item logNode="home" logMeta={undefined} href="/">Home</Breadcrumbs.Item>
+ *   <Breadcrumbs.Separator logNode="separator" variant="arrow" />
+ *   <Breadcrumbs.Item logNode="current">Current Page</Breadcrumbs.Item>
  * </Breadcrumbs>
  * ```
  */

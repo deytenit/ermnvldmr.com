@@ -65,6 +65,7 @@ interface NamedErrorClass<Name extends string> {
 
 /** Shared identity for application errors across workspace packages. */
 export abstract class BaseError extends Error {
+  declare private readonly baseErrorBrand: void;
   static readonly #instances = new WeakSet<object>();
 
   private constructor(message: string, options?: ErrorOptions) {

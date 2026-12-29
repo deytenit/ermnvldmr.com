@@ -6,7 +6,13 @@ const meta: Meta<typeof TextArea> = {
   title: 'components/TextArea',
   component: TextArea,
   tags: ['autodocs'],
-  args: { 'aria-label': 'Notes', rows: 4, placeholder: 'Add a note' },
+  args: {
+    logNode: 'notes',
+    logMeta: undefined,
+    'aria-label': 'Notes',
+    rows: 4,
+    placeholder: 'Add a note',
+  },
 };
 
 export default meta;

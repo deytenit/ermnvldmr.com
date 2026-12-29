@@ -1,24 +1,16 @@
 import React from 'react';
 
-import { useLogger } from './LogContext';
 import { LogProvider } from './LogProvider';
 import { Button } from '../Button/Button';
 
+import type { LogRecord } from '@ermnvldmr/stl';
 import type { Meta, StoryObj } from '@storybook/react';
 
-function LogDemo(): React.JSX.Element {
-  const log = useLogger();
-  return (
-    <Button
-      variant="solid"
-      onPress={() => {
-        log('story-click', { timestamp: Date.now() });
-      }}
-    >
-      Click to Log Event
-    </Button>
-  );
-}
+const logger = {
+  emit({ node, data }: LogRecord) {
+    console.log(node?.path, data);
+  },
+};
 
 const meta: Meta<typeof LogProvider> = {
   title: 'Components/LogProvider',
@@ -31,12 +23,10 @@ type Story = StoryObj<typeof LogProvider>;
 
 export const Default: Story = {
   render: () => (
-    <LogProvider
-      logger={(event, data) => {
-        console.log(`[Event: ${event}]`, data);
-      }}
-    >
-      <LogDemo />
+    <LogProvider logNode="story" logger={logger}>
+      <Button logMeta={{ format: 'png' }} logNode="download" variant="solid">
+        Log a download press
+      </Button>
     </LogProvider>
   ),
 };

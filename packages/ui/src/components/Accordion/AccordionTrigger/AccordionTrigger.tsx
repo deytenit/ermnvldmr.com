@@ -6,6 +6,7 @@ import { useButton } from 'react-aria';
 
 import { Header } from '../../Header/Header';
 import { HStack } from '../../HStack/HStack';
+import { useLogHost } from '../../LogProvider/useLogHost';
 import { useAccordionContext } from '../contexts/AccordionContext/AccordionContext';
 import { useAccordionItemContext } from '../contexts/AccordionItemContext/AccordionItemContext';
 
@@ -47,21 +48,25 @@ const iconVariants = cva(
  * Wraps the Header component and adds an expansion arrow.
  * @example Basic usage:
  * ```tsx
- * <Accordion.Trigger>Click me</Accordion.Trigger>
+ * <Accordion.Trigger logNode="toggle" logMeta={undefined}>Click me</Accordion.Trigger>
  * ```
  */
 export const AccordionTrigger = ({
   children,
   className,
   level = 3,
+  logNode: input,
+  logMeta,
   ...headerProps
 }: AccordionTriggerProps) => {
+  const { logNode, attributes, record } = useLogHost({ logNode: input, logMeta });
   const { onValueChange } = useAccordionContext();
   const { value, isOpen, disabled: isDisabled } = useAccordionItemContext();
   const ref = useRef<HTMLButtonElement>(null);
 
   const handleToggle = () => {
     if (!isDisabled) {
+      record('press');
       onValueChange(value);
     }
   };
@@ -79,9 +84,14 @@ export const AccordionTrigger = ({
   );
 
   return (
-    <Header level={level} {...headerProps}>
-      <button {...buttonProps} ref={ref} className={cn(triggerVariants({ isDisabled }), className)}>
-        <HStack align="center" className="w-full" gap={2}>
+    <Header level={level} {...headerProps} logNode={logNode}>
+      <button
+        {...buttonProps}
+        ref={ref}
+        className={cn(triggerVariants({ isDisabled }), className)}
+        {...attributes}
+      >
+        <HStack align="center" className="w-full" gap={2} logNode="label">
           <ChevronRight className={cn(iconVariants({ isOpen }))} />
           <span className="flex-1">{children}</span>
         </HStack>

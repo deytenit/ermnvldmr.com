@@ -27,6 +27,8 @@ export const LocaleSwitch: React.FC<LocaleSwitchProps> = ({ currentPath }) => {
       data-umami-event="locale-switch"
       data-umami-event-target={OTHER_LOCALE}
       href={href}
+      logMeta={undefined}
+      logNode="locale-switch"
       size="s"
       type="label"
     >

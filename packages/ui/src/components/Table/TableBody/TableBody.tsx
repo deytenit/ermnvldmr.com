@@ -1,6 +1,14 @@
 import { cn, castRef, genericMemo } from '@ermnvldmr/stl';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../../LogProvider';
+import { stripLogProps, useLogHost } from '../../LogProvider/useLogHost';
+
+import type { LogProps } from '../../LogProvider';
+
+/** Native element attributes and logging context for TableBody. */
+type TableBodyProps = LogProps & React.HTMLAttributes<HTMLTableSectionElement>;
+
 /**
  * A wrapper for the table body (tbody) element.
  *
@@ -9,21 +17,30 @@ import React, { forwardRef } from 'react';
  *
  * @example
  * ```tsx
- * <Table.Body>
- *   <Table.Row>
- *     <Table.Cell>Data</Table.Cell>
+ * <Table.Body logNode="body">
+ *   <Table.Row logNode="row">
+ *     <Table.Cell logNode="cell">Data</Table.Cell>
  *   </Table.Row>
  * </Table.Body>
  * ```
  */
 export const TableBody = genericMemo(
-  forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-    function TableBody({ className, children, ...props }, ref) {
-      return (
-        <tbody {...props} ref={castRef<HTMLTableSectionElement>(ref)} className={cn(className)}>
+  forwardRef<HTMLTableSectionElement, TableBodyProps>(function TableBody(
+    { className, children, ...props },
+    ref
+  ) {
+    const { logNode, attributes } = useLogHost({ logNode: props.logNode });
+    return (
+      <LogProvider logNode={logNode}>
+        <tbody
+          {...stripLogProps(props)}
+          ref={castRef<HTMLTableSectionElement>(ref)}
+          className={cn(className)}
+          {...attributes}
+        >
           {children}
         </tbody>
-      );
-    }
-  )
+      </LogProvider>
+    );
+  })
 );

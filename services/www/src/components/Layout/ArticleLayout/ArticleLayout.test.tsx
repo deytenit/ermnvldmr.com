@@ -25,10 +25,12 @@ describe('components/Layout/ArticleLayout/ArticleLayout', () => {
     expect(screen.getByText('Article content body')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
       'href',
-      'https://static.ermnvldmr.com/www/privacy-policy.txt'
+      'https://static.ermnvldmr.com/privacy-policy.txt'
     );
 
-    const telemetrySwitch = screen.getByRole('switch', { name: 'Toggle anonymous telemetry' });
+    const telemetrySwitch = screen.getByRole('switch', {
+      name: /Toggle analytics and\s+error reporting/,
+    });
     expect(telemetrySwitch).toBeChecked();
 
     await user.click(telemetrySwitch);

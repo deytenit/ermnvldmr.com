@@ -48,6 +48,9 @@ describe('lib/config/analytics/umami', () => {
           'data-host-url': '/trace',
           'data-domains': 'ermnvldmr.com,www.ermnvldmr.com',
           'data-do-not-track': 'true',
+          'data-exclude-search': 'true',
+          'data-exclude-hash': 'true',
+          'data-salt-rotation': 'hourly',
           'data-tag': 'landing',
         },
       },
@@ -74,6 +77,7 @@ describe('lib/config/analytics/umami', () => {
       serverUrl: '/trace',
       websiteId: '41c7699a-0675-4f49-bcd0-3df47a66b6b1',
       errors: true,
+      performance: true,
       release: '1.2.3',
       environment: 'production',
     });
@@ -83,12 +87,20 @@ describe('lib/config/analytics/umami', () => {
     expect(tags).toHaveLength(2);
     const src = tags[0]?.attrs?.src;
     expect(src).toMatch(/^static\/js\/umami-errors\.[a-f0-9]+\.js$/);
-    expect(tags[0]?.attrs).toEqual({ defer: true, src });
+    expect(tags[0]?.attrs).toEqual({
+      defer: true,
+      src,
+      'data-collector': '/trace',
+      'data-website-id': '41c7699a-0675-4f49-bcd0-3df47a66b6b1',
+    });
     expect(tags[1]?.attrs).toEqual({
       defer: true,
       src: '/trace/script.js',
-      'data-website-id': '41c7699a-0675-4f49-bcd0-3df47a66b6b1',
       'data-do-not-track': 'true',
+      'data-exclude-search': 'true',
+      'data-exclude-hash': 'true',
+      'data-salt-rotation': 'hourly',
+      'data-performance': 'true',
       'data-release': '1.2.3',
       'data-environment': 'production',
     });

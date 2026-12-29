@@ -8,6 +8,6 @@ import type { ParagraphProps } from '@ermnvldmr/ui';
  *
  * Automatically applies gutterBottom for consistent vertical rhythm.
  */
-export const MarkdownP = memo(function MarkdownP(props: ParagraphProps) {
-  return <Paragraph gutterBottom {...props} />;
+export const MarkdownP = memo(function MarkdownP(props: Omit<ParagraphProps, 'logNode'>) {
+  return <Paragraph gutterBottom {...props} logNode="paragraph" />;
 });

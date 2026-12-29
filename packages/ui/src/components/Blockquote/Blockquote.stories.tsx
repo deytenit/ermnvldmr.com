@@ -8,6 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta: Meta<typeof Blockquote> = {
   title: 'Components/Blockquote',
   component: Blockquote,
+  args: { logNode: 'blockquote' },
   tags: ['autodocs'],
 };
 
@@ -17,10 +18,10 @@ type Story = StoryObj<typeof Blockquote>;
 export const Default: Story = {
   render: (args) => (
     <Blockquote {...args}>
-      <Paragraph>
+      <Paragraph logNode="paragraph">
         Design is not just what it looks like and feels like. Design is how it works.
       </Paragraph>
-      <Blockquote.Citation>Steve Jobs</Blockquote.Citation>
+      <Blockquote.Citation logNode="citation">Steve Jobs</Blockquote.Citation>
     </Blockquote>
   ),
 };
@@ -31,8 +32,10 @@ export const Inset: Story = {
   },
   render: (args) => (
     <Blockquote {...args}>
-      <Paragraph italic>The only way to do great work is to love what you do.</Paragraph>
-      <Blockquote.Citation>Steve Jobs</Blockquote.Citation>
+      <Paragraph italic logNode="paragraph">
+        The only way to do great work is to love what you do.
+      </Paragraph>
+      <Blockquote.Citation logNode="citation">Steve Jobs</Blockquote.Citation>
     </Blockquote>
   ),
 };

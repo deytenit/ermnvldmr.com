@@ -6,6 +6,6 @@ import type { HeaderProps } from '@ermnvldmr/ui';
 /**
  * A Markdown H4 component that wraps the design system Header.
  */
-export const MarkdownH4 = memo(function MarkdownH4(props: Omit<HeaderProps, 'level'>) {
-  return <Header level={4} {...props} />;
+export const MarkdownH4 = memo(function MarkdownH4(props: Omit<HeaderProps, 'level' | 'logNode'>) {
+  return <Header level={4} {...props} logNode="heading" />;
 });

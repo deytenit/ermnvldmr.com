@@ -2,16 +2,15 @@ import React, { memo, forwardRef } from 'react';
 
 import { Stack } from '../Stack/Stack';
 
+import type { PolymorphicLogProps } from '../LogProvider/polymorphic';
 import type { StackProps } from '../Stack/Stack';
 
 /**
  * Props for the VStack component (vertical stack).
  * Omits direction since VStack is always flex-col.
  */
-export interface VStackProps extends Omit<StackProps, 'direction'> {
-  /** Content to be arranged vertically */
-  children: React.ReactNode;
-}
+export type VStackProps = Omit<StackProps, 'direction' | keyof PolymorphicLogProps> &
+  PolymorphicLogProps;
 
 /**
  * A vertical stack layout component that arranges children in a column using CSS Flexbox.
@@ -23,14 +22,14 @@ export interface VStackProps extends Omit<StackProps, 'direction'> {
  * @example
  * ```tsx
  * // Simple vertical stack
- * <VStack gap={4}>
+ * <VStack logNode="column" gap={4}>
  *   <div>Header</div>
  *   <div>Content</div>
  *   <div>Footer</div>
  * </VStack>
  *
  * // Centered vertical stack with spacing
- * <VStack align="center" justify="center" gap={6}>
+ * <VStack logNode="column" align="center" justify="center" gap={6}>
  *   <h1>Title</h1>
  *   <p>Description</p>
  *   <button>Action</button>

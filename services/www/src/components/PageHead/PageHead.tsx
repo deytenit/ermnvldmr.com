@@ -36,10 +36,16 @@ export interface PageHeadProps {
  */
 export const PageHead = ({ heading, caption, breadcrumbs, metadata, strategy }: PageHeadProps) => {
   const nav = (
-    <HStack gap={4}>
-      <Link href="/articles">{t('Articles')}</Link>
-      <Link href="/wanted">{t('Wanted')}</Link>
-      <Link href="https://github.com/deytenit">{t('GitHub')}</Link>
+    <HStack gap={4} logNode="navigation">
+      <Link href="/articles" logMeta={undefined} logNode="articles">
+        {t('Articles')}
+      </Link>
+      <Link href="/wanted" logMeta={undefined} logNode="wanted">
+        {t('Wanted')}
+      </Link>
+      <Link href="https://github.com/deytenit" logMeta={undefined} logNode="github">
+        {t('GitHub')}
+      </Link>
     </HStack>
   );
 

@@ -1,4 +1,5 @@
 import type { HeaderProps } from '../Header/Header';
+import type { InteractionLogProps, LogProps } from '../LogProvider';
 import type { ClassNameProps, TestIdProps } from '@ermnvldmr/stl';
 import type { ReactNode } from 'react';
 
@@ -38,7 +39,7 @@ export interface AccordionItemContextValue {
 /**
  * Props for the root Accordion component.
  */
-export interface AccordionProps extends ClassNameProps, TestIdProps {
+export interface AccordionProps extends LogProps, ClassNameProps, TestIdProps {
   /** Content of the accordion */
   children: ReactNode;
   /** Type of accordion behavior */
@@ -56,7 +57,7 @@ export interface AccordionProps extends ClassNameProps, TestIdProps {
 /**
  * Props for the AccordionItem component.
  */
-export interface AccordionItemProps extends ClassNameProps {
+export interface AccordionItemProps extends LogProps, ClassNameProps {
   /** Unique value for this item */
   value: string;
   /** Content of the item (Trigger and Content) */
@@ -69,7 +70,8 @@ export interface AccordionItemProps extends ClassNameProps {
  * Props for the AccordionTrigger component.
  */
 export interface AccordionTriggerProps
-  extends ClassNameProps,
+  extends InteractionLogProps,
+    ClassNameProps,
     Omit<HeaderProps, 'children' | 'level'> {
   /** Content of the trigger (usually text) */
   children: ReactNode;
@@ -83,7 +85,7 @@ export interface AccordionTriggerProps
 /**
  * Props for the AccordionContent component.
  */
-export interface AccordionContentProps extends ClassNameProps {
+export interface AccordionContentProps extends LogProps, ClassNameProps {
   /** Content to be revealed */
   children: ReactNode;
 }

@@ -4,6 +4,7 @@ https://umami.is/docs/tracker-configuration
 */ -}}
 
 {{- with .Site.Params.analytics.umami -}}
+<meta name="referrer" content="origin">
 
 {{- if not .serverURL }}
   {{- errorf "Missing Umami 'serverURL' configuration. See https://imfing.github.io/hextra/versions/latest/docs/guide/configuration/#umami-analytics" -}}
@@ -16,7 +17,9 @@ https://umami.is/docs/tracker-configuration
 {{- $attributes := newScratch -}}
 
 {{- $attributes.SetInMap "umami" "src" (printf "%s/%s" .serverURL (.scriptName | default "script.js")) -}}
-{{- $attributes.SetInMap "umami" "data-website-id" .websiteID -}}
+
+{{- $attributes.SetInMap "umami" "data-salt-rotation" "hourly" -}}
+{{- $attributes.SetInMap "umami" "data-performance" "true" -}}
 
 {{- if .hostURL -}}
   {{- $attributes.SetInMap "umami" "data-host-url" .hostURL -}}
@@ -48,7 +51,9 @@ https://umami.is/docs/tracker-configuration
 
 {{- if .errors -}}
   {{- $bootstrap := resources.Get "js/umami-errors.js" | fingerprint -}}
-  <script defer src="{{ $bootstrap.RelPermalink }}"></script>
+  <script defer src="{{ $bootstrap.RelPermalink }}" data-website-id="{{ .websiteID }}" data-collector="{{ .hostURL | default .serverURL }}"></script>
+{{- else -}}
+  {{- $attributes.SetInMap "umami" "data-website-id" .websiteID -}}
 {{- end -}}
 
 {{- if .release -}}

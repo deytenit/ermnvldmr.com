@@ -4,14 +4,46 @@ import React from 'react';
 import { vi } from 'vitest';
 
 import { Accordion } from './Accordion';
+import { LogProvider } from '../LogProvider';
+
+import type { LogSink } from '../LogProvider';
 
 describe('components/Accordion/Accordion', () => {
+  it('attributes only enabled presses to the trigger in its item branch', async () => {
+    const user = userEvent.setup();
+    const emit = vi.fn<LogSink['emit']>();
+    render(
+      <LogProvider logNode="page" logger={{ emit }}>
+        <Accordion logNode="faq">
+          <Accordion.Item logNode="entry" value="private-id">
+            <Accordion.Trigger level={2} logMeta={undefined} logNode="toggle">
+              Show
+            </Accordion.Trigger>
+          </Accordion.Item>
+          <Accordion.Item disabled logNode="entry" value="disabled">
+            <Accordion.Trigger logMeta={undefined} logNode="toggle">
+              Locked
+            </Accordion.Trigger>
+          </Accordion.Item>
+        </Accordion>
+      </LogProvider>
+    );
+    await user.click(screen.getByText('Locked'));
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(emit).toHaveBeenCalledOnce();
+    expect(emit.mock.calls[0]?.[0].node?.path).toBe('page/faq/entry/toggle');
+    expect(emit.mock.calls[0]?.[0].data).toEqual({ name: 'toggle', type: 'press' });
+  });
+
   it('renders correctly with all sub-components', () => {
     render(
-      <Accordion type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger level={2}>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger level={2} logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -23,9 +55,11 @@ describe('components/Accordion/Accordion', () => {
 
   it('renders expansion icon with inline-icon class', () => {
     render(
-      <Accordion type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
+      <Accordion logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
         </Accordion.Item>
       </Accordion>
     );
@@ -37,14 +71,18 @@ describe('components/Accordion/Accordion', () => {
   it('toggles content on click in single mode', async () => {
     const user = userEvent.setup();
     render(
-      <Accordion type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
-        <Accordion.Item value="item-2">
-          <Accordion.Trigger>Trigger 2</Accordion.Trigger>
-          <Accordion.Content>Content 2</Accordion.Content>
+        <Accordion.Item logNode="item" value="item-2">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 2
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 2</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -76,14 +114,18 @@ describe('components/Accordion/Accordion', () => {
   it('allows multiple items to be open in multiple mode', async () => {
     const user = userEvent.setup();
     render(
-      <Accordion type="multiple">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion logNode="accordion" type="multiple">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
-        <Accordion.Item value="item-2">
-          <Accordion.Trigger>Trigger 2</Accordion.Trigger>
-          <Accordion.Content>Content 2</Accordion.Content>
+        <Accordion.Item logNode="item" value="item-2">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 2
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 2</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -104,10 +146,12 @@ describe('components/Accordion/Accordion', () => {
   it('respects the collapsible prop in single mode', async () => {
     const user = userEvent.setup();
     render(
-      <Accordion collapsible={false} type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion collapsible={false} logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -126,10 +170,12 @@ describe('components/Accordion/Accordion', () => {
   it('does not toggle when disabled', async () => {
     const user = userEvent.setup();
     render(
-      <Accordion type="single">
-        <Accordion.Item disabled value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion logNode="accordion" type="single">
+        <Accordion.Item disabled logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -145,14 +191,18 @@ describe('components/Accordion/Accordion', () => {
     const TestComponent = () => {
       const [value, setValue] = React.useState<string[]>(['item-1']);
       return (
-        <Accordion type="single" value={value} onValueChange={setValue}>
-          <Accordion.Item value="item-1">
-            <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-            <Accordion.Content>Content 1</Accordion.Content>
+        <Accordion logNode="accordion" type="single" value={value} onValueChange={setValue}>
+          <Accordion.Item logNode="item" value="item-1">
+            <Accordion.Trigger logMeta={undefined} logNode="toggle">
+              Trigger 1
+            </Accordion.Trigger>
+            <Accordion.Content logNode="content">Content 1</Accordion.Content>
           </Accordion.Item>
-          <Accordion.Item value="item-2">
-            <Accordion.Trigger>Trigger 2</Accordion.Trigger>
-            <Accordion.Content>Content 2</Accordion.Content>
+          <Accordion.Item logNode="item" value="item-2">
+            <Accordion.Trigger logMeta={undefined} logNode="toggle">
+              Trigger 2
+            </Accordion.Trigger>
+            <Accordion.Content logNode="content">Content 2</Accordion.Content>
           </Accordion.Item>
         </Accordion>
       );
@@ -178,14 +228,18 @@ describe('components/Accordion/Accordion', () => {
 
   it('works as an uncontrolled component with defaultValue', () => {
     render(
-      <Accordion defaultValue={['item-2']} type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion defaultValue={['item-2']} logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
-        <Accordion.Item value="item-2">
-          <Accordion.Trigger>Trigger 2</Accordion.Trigger>
-          <Accordion.Content>Content 2</Accordion.Content>
+        <Accordion.Item logNode="item" value="item-2">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 2
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 2</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -202,10 +256,12 @@ describe('components/Accordion/Accordion', () => {
 
   it('renders with valid HTML structure (heading containing button)', () => {
     render(
-      <Accordion type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger level={3}>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger level={3} logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -217,10 +273,12 @@ describe('components/Accordion/Accordion', () => {
 
   it('applies accessibility attributes to content when closed', () => {
     render(
-      <Accordion type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -233,10 +291,12 @@ describe('components/Accordion/Accordion', () => {
   it('removes accessibility hiding attributes when open', async () => {
     const user = userEvent.setup();
     render(
-      <Accordion type="single">
-        <Accordion.Item value="item-1">
-          <Accordion.Trigger>Trigger 1</Accordion.Trigger>
-          <Accordion.Content>Content 1</Accordion.Content>
+      <Accordion logNode="accordion" type="single">
+        <Accordion.Item logNode="item" value="item-1">
+          <Accordion.Trigger logMeta={undefined} logNode="toggle">
+            Trigger 1
+          </Accordion.Trigger>
+          <Accordion.Content logNode="content">Content 1</Accordion.Content>
         </Accordion.Item>
       </Accordion>
     );
@@ -250,15 +310,23 @@ describe('components/Accordion/Accordion', () => {
   it('throws error when sub-components are used outside of Accordion', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(() => render(<Accordion.Trigger>Trigger</Accordion.Trigger>)).toThrow(
-      'Accordion sub-components must be used within an Accordion component.'
-    );
+    expect(() =>
+      render(
+        <Accordion.Trigger logMeta={undefined} logNode="toggle">
+          Trigger
+        </Accordion.Trigger>
+      )
+    ).toThrow('Accordion sub-components must be used within an Accordion component.');
 
-    expect(() => render(<Accordion.Item value="1">Item</Accordion.Item>)).toThrow(
-      'Accordion sub-components must be used within an Accordion component.'
-    );
+    expect(() =>
+      render(
+        <Accordion.Item logNode="item" value="1">
+          Item
+        </Accordion.Item>
+      )
+    ).toThrow('Accordion sub-components must be used within an Accordion component.');
 
-    expect(() => render(<Accordion.Content>Content</Accordion.Content>)).toThrow(
+    expect(() => render(<Accordion.Content logNode="content">Content</Accordion.Content>)).toThrow(
       'AccordionItem sub-components must be used within an AccordionItem component.'
     );
 

@@ -2,10 +2,15 @@ import { cn, castRef, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../../LogProvider';
+import { stripLogProps, useLogHost } from '../../LogProvider/useLogHost';
+
+import type { LogProps } from '../../LogProvider';
+
 /**
  * Props for the TableContent component.
  */
-export interface TableContentProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface TableContentProps extends LogProps, React.HTMLAttributes<HTMLDivElement> {
   /**
    * Visual variant presets.
    * @default 'text'
@@ -90,12 +95,12 @@ const contentVariants = cva('flex', {
  *
  * @example
  * ```tsx
- * <Table.Content variant="numeric">$1,234.56</Table.Content>
+ * <Table.Content logNode="content" variant="numeric">$1,234.56</Table.Content>
  * ```
  *
  * @example
  * ```tsx
- * <Table.Content maxLines={2}>
+ * <Table.Content logNode="content" maxLines={2}>
  *   This is a long description that will be truncated after two lines.
  * </Table.Content>
  * ```
@@ -117,6 +122,7 @@ export const TableContent = genericMemo(
     },
     ref
   ) {
+    const { logNode, attributes } = useLogHost({ logNode: props.logNode });
     // Determine default alignment based on variant if not explicitly provided
     let defaultAlign: NonNullable<TableContentProps['align']> = 'start';
     if (variant === 'numeric') {
@@ -132,25 +138,28 @@ export const TableContent = genericMemo(
     const lineCount = maxLines ?? (truncate ? 1 : undefined);
 
     return (
-      <div
-        {...props}
-        ref={castRef<HTMLDivElement>(ref)}
-        className={cn(
-          contentVariants({ layout, align: finalAlign, gap, color, variant }),
-          // When truncating, we need to handle block layout and min-width
-          isTruncated && (lineCount === 1 ? 'truncate block' : 'line-clamp'),
-          isTruncated && 'min-w-0',
-          className
-        )}
-        style={{
-          ...(lineCount && lineCount > 1
-            ? { WebkitLineClamp: lineCount, display: '-webkit-box', WebkitBoxOrient: 'vertical' }
-            : {}),
-          ...style,
-        }}
-      >
-        {children}
-      </div>
+      <LogProvider logNode={logNode}>
+        <div
+          {...stripLogProps(props)}
+          ref={castRef<HTMLDivElement>(ref)}
+          className={cn(
+            contentVariants({ layout, align: finalAlign, gap, color, variant }),
+            // When truncating, we need to handle block layout and min-width
+            isTruncated && (lineCount === 1 ? 'truncate block' : 'line-clamp'),
+            isTruncated && 'min-w-0',
+            className
+          )}
+          style={{
+            ...(lineCount && lineCount > 1
+              ? { WebkitLineClamp: lineCount, display: '-webkit-box', WebkitBoxOrient: 'vertical' }
+              : {}),
+            ...style,
+          }}
+          {...attributes}
+        >
+          {children}
+        </div>
+      </LogProvider>
     );
   })
 );

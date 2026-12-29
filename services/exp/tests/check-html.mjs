@@ -9,12 +9,21 @@ for (const platform of ['mobile', 'desktop']) {
     const html = await readFile(file, 'utf8');
     assert.match(html, /<div id="root">\s*<[^/]/, file);
     assert.match(html, /<meta name="referrer" content="origin"\s*\/?>/, file);
-    const trackers = html.match(/<script\b[^>]*\bdata-website-id=[^>]*>/g) ?? [];
+    assert.match(
+      html,
+      /aria-label="Toggle analytics and(?:\s|&nbsp;|&#160;)error reporting"/,
+      file
+    );
+    assert.match(html, /static\.ermnvldmr\.com\/privacy-policy\.txt/, file);
+    const trackers = html.match(/<script\b[^>]*\bdata-salt-rotation=[^>]*>/g) ?? [];
     assert.equal(trackers.length, 1, file);
     const scripts = html.match(/<script\b[^>]*>/g) ?? [];
     const bootstraps = scripts.filter((tag) => tag.includes('umami-errors.'));
     assert.equal(bootstraps.length, 1, file);
-    assert.equal(trackers[0].match(/data-website-id="([^"]+)"/)?.[1], websiteId, file);
+    assert.doesNotMatch(trackers[0], /data-website-id/);
+    assert.equal(bootstraps[0].match(/data-website-id="([^"]+)"/)?.[1], websiteId, file);
+    assert.match(trackers[0], /data-salt-rotation="hourly"/, file);
+    assert.match(trackers[0], /data-performance="true"/, file);
     assert.match(trackers[0], /data-exclude-hash="true"/, file);
     assert.match(trackers[0], /data-exclude-search="true"/, file);
     assert.ok(scripts.indexOf(bootstraps[0]) < scripts.indexOf(trackers[0]), file);

@@ -348,12 +348,12 @@ export function Anchorer() {
 
   return (
     <PageContainer paddingY="medium" width="slim">
-      <VStack align="stretch" gap={5}>
-        <VStack align="stretch" gap={2}>
-          <Header level={1} size="m" type="headline">
+      <VStack align="stretch" gap={5} logNode="generator">
+        <VStack align="stretch" gap={2} logNode="introduction">
+          <Header level={1} logNode="title" size="m" type="headline">
             Anchorer
           </Header>
-          <Paragraph size="m" type="body">
+          <Paragraph logNode="description" size="m" type="body">
             Turn a URL into a clickable link, including deep links that open an installed app.
           </Paragraph>
         </VStack>
@@ -361,10 +361,17 @@ export function Anchorer() {
           className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
           onSubmit={(event) => event.preventDefault()}
         >
-          <Container border as="section" className="sm:p-6" padding={4} rounded="lg">
-            <VStack align="stretch" gap={2}>
+          <Container
+            border
+            as="section"
+            className="sm:p-6"
+            logNode="destination"
+            padding={4}
+            rounded="lg"
+          >
+            <VStack align="stretch" gap={2} logNode="fields">
               <div className="grid gap-1">
-                <Header bold plain level={2} type="title">
+                <Header bold plain level={2} logNode="label" type="title">
                   <label htmlFor="destination">Destination (href)</label>
                 </Header>
                 <TextArea
@@ -372,6 +379,8 @@ export function Anchorer() {
                   aria-describedby={destinationError ? 'destination-error' : undefined}
                   autoCapitalize="none"
                   id="destination"
+                  logMeta={undefined}
+                  logNode="address"
                   name="href"
                   rows={4}
                   spellCheck={false}
@@ -379,9 +388,11 @@ export function Anchorer() {
                   onChange={(event) => updateField('href', event.target.value)}
                 />
               </div>
-              <HStack align="center" gap={2} wrap="wrap">
+              <HStack align="center" gap={2} logNode="transforms" wrap="wrap">
                 <Button
                   color="primary"
+                  logMeta={undefined}
+                  logNode="encode"
                   renderStartIcon={(className) => <Percent aria-hidden className={className} />}
                   rounded="md"
                   size="s"
@@ -395,6 +406,8 @@ export function Anchorer() {
                 </Button>
                 <Button
                   color="secondary"
+                  logMeta={undefined}
+                  logNode="decode"
                   renderStartIcon={(className) => <Braces aria-hidden className={className} />}
                   rounded="md"
                   size="s"
@@ -409,16 +422,18 @@ export function Anchorer() {
                 <Switch
                   className="ml-auto flex-row-reverse gap-1.5"
                   isSelected={ignoreBaseUrl}
+                  logMeta={undefined}
+                  logNode="ignore-base-url"
                   size="m"
                   onChange={setIgnoreBaseUrl}
                 >
-                  <Text size="l" type="label">
+                  <Text logNode="label" size="l" type="label">
                     Ignore Base URL
                   </Text>
                 </Switch>
               </HStack>
               {destinationError && (
-                <Paragraph id="destination-error" role="alert">
+                <Paragraph id="destination-error" logNode="transform-error" role="alert">
                   {destinationError}
                 </Paragraph>
               )}
@@ -430,40 +445,45 @@ export function Anchorer() {
               'flex flex-col transition-shadow duration-300 sm:p-6',
               justUpdated && 'ring-2 ring-[var(--rb-ring)]'
             )}
+            logNode="preview"
             padding={4}
             rounded="lg"
           >
-            <VStack align="stretch" className="grow" gap={3}>
-              <HStack align="center" gap={2} justify="between">
-                <Header bold plain level={2} type="title">
+            <VStack align="stretch" className="grow" gap={3} logNode="result">
+              <HStack align="center" gap={2} justify="between" logNode="heading">
+                <Header bold plain level={2} logNode="title" type="title">
                   Generated link
                 </Header>
                 {justUpdated && (
-                  <Text className="text-[var(--rb-ring)]" size="s" type="label">
+                  <Text className="text-[var(--rb-ring)]" logNode="updated" size="s" type="label">
                     Updated
                   </Text>
                 )}
               </HStack>
               <div aria-live="polite">
-                {!error && !link && <Paragraph>Your link will appear here.</Paragraph>}
-                {error && <Paragraph>{error}</Paragraph>}
+                {!error && !link && (
+                  <Paragraph logNode="placeholder">Your link will appear here.</Paragraph>
+                )}
+                {error && <Paragraph logNode="invalid-link">{error}</Paragraph>}
                 {link && <GeneratedAnchor {...link} />}
               </div>
               {copyStatus === 'failed' && (
-                <Paragraph role="alert">
+                <Paragraph logNode="copy-error" role="alert">
                   Could not copy the URL. Check clipboard access and try again.
                 </Paragraph>
               )}
               {shareTooLarge && (
-                <Paragraph role="status">
+                <Paragraph logNode="share-error" role="status">
                   Settings exceed the 8 KiB share limit. Shorten the destination or other fields to
                   share them.
                 </Paragraph>
               )}
-              <HStack className="mt-auto pt-2" gap={4} wrap="wrap">
+              <HStack className="mt-auto pt-2" gap={4} logNode="actions" wrap="wrap">
                 <Button
                   color="secondary"
                   isDisabled={shareTooLarge}
+                  logMeta={undefined}
+                  logNode="copy-settings"
                   size="s"
                   type="button"
                   variant="outline"
@@ -477,6 +497,8 @@ export function Anchorer() {
                   <Button
                     color="tertiary"
                     href={`/qriosity?${new URLSearchParams({ href: link.destination })}`}
+                    logMeta={undefined}
+                    logNode="open-qriosity"
                     size="s"
                     variant="ghost"
                   >
@@ -487,14 +509,32 @@ export function Anchorer() {
             </VStack>
           </Container>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:col-span-2">
-            <Container border as="section" className="@container sm:p-6" padding={4} rounded="lg">
-              <VStack align="stretch" gap={4}>
-                <Header bold plain className="flex min-h-8 items-center" level={2} type="title">
+            <Container
+              border
+              as="section"
+              className="@container sm:p-6"
+              logNode="parameters"
+              padding={4}
+              rounded="lg"
+            >
+              <VStack align="stretch" gap={4} logNode="fields">
+                <Header
+                  bold
+                  plain
+                  className="flex min-h-8 items-center"
+                  level={2}
+                  logNode="title"
+                  type="title"
+                >
                   Parameters
                 </Header>
                 <label className="grid gap-1">
-                  <Text type="label">Link text</Text>
+                  <Text logNode="text-label" type="label">
+                    Link text
+                  </Text>
                   <Input
+                    logMeta={undefined}
+                    logNode="text"
                     name="text"
                     placeholder="Uses the generated URL"
                     value={settings.text}
@@ -504,8 +544,12 @@ export function Anchorer() {
                 <div className="grid gap-4 @sm:grid-cols-2">
                   {optionalFields.map(({ name, placeholder }) => (
                     <label key={name} className="grid gap-1">
-                      <Text type="label">{name}</Text>
+                      <Text logNode="attribute-label" type="label">
+                        {name}
+                      </Text>
                       <Input
+                        logMeta={undefined}
+                        logNode="attribute"
                         name={name}
                         placeholder={placeholder}
                         value={settings[name]}
@@ -514,12 +558,14 @@ export function Anchorer() {
                     </label>
                   ))}
                   <div className="grid grid-cols-1 items-center gap-x-4 gap-y-1 @sm:col-span-2 @sm:grid-cols-2">
-                    <Text as="label" htmlFor="referrer-policy" type="label">
+                    <Text as="label" htmlFor="referrer-policy" logNode="policy-label" type="label">
                       referrerpolicy
                     </Text>
                     <Select
                       className="w-full @sm:col-start-1 @sm:row-start-2"
                       id="referrer-policy"
+                      logMeta={undefined}
+                      logNode="referrer-policy"
                       name="referrerpolicy"
                       value={settings.referrerpolicy}
                       onChange={(event) => updateField('referrerpolicy', event.target.value)}
@@ -536,6 +582,7 @@ export function Anchorer() {
                       className="mt-3 @sm:col-start-2 @sm:row-start-1 @sm:mt-0"
                       htmlFor="download-attribute"
                       id="download-attribute-label"
+                      logNode="download-label"
                       type="label"
                     >
                       download
@@ -545,6 +592,8 @@ export function Anchorer() {
                       className="@sm:col-start-2 @sm:row-start-2"
                       id="download-attribute"
                       isSelected={settings.download}
+                      logMeta={undefined}
+                      logNode="download"
                       onChange={(next) => {
                         updateSettings((prev) => ({ ...prev, download: next }));
                       }}
@@ -552,8 +601,12 @@ export function Anchorer() {
                   </div>
                   {settings.download && (
                     <label className="grid gap-1 @sm:col-span-2">
-                      <Text type="label">Download filename</Text>
+                      <Text logNode="filename-label" type="label">
+                        Download filename
+                      </Text>
                       <Input
+                        logMeta={undefined}
+                        logNode="filename"
                         name="filename"
                         placeholder="Optional"
                         value={settings.filename}
@@ -564,14 +617,34 @@ export function Anchorer() {
                 </div>
               </VStack>
             </Container>
-            <Container border as="section" className="@container sm:p-6" padding={4} rounded="lg">
-              <VStack align="stretch" gap={4}>
-                <HStack align="center" className="min-h-8" gap={2} justify="between">
-                  <Header bold plain level={2} type="title">
+            <Container
+              border
+              as="section"
+              className="@container sm:p-6"
+              logNode="interpolation"
+              padding={4}
+              rounded="lg"
+            >
+              <VStack align="stretch" gap={4} logNode="fields">
+                <HStack
+                  align="center"
+                  className="min-h-8"
+                  gap={2}
+                  justify="between"
+                  logNode="heading"
+                >
+                  <Header bold plain level={2} logNode="title" type="title">
                     Interpolation
                   </Header>
                   {placeholderNames.length > 0 && (
-                    <Button size="s" type="button" variant="ghost" onPress={generateInterpolation}>
+                    <Button
+                      logMeta={undefined}
+                      logNode="generate"
+                      size="s"
+                      type="button"
+                      variant="ghost"
+                      onPress={generateInterpolation}
+                    >
                       Generate
                     </Button>
                   )}
@@ -580,10 +653,12 @@ export function Anchorer() {
                   <div className="grid grid-cols-1 items-end gap-3 @xs:grid-cols-2">
                     {placeholderNames.map((name) => (
                       <label key={name} className="grid min-w-0 gap-1">
-                        <Text className="break-all" type="label">
+                        <Text className="break-all" logNode="variable-label" type="label">
                           {name}
                         </Text>
                         <Input
+                          logMeta={undefined}
+                          logNode="variable"
                           value={settings.interpolation.get(name) ?? ''}
                           onChange={(event) => {
                             const interpolation = new Map(settings.interpolation);
@@ -600,8 +675,12 @@ export function Anchorer() {
                     ))}
                   </div>
                 ) : (
-                  <Paragraph>
-                    Add a <Code>{'{placeholder}'}</Code> to the destination to set its value here.
+                  <Paragraph logNode="hint">
+                    Add a{' '}
+                    <Code logMeta={undefined} logNode="example">
+                      {'{placeholder}'}
+                    </Code>{' '}
+                    to the destination to set its value here.
                   </Paragraph>
                 )}
               </VStack>

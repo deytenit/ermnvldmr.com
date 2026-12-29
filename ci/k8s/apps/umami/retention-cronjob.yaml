@@ -1,0 +1,65 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: umami-retention
+  namespace: com-ermnvldmr
+spec:
+  suspend: true
+  schedule: "17 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: retention
+              image: postgres:16-alpine
+              command: ["psql"]
+              args: ["-X", "-w", "-v", "mode=preview", "-f", "/retention/retention.sql"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              env:
+                - name: PGHOST
+                  value: postgres-service
+                - name: PGDATABASE
+                  value: umami
+                - name: PGUSER
+                  value: umami_retention
+                - name: PGCONNECT_TIMEOUT
+                  value: "10"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: umami-retention
+                      key: password
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+              volumeMounts:
+                - name: sql
+                  mountPath: /retention
+                  readOnly: true
+          volumes:
+            - name: sql
+              configMap:
+                name: umami-retention

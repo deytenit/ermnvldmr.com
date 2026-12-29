@@ -7,7 +7,7 @@ import type { TextProps } from '@ermnvldmr/ui';
 /**
  * Props for the Time component.
  */
-export interface TimeProps extends Omit<TextProps, 'as' | 'children'> {
+export interface TimeProps extends Omit<TextProps, 'as' | 'children' | 'logMeta'> {
   /** The date to display */
   date: Date | string;
   /** Intl.DateTimeFormatOptions for formatting */

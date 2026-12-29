@@ -7,5 +7,5 @@ import React, { memo } from 'react';
 export const MarkdownTHead = memo(function MarkdownTHead(
   props: React.HTMLAttributes<HTMLTableSectionElement>
 ) {
-  return <Table.Header {...props} />;
+  return <Table.Header {...props} logNode="header" />;
 });

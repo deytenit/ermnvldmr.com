@@ -80,6 +80,7 @@ export default defineSSGServiceConfig(
         domains: 'www.ermnvldmr.com',
         doNotTrack: true,
         errors: true,
+        performance: true,
       }),
     ],
     dev: {

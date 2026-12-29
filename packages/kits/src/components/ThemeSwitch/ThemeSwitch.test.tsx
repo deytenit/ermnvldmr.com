@@ -72,7 +72,7 @@ describe('components/ThemeSwitch/ThemeSwitch', () => {
     const loggerMock = vi.fn();
 
     render(
-      <LogProvider logger={loggerMock}>
+      <LogProvider logNode="test" logger={loggerMock}>
         <ThemeSwitch />
       </LogProvider>
     );
@@ -85,5 +85,6 @@ describe('components/ThemeSwitch/ThemeSwitch', () => {
 
     await user.click(systemButton);
     expect(loggerMock).toHaveBeenCalledWith('theme-toggle', { preference: 'system' });
+    expect(loggerMock).toHaveBeenCalledTimes(2);
   });
 });

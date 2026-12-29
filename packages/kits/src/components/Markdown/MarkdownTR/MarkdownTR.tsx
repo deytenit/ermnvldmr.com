@@ -7,5 +7,5 @@ import React, { memo } from 'react';
 export const MarkdownTR = memo(function MarkdownTR(
   props: React.HTMLAttributes<HTMLTableRowElement>
 ) {
-  return <Table.Row {...props} />;
+  return <Table.Row {...props} logNode="row" />;
 });

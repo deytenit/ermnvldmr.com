@@ -11,5 +11,5 @@ export const MarkdownTH = memo(function MarkdownTH({
   const effectiveAlign =
     align === 'left' || align === 'center' || align === 'right' ? align : undefined;
 
-  return <Table.Head {...props} align={effectiveAlign} />;
+  return <Table.Head {...props} align={effectiveAlign} logNode="heading" />;
 });

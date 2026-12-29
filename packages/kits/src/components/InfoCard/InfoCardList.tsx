@@ -19,19 +19,23 @@ export function InfoCardList({
 }: InfoCardListProps): React.JSX.Element {
   return (
     <div className={`flex-grow w-full ${className ?? ''}`}>
-      <Accordion collapsible defaultValue={defaultValue} type={type}>
+      <Accordion collapsible defaultValue={defaultValue} logNode="sections" type={type}>
         {sections.map((section) => (
-          <Accordion.Item key={section.value} value={section.value}>
-            <Accordion.Trigger className={section.labelClassName}>
-              <HStack align="center" gap={2}>
+          <Accordion.Item key={section.value} logNode="section" value={section.value}>
+            <Accordion.Trigger
+              className={section.labelClassName}
+              logMeta={undefined}
+              logNode="expand"
+            >
+              <HStack align="center" gap={2} logNode="heading">
                 {section.labelIcon}
-                <Text size="l" type="body">
+                <Text logNode="label" size="l" type="body">
                   {section.label}
                 </Text>
               </HStack>
             </Accordion.Trigger>
-            <Accordion.Content>
-              <List>
+            <Accordion.Content logNode="content">
+              <List logNode="items">
                 {section.items.map((item, index) => {
                   const content =
                     item && typeof item === 'object' && 'node' in item ? item.node : item;
@@ -43,8 +47,10 @@ export function InfoCardList({
                         : index;
 
                   return (
-                    <List.Item key={itemKey}>
-                      <Text size="m">{content}</Text>
+                    <List.Item key={itemKey} logNode="item">
+                      <Text logNode="text" size="m">
+                        {content}
+                      </Text>
                     </List.Item>
                   );
                 })}

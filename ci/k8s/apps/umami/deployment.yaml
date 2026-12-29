@@ -14,9 +14,14 @@ spec:
     metadata:
       labels:
         app: umami
-      annotations:
-        config/tracker-script-name: "trace.js"
     spec:
+      volumes:
+        - name: geo
+          configMap:
+            name: umami-config
+            items:
+              - key: empty.mmdb
+                path: empty.mmdb
       containers:
         - name: umami
           image: ghcr.io/umami-software/umami:3.5.1
@@ -25,10 +30,14 @@ spec:
             - name: http
               containerPort: 3000
           envFrom:
-            - configMapRef:
-                name: umami-config
             - secretRef:
                 name: umami-secrets
+            - configMapRef:
+                name: umami-config
+          volumeMounts:
+            - name: geo
+              mountPath: /etc/umami/geo
+              readOnly: true
           resources:
             requests:
               cpu: 50m

@@ -15,5 +15,6 @@ export const Default: Story = {
   args: {
     date: new Date('2026-08-09T12:00:00Z'),
     locale: 'en-US',
+    logNode: 'date',
   },
 };

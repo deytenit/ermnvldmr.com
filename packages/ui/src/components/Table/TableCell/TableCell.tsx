@@ -2,16 +2,19 @@ import { cn, castRef, genericMemo } from '@ermnvldmr/stl';
 import { cva } from 'class-variance-authority';
 import React, { forwardRef } from 'react';
 
+import { LogProvider } from '../../LogProvider';
+import { stripLogProps, useLogHost } from '../../LogProvider/useLogHost';
 import { paddingClasses, borderClasses } from '../constants';
 import { useTableContext } from '../contexts/TableContext/TableContext';
 import { useTableRowContext } from '../contexts/TableRowContext/TableRowContext';
 
+import type { LogProps } from '../../LogProvider';
 import type { TablePadding, TableCellBorder } from '../types';
 
 /**
  * Props for the TableCell component.
  */
-export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {
+export interface TableCellProps extends LogProps, React.TdHTMLAttributes<HTMLTableCellElement> {
   /** Padding override for the cell */
   padding?: TablePadding;
   /** Text alignment override */
@@ -44,12 +47,12 @@ const cellVariants = cva('align-middle', {
  *
  * @example
  * ```tsx
- * <Table.Cell align="right">1,234.56</Table.Cell>
+ * <Table.Cell logNode="cell" align="right">1,234.56</Table.Cell>
  * ```
  *
  * @example
  * ```tsx
- * <Table.Cell border="all">Bordered Cell</Table.Cell>
+ * <Table.Cell logNode="cell" border="all">Bordered Cell</Table.Cell>
  * ```
  */
 export const TableCell = genericMemo(
@@ -57,6 +60,7 @@ export const TableCell = genericMemo(
     { className, children, padding, align, border, ...props },
     ref
   ) {
+    const { logNode, attributes } = useLogHost({ logNode: props.logNode });
     const { density, grid } = useTableContext();
     const { noBorder } = useTableRowContext();
     const finalPadding = padding ?? density;
@@ -74,16 +78,19 @@ export const TableCell = genericMemo(
     }
 
     return (
-      <td
-        {...props}
-        ref={castRef<HTMLTableCellElement>(ref)}
-        className={cn(
-          cellVariants({ padding: finalPadding, border: resolvedBorder, align }),
-          className
-        )}
-      >
-        {children}
-      </td>
+      <LogProvider logNode={logNode}>
+        <td
+          {...stripLogProps(props)}
+          ref={castRef<HTMLTableCellElement>(ref)}
+          className={cn(
+            cellVariants({ padding: finalPadding, border: resolvedBorder, align }),
+            className
+          )}
+          {...attributes}
+        >
+          {children}
+        </td>
+      </LogProvider>
     );
   })
 );

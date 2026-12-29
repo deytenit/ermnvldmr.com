@@ -21,10 +21,14 @@ const DATE_LOCALE_MAP: Record<string, string> = { en: 'en-US', ru: 'ru-RU' };
  */
 function ArticlesList(): React.JSX.Element {
   const breadcrumbs = (
-    <Breadcrumbs size="l">
-      <Breadcrumbs.Item href={localePath('/')}>{t('Home')}</Breadcrumbs.Item>
-      <Breadcrumbs.Separator />
-      <Breadcrumbs.Item isCurrent>{t('Articles')}</Breadcrumbs.Item>
+    <Breadcrumbs logNode="breadcrumbs" size="l">
+      <Breadcrumbs.Item href={localePath('/')} logMeta={undefined} logNode="home">
+        {t('Home')}
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" />
+      <Breadcrumbs.Item isCurrent logNode="articles">
+        {t('Articles')}
+      </Breadcrumbs.Item>
     </Breadcrumbs>
   );
 
@@ -48,18 +52,19 @@ function ArticlesList(): React.JSX.Element {
             <InfoCard.Header>{article.title}</InfoCard.Header>
             <InfoCard.Body>{article.description}</InfoCard.Body>
             <InfoCard.Footer>
-              <VStack align="stretch" gap={2}>
-                <Separator thinned="thinned-end" type="single" />
-                <HStack align="center" gap={4} justify="between" wrap="wrap">
+              <VStack align="stretch" gap={2} logNode="footer">
+                <Separator logNode="divider" thinned="thinned-end" type="single" />
+                <HStack align="center" gap={4} justify="between" logNode="metadata" wrap="wrap">
                   <Time
                     color="muted"
                     date={article.createdDate}
                     locale={DATE_LOCALE_MAP[LOCALE] ?? 'en-US'}
+                    logNode="date"
                     size="s"
                     type="label"
                   />
                   {article.tags?.length ? (
-                    <Text italic color="muted" size="s" type="label">
+                    <Text italic color="muted" logNode="tags" size="s" type="label">
                       {article.tags.join(' • ')}
                     </Text>
                   ) : null}

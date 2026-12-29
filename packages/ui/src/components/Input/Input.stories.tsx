@@ -6,7 +6,13 @@ const meta: Meta<typeof Input> = {
   title: 'components/Input',
   component: Input,
   tags: ['autodocs'],
-  args: { 'aria-label': 'Email', type: 'email', placeholder: 'name@example.com' },
+  args: {
+    logNode: 'email',
+    logMeta: undefined,
+    'aria-label': 'Email',
+    type: 'email',
+    placeholder: 'name@example.com',
+  },
 };
 
 export default meta;

@@ -12,5 +12,9 @@ import type { InfoCardBodyProps } from './types';
  * ```
  */
 export function InfoCardBody({ children, className }: InfoCardBodyProps): React.JSX.Element {
-  return <Text className={className}>{children}</Text>;
+  return (
+    <Text className={className} logNode="body">
+      {children}
+    </Text>
+  );
 }

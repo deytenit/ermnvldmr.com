@@ -51,20 +51,20 @@ export const ArticleLayout: React.FC<ArticleLayoutProps> = ({
   className,
 }) => {
   const displayDate = updatedDate ? (
-    <Text color="muted" size="l">
-      {t('Updated')} <Time date={updatedDate} />
+    <Text color="muted" logNode="updated" size="l">
+      {t('Updated')} <Time date={updatedDate} logNode="date" />
     </Text>
   ) : (
-    <Time color="muted" date={createdDate} size="l" />
+    <Time color="muted" date={createdDate} logNode="date" size="l" />
   );
 
   const metadata = (
-    <HStack align="center" gap={2} wrap="wrap">
+    <HStack align="center" gap={2} logNode="metadata" wrap="wrap">
       {displayDate}
       {tags && tags.length > 0 && (
-        <HStack gap={1} wrap="wrap">
+        <HStack gap={1} logNode="tags" wrap="wrap">
           {tags.map((tag) => (
-            <Text key={tag} className="before:content-['#']" color="muted" size="l">
+            <Text key={tag} className="before:content-['#']" color="muted" logNode="tag" size="l">
               {tag}
             </Text>
           ))}
@@ -74,12 +74,18 @@ export const ArticleLayout: React.FC<ArticleLayoutProps> = ({
   );
 
   const breadcrumbs = (
-    <Breadcrumbs size="l">
-      <Breadcrumbs.Item href={localePath('/')}>{t('Home')}</Breadcrumbs.Item>
-      <Breadcrumbs.Separator />
-      <Breadcrumbs.Item href={localePath('/articles')}>{t('Articles')}</Breadcrumbs.Item>
-      <Breadcrumbs.Separator />
-      <Breadcrumbs.Item isCurrent>{title}</Breadcrumbs.Item>
+    <Breadcrumbs logNode="breadcrumbs" size="l">
+      <Breadcrumbs.Item href={localePath('/')} logMeta={undefined} logNode="home">
+        {t('Home')}
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" />
+      <Breadcrumbs.Item href={localePath('/articles')} logMeta={undefined} logNode="articles">
+        {t('Articles')}
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" />
+      <Breadcrumbs.Item isCurrent logNode="current">
+        {title}
+      </Breadcrumbs.Item>
     </Breadcrumbs>
   );
 

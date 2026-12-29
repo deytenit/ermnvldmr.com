@@ -16,72 +16,96 @@ type Story = StoryObj<typeof Breadcrumbs>;
 
 export const Default: Story = {
   render: () => (
-    <Breadcrumbs>
-      <Breadcrumbs.Item>
-        <Link href="/">Home</Link>
+    <Breadcrumbs logNode="breadcrumbs">
+      <Breadcrumbs.Item logNode="item">
+        <Link href="/" logMeta={undefined} logNode="link">
+          Home
+        </Link>
       </Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="slash" />
-      <Breadcrumbs.Item>
-        <Link href="/blog">Blog</Link>
+      <Breadcrumbs.Separator logNode="separator" variant="slash" />
+      <Breadcrumbs.Item logNode="item">
+        <Link href="/blog" logMeta={undefined} logNode="link">
+          Blog
+        </Link>
       </Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="slash" />
-      <Breadcrumbs.Item>Modern Web Design</Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" variant="slash" />
+      <Breadcrumbs.Item logNode="item">Modern Web Design</Breadcrumbs.Item>
     </Breadcrumbs>
   ),
 };
 
 export const Interactive: Story = {
   render: () => (
-    <Breadcrumbs>
-      <Breadcrumbs.Item href="/">Home</Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="arrow" />
-      <Breadcrumbs.Item onClick={() => alert('Clicked!')}>Click Me</Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="arrow" />
-      <Breadcrumbs.Item isCurrent>Current Page</Breadcrumbs.Item>
+    <Breadcrumbs logNode="breadcrumbs">
+      <Breadcrumbs.Item href="/" logMeta={undefined} logNode="item">
+        Home
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" variant="arrow" />
+      <Breadcrumbs.Item logMeta={undefined} logNode="item" onClick={() => alert('Clicked!')}>
+        Click Me
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" variant="arrow" />
+      <Breadcrumbs.Item isCurrent logNode="item">
+        Current Page
+      </Breadcrumbs.Item>
     </Breadcrumbs>
   ),
 };
 
 export const WithArrows: Story = {
   render: () => (
-    <Breadcrumbs>
-      <Breadcrumbs.Item>
-        <Link href="/">Home</Link>
+    <Breadcrumbs logNode="breadcrumbs">
+      <Breadcrumbs.Item logNode="item">
+        <Link href="/" logMeta={undefined} logNode="link">
+          Home
+        </Link>
       </Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="arrow" />
-      <Breadcrumbs.Item>
-        <Link href="/docs">Docs</Link>
+      <Breadcrumbs.Separator logNode="separator" variant="arrow" />
+      <Breadcrumbs.Item logNode="item">
+        <Link href="/docs" logMeta={undefined} logNode="link">
+          Docs
+        </Link>
       </Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="arrow" />
-      <Breadcrumbs.Item>Components</Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" variant="arrow" />
+      <Breadcrumbs.Item logNode="item">Components</Breadcrumbs.Item>
     </Breadcrumbs>
   ),
 };
 
 export const WithBullets: Story = {
   render: () => (
-    <Breadcrumbs>
-      <Breadcrumbs.Item>
-        <Link href="/">Home</Link>
+    <Breadcrumbs logNode="breadcrumbs">
+      <Breadcrumbs.Item logNode="item">
+        <Link href="/" logMeta={undefined} logNode="link">
+          Home
+        </Link>
       </Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="bull" />
-      <Breadcrumbs.Item>
-        <Link href="/about">About</Link>
+      <Breadcrumbs.Separator logNode="separator" variant="bull" />
+      <Breadcrumbs.Item logNode="item">
+        <Link href="/about" logMeta={undefined} logNode="link">
+          About
+        </Link>
       </Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="bull" />
-      <Breadcrumbs.Item>Team</Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" variant="bull" />
+      <Breadcrumbs.Item logNode="item">Team</Breadcrumbs.Item>
     </Breadcrumbs>
   ),
 };
 
 export const Large: Story = {
   render: () => (
-    <Breadcrumbs size="l">
-      <Breadcrumbs.Item href="/">Home</Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="slash" />
-      <Breadcrumbs.Item href="/articles">Articles</Breadcrumbs.Item>
-      <Breadcrumbs.Separator variant="slash" />
-      <Breadcrumbs.Item isCurrent>Deep Learning</Breadcrumbs.Item>
+    <Breadcrumbs logNode="breadcrumbs" size="l">
+      <Breadcrumbs.Item href="/" logMeta={undefined} logNode="item">
+        Home
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" variant="slash" />
+      <Breadcrumbs.Item href="/articles" logMeta={undefined} logNode="item">
+        Articles
+      </Breadcrumbs.Item>
+      <Breadcrumbs.Separator logNode="separator" variant="slash" />
+      <Breadcrumbs.Item isCurrent logNode="item">
+        Deep Learning
+      </Breadcrumbs.Item>
     </Breadcrumbs>
   ),
 };
