@@ -5,6 +5,6 @@ resources:
 - deployment.yaml
 - service.yaml
 images:
-- digest: sha256:3a0d84ec9753b4c4dc9b99d15c9dfa880d8332cd0a5b1822332c6d25537b8329
+- digest: sha256:2c223e009c336b8990fa2e08d336f177fd0828e0f50c450865a28673d3309e80
   name: git.ermnvldmr.com/deytenit/ermnvldmr.com/www
   newName: git.ermnvldmr.com/deytenit/ermnvldmr.com/www
